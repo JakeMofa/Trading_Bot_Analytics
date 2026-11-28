@@ -1,0 +1,85 @@
+{
+  "baseline": {
+    "acknowledged_records": 334597,
+    "high_water": 660573,
+    "one_full_inventory_s": 79.189724,
+    "pending": 0,
+    "raw_records": 315557,
+    "retained_generations_matched": 20
+  },
+  "cd_dispatched": false,
+  "container_quotas_changed": false,
+  "date": "2026-11-28",
+  "exact_source_ci": 46164241634,
+  "fresh_collection_admitted": false,
+  "next_experiment": {
+    "applied": false,
+    "postgres_memory_mib_current": 512,
+    "postgres_memory_mib_proposed": 1024,
+    "preserve_complete_integrity_checks_and_deadlines": true,
+    "requires_separate_profile_qualification": true
+  },
+  "ownership_deadline_changed": false,
+  "post_restoration_full_fingerprint_verification": "pending",
+  "pr": 270,
+  "private_evidence_sha256": {
+    "cost.result.json": "7d22cd0e77128da9bb2faa651e7d3d6af755d546e0edf27d0af6901ee720d44f",
+    "frozen.result.json": "c9bbd1e60bb7e3a2d72d04f7168944a36bcce1d22bf7b5e450e34ddab1fe0e24",
+    "generated_restored.json": "ecd8b8ffe09a1c160b0fc5e44202db1de9457c8e4f1d3e7eebf2888cdcf8f703",
+    "quiesced-rehearse.result.json": "b05368f5ae7864055ce9ab82f594582bcb058ef68a6b9c6c968f3bf47dd7b039"
+  },
+  "production_changed": false,
+  "publication_run": 46188030402,
+  "recovery": {
+    "budget_seconds": 180,
+    "elapsed_s": 157.215051,
+    "failed_phase": "second_inventory",
+    "historical_cleanup_allowance_s": 23,
+    "normal_leave_required": true,
+    "reason": "deadline_exceeded",
+    "steps": [
+      [
+        "oneoff_inspection",
+        0.085029
+      ],
+      [
+        "fence",
+        21.567682
+      ],
+      [
+        "postgres",
+        21.902419
+      ],
+      [
+        "first_inventory",
+        94.499249
+      ],
+      [
+        "generated_anchor",
+        94.66639
+      ]
+    ],
+    "success": false
+  },
+  "recovery_result": "first inventory matched; second failed internal deadline; 180-second acceptance failed",
+  "recovery_timing_scope": "cleanup, real four-application fence, PostgreSQL checks, two independent full inventories and anchor; old-profile restoration is separate",
+  "release": "v0.2.0-pp.benchmark.15",
+  "restoration": {
+    "cloud_enabled": false,
+    "collector_enabled": false,
+    "current_a": {
+      "acks": 334597,
+      "enabled": false,
+      "epoch": 11,
+      "hi": 660573,
+      "pending": 0
+    },
+    "finished_at_utc": "2026-11-28T22:00:23.14353+00:00",
+    "gate": "PP_GENERATED_RESTORED",
+    "postgres_recreated": false,
+    "retirement_enabled": false
+  },
+  "runtime_deployed": false,
+  "scope": "shared-reader merged and packaged; adoption blocked; old generated OFF restored",
+  "source": "8dd3d5d2fd8f3fc1528674f8b465ba181c0949d1"
+}

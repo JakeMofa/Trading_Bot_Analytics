@@ -6,11 +6,47 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#november-28-2026--benchmark-14-sustained-check-failed)
+- [Current PP checkpoint](#november-28-2026--shared-reader-merged-adoption-held)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## November 28, 2026 — Shared reader merged; adoption held
+
+[PR #270](https://github.com/JakeMofa/Trading_Bot_Analytics/pull/270) merged as
+`8dd3d5d2fd8f3fc1528674f8b465ba181c0949d1`. Exact merged CI 46164241634 and
+release publication 46188030402 passed. Release `v0.2.0-pp.benchmark.15`
+contains the persistent private reader described below, but **has not been
+deployed**. Its controller rebuild exactly matches the installed controller.
+The two-second ownership deadline and all container quotas remain unchanged.
+
+- [x] Pass native Linux PostgreSQL qualification and publish the exact source.
+- [x] Capture all 20 retained generations and frozen current A read-only.
+  A has 315,557 raw records, 334,597 verified acknowledgments, zero pending,
+  and outbox high-water ID 660,573. Retained hashes match the prior baseline.
+- [x] Measure current-size recovery with the actual four-service fence and
+  full preservation reads. The first complete inventory matched in 72.596 s;
+  the second hit the internal deadline at 157.215 s elapsed under the unchanged
+  180-second budget. The controller reserves time within that budget; this
+  does not mean the entire 180 seconds elapsed. Recovery acceptance failed.
+- [x] Restore the installed `.14` generated OFF profile using its supported
+  transition at 22:00:23 UTC. PostgreSQL was not recreated; current A remained
+  epoch 11/OFF with identical ACK/high-water counts and zero pending.
+- [ ] Recheck complete retained/current fingerprints after restoration.
+- [ ] Qualify a separate Benchmark-only PostgreSQL memory comparison before
+  retrying adoption. The scan read 3.034 GiB and showed substantial cache
+  refaults and I/O under the 512 MiB PostgreSQL cap, while host RAM remained
+  available. A 1 GiB profile is a proposed experiment, not an applied fix.
+- [ ] Once current-size recovery passes, deploy the shared reader normally,
+  verify preservation and fresh archive access, then restart sustained checks.
+
+No `.15` CD or live admission was dispatched. This recovery-cost blocker is
+separate from `.14`'s ownership timeout; cache evidence does not prove the cause
+of that earlier collector stop. Continue in the existing
+[ownership repair plan](OWNERSHIP_TIMEOUT_RECOVERY_2026-11-28.md).
+[Sanitized qualification and restoration evidence](evidence/benchmark-shared-reader-adoption-hold-2026-11-28.json)
+keeps the failed gate separate from the successful OFF restoration.
 
 ## November 28, 2026 — Benchmark .14 sustained check failed
 

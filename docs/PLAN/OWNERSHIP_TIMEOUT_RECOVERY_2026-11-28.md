@@ -77,7 +77,9 @@ was true. Records include neither exception text nor credential values.
 - [x] Restore old generated OFF using installed `.14` `transition-v1 leave`.
   The actual `PP_GENERATED_RESTORED` receipt reports PostgreSQL not recreated,
   collector/cloud/retirement OFF, and unchanged current-A counters afterward.
-- [ ] Verify complete retained/current fingerprints again after restoration.
+- [x] Verify complete retained/current fingerprints again after restoration:
+  all 20 retained generations and current A match in 91.534 s. Same PostgreSQL,
+  epoch 11/OFF, 334,597 ACKs, high-water 660,573, zero pending and no live authority.
 - [ ] Qualify a Benchmark PostgreSQL memory experiment before another adoption
   attempt. The 512 MiB cap produced cache refaults and 12.434 s I/O-full pressure
   during the 72.596 s first scan, with zero OOM/swap and host RAM available.
@@ -106,6 +108,32 @@ and [transaction/statement timeout semantics](https://www.postgresql.org/docs/17
 Connection reuse is compatible with fresh reads; serialization must cover the
 whole transaction because cursors on one psycopg connection share transaction
 and error state. No long-lived read transaction is kept between borrows.
+
+### Separate PostgreSQL memory comparison
+
+Keep collectors OFF for this comparison. First bind the exact PostgreSQL
+container, process, volume, frozen records and old 512 MiB resource settings.
+An optional temporary 1 GiB diagnostic may measure identical full read-only
+proofs using a separately reviewed exact resource verifier. It cannot use the
+old controller's 512 MiB acceptance as authority for CD or collection. Keep
+CPU, SQL timeouts, role caps, temporary-file limits and no-swap policy fixed.
+Record cache/refaults, I/O/CPU/memory pressure, available host RAM and complete
+proof equality. Do not clear Linux caches to manufacture a cold measurement.
+
+If measurements justify adoption, qualify a named Benchmark-only resource
+profile and a two-field PostgreSQL Compose overlay. Resolve the same exact
+profile in configuration checks, actual container checks, recovery and CD
+receipts. Keep ordinary PP and production at their existing defaults. Bind a
+resource migration to the same container/process/data and test partial failure
+and source/profile mismatch. Requalify the actual 180 s recovery and normal
+generated CD before admitting collection.
+
+Rollback must not blindly shrink a populated cgroup: even with writers OFF,
+reclaim can kill a backend. Prove safe reclaim/headroom and unchanged process,
+or hold the diagnostic OFF for a separately qualified controlled restart.
+Neither a profile experiment nor a passing current-size rehearsal proves
+unbounded history growth or 72-hour rotation. Both this comparison and the
+shared reader still need fresh live acceptance after normal deployment.
 
 ## Evidence and objective
 

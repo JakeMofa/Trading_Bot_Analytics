@@ -33,7 +33,8 @@ The two-second ownership deadline and all container quotas remain unchanged.
 - [x] Restore the installed `.14` generated OFF profile using its supported
   transition at 22:00:23 UTC. PostgreSQL was not recreated; current A remained
   epoch 11/OFF with identical ACK/high-water counts and zero pending.
-- [ ] Recheck complete retained/current fingerprints after restoration.
+- [x] Recheck complete retained/current fingerprints after restoration:
+  all 20 and current A match in 91.534 s, with zero pending and no live authority.
 - [ ] Qualify a separate Benchmark-only PostgreSQL memory comparison before
   retrying adoption. The scan read 3.034 GiB and showed substantial cache
   refaults and I/O under the 512 MiB PostgreSQL cap, while host RAM remained

@@ -33,8 +33,9 @@
   180 s budget. This failed; do not reuse the older smaller rehearsal.
 - [x] Restore `.14` generated OFF via the normal controller at 22:00:23 UTC,
   with the same PostgreSQL and unchanged A counters. `.15` CD remains held.
-- [ ] Recheck full fingerprints after restoration, then qualify a separate
-  PostgreSQL memory comparison. The existing 512 MiB cap showed file-cache
+- [x] Recheck full fingerprints after restoration: all 20 retained generations
+  and current A match in 91.534 s; zero pending and no live authority confirmed.
+- [ ] Qualify a separate PostgreSQL memory comparison. The 512 MiB cap showed file-cache
   churn and I/O; 1 GiB remains proposed, with no quota or guard change applied.
 - [x] Benchmark the actual implementation offline: 80 identical callbacks each,
   fresh login median 2.739 ms/p95 5.374 ms; shared 0.163 ms/p95 0.244 ms.

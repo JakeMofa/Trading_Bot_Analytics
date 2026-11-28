@@ -20,13 +20,25 @@
     "requires_separate_profile_qualification": true
   },
   "ownership_deadline_changed": false,
-  "post_restoration_full_fingerprint_verification": "pending",
+  "post_restoration_full_fingerprint_verification": {
+    "acknowledged_rows": 334597,
+    "all_20_and_current_equal": true,
+    "authorities_absent": true,
+    "durable_writer_off": true,
+    "epoch": 11,
+    "high_water_id": 660573,
+    "pending": 0,
+    "remaining_budget_s": 88.466,
+    "success": true,
+    "wall_s": 91.533779
+  },
   "pr": 270,
   "private_evidence_sha256": {
     "cost.result.json": "7d22cd0e77128da9bb2faa651e7d3d6af755d546e0edf27d0af6901ee720d44f",
     "frozen.result.json": "c9bbd1e60bb7e3a2d72d04f7168944a36bcce1d22bf7b5e450e34ddab1fe0e24",
     "generated_restored.json": "ecd8b8ffe09a1c160b0fc5e44202db1de9457c8e4f1d3e7eebf2888cdcf8f703",
-    "quiesced-rehearse.result.json": "b05368f5ae7864055ce9ab82f594582bcb058ef68a6b9c6c968f3bf47dd7b039"
+    "quiesced-rehearse.result.json": "b05368f5ae7864055ce9ab82f594582bcb058ef68a6b9c6c968f3bf47dd7b039",
+    "restored-postflight.result.json": "083b35d891a74ae70911e147ba0718452efbf2a4d8197fe2786e51e97f929569"
   },
   "production_changed": false,
   "publication_run": 46188030402,

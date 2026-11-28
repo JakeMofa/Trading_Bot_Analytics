@@ -23,7 +23,20 @@
   OFF/settings and remain finite; late ownership results remain rejected.
 - [x] Run final local backend discovery: 754 tests, 67 expected skips, no
   failures; all 14 new native shared-reader/control/runtime cases ran without
-  skips. Native Linux qualification remains tracked in CI.
+  skips. Native Linux qualification and exact merged CI 46164241634 passed.
+- [x] Merge #270 as `8dd3d5d` and publish `.15` (46188030402). No runtime
+  deployment or fresh live acceptance is implied by publishing the package.
+- [x] Capture all 20 retained generations and current A at 334,597 verified
+  ACKs / zero pending / high-water 660,573 before maintenance.
+- [x] Run actual current-size quiesced recovery: first inventory matched,
+  second refused at the internal deadline, 157.215 s elapsed in the unchanged
+  180 s budget. This failed; do not reuse the older smaller rehearsal.
+- [x] Restore `.14` generated OFF via the normal controller at 22:00:23 UTC,
+  with the same PostgreSQL and unchanged A counters. `.15` CD remains held.
+- [x] Recheck full fingerprints after restoration: all 20 retained generations
+  and current A match in 91.534 s; zero pending and no live authority confirmed.
+- [ ] Qualify a separate PostgreSQL memory comparison. The 512 MiB cap showed file-cache
+  churn and I/O; 1 GiB remains proposed, with no quota or guard change applied.
 - [x] Benchmark the actual implementation offline: 80 identical callbacks each,
   fresh login median 2.739 ms/p95 5.374 ms; shared 0.163 ms/p95 0.244 ms.
   One retained backend PID observed fresh OFF; this is not VM latency evidence.
@@ -32,7 +45,7 @@
 - [ ] Repeat four-hour and 24-hour stability on a qualified successor, then
   current-release A/B continuity. Neither long-run gate passed on `.14`.
 
-[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#november-28-2026--benchmark-14-sustained-check-failed) ·
+[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#november-28-2026--shared-reader-merged-adoption-held) ·
 [Incident evidence](PLAN/evidence/benchmark-14-ownership-timeout-2026-11-28.json).
 The success notes below are dated short-window evidence, not current health.
 

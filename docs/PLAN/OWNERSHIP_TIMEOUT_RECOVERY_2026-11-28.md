@@ -1,9 +1,15 @@
 # Ownership timeout: diagnosis, repair and sustained acceptance
 
-Current status: `.14` resumed at 13:12:39 UTC and failed again at
+Current status: the shared-reader fix merged in #270 and `.15` was published,
+but adoption is held after a failed current-size recovery rehearsal. The old
+`.14` generated OFF profile was restored through the normal controller at
+22:00:23 UTC. No `.15` deployment or new collection occurred. See the
+[current master checkpoint](INTELLIGENCE_REBUILD_PLAN.md#november-28-2026--shared-reader-merged-adoption-held).
+
+Incident background: `.14` resumed at 13:12:39 UTC and failed again at
 14:30:04.056 UTC with `ownership.timeout`. Four-hour acceptance did not pass.
 New phase diagnostics and resource evidence are in the
-[latest master checkpoint](INTELLIGENCE_REBUILD_PLAN.md#november-28-2026--benchmark-14-sustained-check-failed).
+[incident checkpoint](INTELLIGENCE_REBUILD_PLAN.md#november-28-2026--benchmark-14-sustained-check-failed).
 The query phase was 85.105 ms; the cumulative check consumed 2,003.143 ms
 across admission, connection, retries and worker/future/event-loop phases.
 A completed callback does not prove its boolean result. Lease authority
@@ -60,8 +66,29 @@ was true. Records include neither exception text nor credential values.
 - [x] Independently review physical accounting and the preference retry boundary.
 - [x] Run final backend discovery: 754 tests / 67 expected skips / no failures;
   all 14 new native shared-reader/preferences/runtime cases ran without skips.
-- [ ] Qualify exact merged source, current retained-data recovery/adoption and
-  fresh Benchmark observation. This candidate has not been deployed.
+- [x] Merge #270 (`8dd3d5d`), pass exact merged CI 46164241634 and publish
+  `.15` in 46188030402. Deterministic controller bytes match installed `a8045102`.
+- [x] Capture current A and all 20 retained generations. The current baseline
+  is 334,597 verified ACKs, zero pending, high-water 660,573, and 315,557 raw rows.
+- [x] Attempt actual current-size recovery. Fencing took 21.568 s, the first
+  full inventory completed at 94.499 s, and the second refused at 157.215 s
+  under the 180 s budget's internal reservation. The first proof matched;
+  the second did not complete, so adoption remains blocked.
+- [x] Restore old generated OFF using installed `.14` `transition-v1 leave`.
+  The actual `PP_GENERATED_RESTORED` receipt reports PostgreSQL not recreated,
+  collector/cloud/retirement OFF, and unchanged current-A counters afterward.
+- [x] Verify complete retained/current fingerprints again after restoration:
+  all 20 retained generations and current A match in 91.534 s. Same PostgreSQL,
+  epoch 11/OFF, 334,597 ACKs, high-water 660,573, zero pending and no live authority.
+- [ ] Qualify a Benchmark PostgreSQL memory experiment before another adoption
+  attempt. Under the 512 MiB cap, the 72.596 s first scan recorded cache
+  refaults and 12.434 s I/O-full pressure, with zero OOM/swap and host RAM available.
+  Compare 1 GiB using the same complete proofs, CPU, SQL/role/temp limits and
+  deadlines. A separately reviewed resource profile is required: the current
+  controller explicitly binds 512 MiB. Do not change Docker memory and reuse
+  its old acceptance as if the profile were unchanged.
+- [ ] Pass current-size recovery/adoption and fresh Benchmark observation.
+  The shared-reader candidate has not been deployed.
 - [ ] Repeat four hours and 24 hours; if delivery latency remains problematic,
   compare the operator CPU allowance separately on the same VM.
 
@@ -81,6 +108,32 @@ and [transaction/statement timeout semantics](https://www.postgresql.org/docs/17
 Connection reuse is compatible with fresh reads; serialization must cover the
 whole transaction because cursors on one psycopg connection share transaction
 and error state. No long-lived read transaction is kept between borrows.
+
+### Separate PostgreSQL memory comparison
+
+Keep collectors OFF for this comparison. First bind the exact PostgreSQL
+container, process, volume, frozen records and old 512 MiB resource settings.
+An optional temporary 1 GiB diagnostic may measure identical full read-only
+proofs using a separately reviewed exact resource verifier. It cannot use the
+old controller's 512 MiB acceptance as authority for CD or collection. Keep
+CPU, SQL timeouts, role caps, temporary-file limits and no-swap policy fixed.
+Record cache/refaults, I/O/CPU/memory pressure, available host RAM and complete
+proof equality. Do not clear Linux caches to manufacture a cold measurement.
+
+If measurements justify adoption, qualify a named Benchmark-only resource
+profile and a two-field PostgreSQL Compose overlay. Resolve the same exact
+profile in configuration checks, actual container checks, recovery and CD
+receipts. Keep ordinary PP and production at their existing defaults. Bind a
+resource migration to the same container/process/data and test partial failure
+and source/profile mismatch. Requalify the actual 180 s recovery and normal
+generated CD before admitting collection.
+
+Rollback must not blindly shrink a populated cgroup: even with writers OFF,
+reclaim can kill a backend. Prove safe reclaim/headroom and unchanged process,
+or hold the diagnostic OFF for a separately qualified controlled restart.
+Neither a profile experiment nor a passing current-size rehearsal proves
+unbounded history growth or 72-hour rotation. Both this comparison and the
+shared reader still need fresh live acceptance after normal deployment.
 
 ## Evidence and objective
 

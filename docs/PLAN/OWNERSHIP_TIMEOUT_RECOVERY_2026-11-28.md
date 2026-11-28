@@ -9,7 +9,7 @@ but adoption is held after a failed current-size recovery rehearsal. The old
 Incident background: `.14` resumed at 13:12:39 UTC and failed again at
 14:30:04.056 UTC with `ownership.timeout`. Four-hour acceptance did not pass.
 New phase diagnostics and resource evidence are in the
-[latest master checkpoint](INTELLIGENCE_REBUILD_PLAN.md#november-28-2026--benchmark-14-sustained-check-failed).
+[incident checkpoint](INTELLIGENCE_REBUILD_PLAN.md#november-28-2026--benchmark-14-sustained-check-failed).
 The query phase was 85.105 ms; the cumulative check consumed 2,003.143 ms
 across admission, connection, retries and worker/future/event-loop phases.
 A completed callback does not prove its boolean result. Lease authority
@@ -81,8 +81,8 @@ was true. Records include neither exception text nor credential values.
   all 20 retained generations and current A match in 91.534 s. Same PostgreSQL,
   epoch 11/OFF, 334,597 ACKs, high-water 660,573, zero pending and no live authority.
 - [ ] Qualify a Benchmark PostgreSQL memory experiment before another adoption
-  attempt. The 512 MiB cap produced cache refaults and 12.434 s I/O-full pressure
-  during the 72.596 s first scan, with zero OOM/swap and host RAM available.
+  attempt. Under the 512 MiB cap, the 72.596 s first scan recorded cache
+  refaults and 12.434 s I/O-full pressure, with zero OOM/swap and host RAM available.
   Compare 1 GiB using the same complete proofs, CPU, SQL/role/temp limits and
   deadlines. A separately reviewed resource profile is required: the current
   controller explicitly binds 512 MiB. Do not change Docker memory and reuse

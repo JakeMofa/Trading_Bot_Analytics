@@ -8,7 +8,7 @@ import zipfile
 HERE=Path(__file__).resolve().parent
 ENTRY='''import fcntl,hashlib,json,os,signal,stat,sys
 from pathlib import Path
-from controller import Controller,DeploymentHold,HostBinding,Request,RootAuthorization,_secure_file,require
+from controller import Controller,DeploymentHold,HostBinding,Request,RootAuthorization,_secure_file,require,deployment_budget_fields
 from linux_actions import LinuxActions
 from transition_control import ACTIVE,_read_active,session,transition,TransitionRequest
 from structured_probe_control import PUBLIC_FAILURE_CODES,fence_recurring_sync,run as structured_probe_run
@@ -28,7 +28,8 @@ def main():
         digest=hashlib.sha256(content).hexdigest()
         require(parts[3]==digest,'controller_digest_mismatch')
         print(json.dumps({'gate':'IDENTITY_PASS','environment':'preprod','instance':binding.hostname,
-                          'controller_sha256':digest,'runtime_qualified':False,'database_changed':False}),flush=True)
+                          'controller_sha256':digest,'runtime_qualified':False,'database_changed':False,
+                          **deployment_budget_fields(binding.hostname)}),flush=True)
         return 0
     command=sys.argv[1]
     lock=os.open("/run/tradebot-pp-deploy/controller.lock",os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)

@@ -1,0 +1,33 @@
+name: PR integration
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pr-integration-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    name: Check whether the merge changes the tested tree
+    runs-on: ubuntu-24.04
+    outputs:
+      required: ${{ steps.compare.outputs.required }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: compare
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_COVERED: ${{ github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'codex/') || github.head_ref == 'main' || github.head_ref == 'preprod') }}
+        run: |
+          required=true
+          if [[ "$PUSH_COVERED" == true && "$(git rev-parse HEAD^{tree})" == "$(git rev-parse "${HEAD_SHA}^{tree}")" ]]; then
+            required=false
+          fi
+          echo "required=$required" >> "$GITHUB_OUTPUT"
+  integration:
+    needs: compare
+    if: needs.compare.outputs.required == 'true'
+    uses: ./.github/workflows/python-tests.yml

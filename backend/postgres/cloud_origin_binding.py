@@ -1,5 +1,6 @@
 """Reviewed exact PP cloud scopes; no prefix, environment or credential discovery."""
 from dataclasses import dataclass
+from enum import Enum
 from hashlib import sha256
 
 LEGACY_ORIGIN = 'pp-live-pp'
@@ -36,6 +37,11 @@ BOUNDARY_READER = 'tradebot_pp_boundary_20261124_01_reader'
 TRIAL_ORIGINS = frozenset({TRIAL_ORIGIN, NEXT_TRIAL_ORIGIN, THIRD_TRIAL_ORIGIN, FOURTH_TRIAL_ORIGIN,
                            FIFTH_TRIAL_ORIGIN, SIXTH_TRIAL_ORIGIN, SEVENTH_TRIAL_ORIGIN})
 STRUCTURED_ORIGINS = TRIAL_ORIGINS | {BOUNDARY_ORIGIN, FIRST_DISPLAY_ORIGIN, PREVIOUS_DISPLAY_ORIGIN, LAST_DISPLAY_ORIGIN, DISPLAY_ORIGIN}
+
+
+class WatchRecurringPage(Enum):
+    """Reviewed opt-in for larger recurring structured pages on Benchmark."""
+    UP_TO_100 = 100
 
 
 @dataclass(frozen=True)

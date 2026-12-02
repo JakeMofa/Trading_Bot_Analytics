@@ -13,7 +13,7 @@ import time
 from .active_structured import ActiveStructuredWorker, SealedStructuredWorker, PP_STRUCTURED_ORIGIN
 from .archive_codec import ArchiveLimit, ArchiveLimits
 from .lifecycle import LifecycleHold
-from .cloud_origin_binding import STRUCTURED_ORIGINS
+from .cloud_origin_binding import DISPLAY_ORIGIN, STRUCTURED_ORIGINS, WatchRecurringPage
 
 
 @dataclass(frozen=True)
@@ -55,6 +55,14 @@ def drain_bounded(repository, transport_factory, *, execute=False,
         raise LifecycleHold('explicit PP structured drain execution required')
     if repository.pending_outbox_limit != 10_000:
         raise LifecycleHold('PP outbox safety cap changed')
+    watch_experiment = limits is WatchRecurringPage.UP_TO_100
+    if watch_experiment:
+        if origin != DISPLAY_ORIGIN:
+            raise LifecycleHold('100-row recurring page requires Benchmark watch origin')
+        limits = DrainLimits(max_cycles=1)
+    elif type(limits) is not DrainLimits:
+        raise LifecycleHold('invalid PP structured page profile')
+    page_rows = WatchRecurringPage.UP_TO_100.value if watch_experiment else limits.max_cycle_rows
     deadline = clock() + limits.max_seconds
     rows_done = operations = cycles = 0
     while cycles < limits.max_cycles and rows_done < limits.max_rows:
@@ -77,7 +85,7 @@ def drain_bounded(repository, transport_factory, *, execute=False,
         if cycle_seconds < 5:
             break
         cycle_limits = ArchiveLimits(
-            max_rows=min(limits.max_cycle_rows, limits.max_rows - rows_done),
+            max_rows=min(page_rows, limits.max_rows - rows_done),
             max_object_bytes=256 * 1024,
             max_decoded_bytes=256 * 1024,
             max_cycle_bytes=512 * 1024,
@@ -89,9 +97,10 @@ def drain_bounded(repository, transport_factory, *, execute=False,
                        else ActiveStructuredWorker)
         # The factory is a pure constructor. A later runtime review must prove
         # it performs no network I/O and passes this budget to any connection.
-        worker = worker_type(repository, transport_factory(
-            generation, timeout_seconds=cycle_seconds),
-                             origin_id=origin, limits=cycle_limits)
+        transport = transport_factory(generation, timeout_seconds=cycle_seconds)
+        if watch_experiment and getattr(transport, 'watch_profile', None) is not WatchRecurringPage.UP_TO_100:
+            raise LifecycleHold('100-row recurring page requires verified revision transport')
+        worker = worker_type(repository, transport, origin_id=origin, limits=cycle_limits)
         result = worker.cycle(generation)
         if result.get('status') == 'idle':
             # Selection precedes the worker's origin lock. Another worker may

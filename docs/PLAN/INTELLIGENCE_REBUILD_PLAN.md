@@ -95,6 +95,37 @@ or a completed 72-hour rotation.
 The prior checkpoint below is historical; its OFF status no longer describes
 this installed release.
 
+### Burst containment and CPU baseline — new measured scope
+
+AWS `GetInstance` confirms **2 vCPUs, 4 GiB RAM, 80 GiB SSD**, bundle
+`medium_3_0` in `us-east-2`. At 08:41:57 UTC Docker and kernel still agreed
+on the operator's **0.25-CPU** cap, with the same .17 process/image/source.
+The upgraded VM does not automatically change that service cap.
+[Recorded AWS metrics](evidence/benchmark-aws-cpu-baseline-2026-12-02.json)
+show five-minute live CPU averages mostly 40–52% and burst balance declining
+from **99.599% at 07:00** to **91.034% at 08:45 UTC**. Credits were not exhausted.
+This bundle's published sustainable baseline is **20%**, averaged across its
+vCPUs ([AWS baseline documentation](https://docs.aws.amazon.com/lightsail/latest/userguide/baseline-cpu-performance.html)).
+A short spare-CPU measurement therefore does not prove 72-hour sustainability;
+the observed credit decline is not an exact future exhaustion forecast.
+
+The selected containment work keeps the existing VM and Docker while measuring
+three independent lanes: collector processing/SQL overhead, archive verified-page
+throughput, and dashboard hydration/publication overhead. The persisted outbox
+already absorbed the observed burst without discarded records and then drained.
+Do not duplicate canonical collectors or add a web load balancer to solve a
+single ingestion bottleneck. Per-source backpressure, canonical event identity,
+source-age reporting and full readback-before-ACK remain required.
+
+The actual feed path **already retains one checked PostgreSQL connection per
+live writer with a fresh transaction per event** (`feed_writer._Session`).
+A generic `SessionBudget.open()` reading alone does not describe this route.
+Any further write reuse or batching must measure the executed path and share
+the existing operator's six physical app slots (four retained, two transient),
+with calculation's two slots separate; no duplicate pools or cached ownership
+proofs. In parallel, profile avoidable API/background work before increasing
+whole-instance load. No live quotas or collector code changed in this milestone.
+
 ### Next bounded performance qualification
 
 1. Use the existing Coinbase recv/parser/queue/save timing summaries with exact
@@ -108,7 +139,7 @@ this installed release.
    ACKed 9,650 rows; 142 pages reached the 50-row ceiling, page p50/p95 were
    1.407/1.834 s, with no retry/hold. A 50-row ceiling is not a Supabase server
    limit, but larger pages may hit the unchanged **256 KiB** byte ceiling.
-   Prepare an **inactive, exact-watch-only 50 versus 100 row** experiment with
+   Implement the **inactive, exact-watch-only 50 versus 100 row** experiment with
    packed-byte, retry, revision and complete readback/ACK tests. Keep nonwatch
    recurring 50, one-shot 25, request/time/byte limits and 10k guard unchanged.
    Qualify complete verified cycles; no RPC, skipped readback or broad cap raise.
@@ -116,6 +147,30 @@ this installed release.
    currently no independent archive-worker code-swap workflow for a different
    image while the accepted collector stays live. Offline qualification does
    not authorize manual image replacement or a second archive writer.
+
+### Inactive archive-page experiment: offline evidence
+
+The explicit `TRADEBOT_PP_WATCH_PAGE_100=true` option is restricted to the exact
+Benchmark watch recurring/revision-retaining/synchronized/session-reusing
+profile. The normal deployment overlay does not set it; default pages stay 50
+and one-shot pages 25. The same named scope is checked at scheduling, import and
+independent readback. Generic `DrainLimits` still rejects values above 50.
+
+Root reran **51 focused tests with zero skips**, including actual local
+PostgreSQL 17 databases, complete 101-record readback, mutable-price revisions
+across the page boundary and corruption at returned row 98. The committed remote
+copy survives while local ACKs remain zero; ordinary replay then ACKs each
+record exactly once. The tracked native test is reproducible when PG17 binaries
+are available; ordinary CI can explicitly skip that fixture when they are absent.
+
+An alternating 50/100/100/50 comparison of 1,200 identical synthetic records used
+**25/17/17/25 verified pages**, elapsed **1.962/1.927/1.920/1.981 s**, maximum
+**261,917 bytes** per page. Individual-page p95 rose from about 0.099 s to
+0.135–0.142 s; total local elapsed improved only about **2.4%**. Nine nonfinal
+candidate pages were byte-limited. The supervisor's between-page sleep and WAN
+latency were excluded. This is a test lever, not a live Supabase performance win;
+it does not justify activation or remove the four-second per-operation limit.
+[Experiment evidence](evidence/benchmark-watch-page-experiment-2026-12-02.json).
 
 ### Gate before indefinite 72-hour rotation
 

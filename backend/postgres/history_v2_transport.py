@@ -21,7 +21,7 @@ from .history_v2_envelope import (CLOUD_COLUMNS, IMPORT_ORDER, MUTABLE_PROJECTIO
                                   TABLE_KEYS, cloud_row, cloud_row_matches,
                                   projection_order, validate_outbox_stream)
 
-from .cloud_origin_binding import cloud_binding, STRUCTURED_ORIGINS
+from .cloud_origin_binding import DISPLAY_ORIGIN, STRUCTURED_ORIGINS, WatchRecurringPage, cloud_binding
 
 PP_STRUCTURED_ORIGIN = 'pp-live-pp'
 
@@ -32,7 +32,8 @@ class HistoryV2PostgresTransport:
     def __init__(self, connection_factory, *, origin_id: str,
                  generation_id: str, expected_database: str,
                  expected_role: str, retain_revisions: bool = False,
-                 indexed_latest: bool = False, sync_barriers: bool = False):
+                 indexed_latest: bool = False, sync_barriers: bool = False,
+                 watch_profile: WatchRecurringPage | None = None):
         binding = cloud_binding(origin_id) if origin_id in STRUCTURED_ORIGINS else None
         if (not callable(connection_factory) or origin_id not in (PP_STRUCTURED_ORIGIN, *STRUCTURED_ORIGINS) or
                 (origin_id in STRUCTURED_ORIGINS and (expected_database != 'postgres' or
@@ -46,6 +47,12 @@ class HistoryV2PostgresTransport:
             raise ArchiveIntegrityError('boolean PP latest receipt opt-in required')
         if type(sync_barriers) is not bool or (sync_barriers and origin_id not in STRUCTURED_ORIGINS):
             raise ArchiveIntegrityError('synchronized batches require exact trial opt-in')
+        if watch_profile is not None and not (
+                watch_profile is WatchRecurringPage.UP_TO_100 and origin_id == DISPLAY_ORIGIN
+                and expected_role == binding.writer_role and sync_barriers is True and retain_revisions is True):
+            raise ArchiveIntegrityError('100-row page requires the synchronized Benchmark watch writer')
+        self.watch_profile = watch_profile
+        self.sync_page_rows = watch_profile.value if watch_profile is not None else 50
         self.sync_barriers=sync_barriers
         self._read_only = origin_id in STRUCTURED_ORIGINS and expected_role == binding.reader_role
         self.indexed_latest = indexed_latest
@@ -510,8 +517,8 @@ class HistoryV2PostgresTransport:
                 [v for row in values for v in row])
 
     def put_structured(self, records: list[dict], *, timeout_seconds: float) -> None:
-        if self.sync_barriers and len(records)>50:
-            raise ArchiveLimit('trial synchronized batch exceeds fifty rows')
+        if self.sync_barriers and len(records)>self.sync_page_rows:
+            raise ArchiveLimit('trial synchronized batch exceeds reviewed row bound')
         if self._read_only:
             raise ArchiveIntegrityError('trial structured reader has no append operation')
         self._validate(records,max_bytes=256*1024 if self.sync_barriers else 4*1024*1024)
@@ -588,7 +595,7 @@ class HistoryV2PostgresTransport:
 
     def read_structured_authenticated(self, records: list[dict], *, max_bytes: int,
                                       timeout_seconds: float) -> list[dict]:
-        if self.sync_barriers and (len(records)>50 or max_bytes>256*1024):
+        if self.sync_barriers and (len(records)>self.sync_page_rows or max_bytes>256*1024):
             raise ArchiveLimit('trial synchronized read exceeds reviewed bounds')
         if not isinstance(max_bytes, int) or not 0 < max_bytes <= 16 * 1024 * 1024:
             raise ArchiveLimit('invalid private structured read bound')

@@ -1,0 +1,139 @@
+{
+  "scope": "Inactive watch-only page ceiling experiment; synthetic two local PostgreSQL 17 databases over Unix sockets",
+  "live_supabase_tested": false,
+  "concurrent_live_ingest_tested": false,
+  "container_cpu_comparison_tested": false,
+  "supervisor_sleep_included": false,
+  "default_recurring_rows": 50,
+  "default_one_shot_rows": 25,
+  "experimental_watch_rows": 100,
+  "opt_in": "TRADEBOT_PP_WATCH_PAGE_100=true; exact watch recurring/revisions/barriers/reuse required",
+  "active_overlay_changed": false,
+  "limits_preserved": {
+    "page_bytes": 262144,
+    "cycle_bytes": 524288,
+    "cloud_operations": 2,
+    "per_operation_seconds": 4,
+    "cycle_seconds": 20,
+    "pending": 10000,
+    "full_authenticated_readback_before_ack": true
+  },
+  "runs": [
+    {
+      "byte_limited_nonfinal_pages": 5,
+      "max_page_bytes": 261917,
+      "median_rows_per_page": 50,
+      "minimum_page_rows": 5,
+      "mode": "50",
+      "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+      "page_max_s": 0.10516566699880059,
+      "page_p95_s": 0.0986073749991192,
+      "pages": 25,
+      "phase_seconds": {
+        "archive_import": 0.732884,
+        "authenticated_readback": 0.422649,
+        "local_ack": 0.359279,
+        "local_page_sql_fetch_and_pack": 0.093654
+      },
+      "rows": 1200,
+      "rows_per_page": 48.0,
+      "rows_per_second": 611.755,
+      "seconds": 1.961568,
+      "total_encoded_bytes": 3139393,
+      "separate_postgres_and_local_ack_verified": 1200
+    },
+    {
+      "byte_limited_nonfinal_pages": 9,
+      "max_page_bytes": 261917,
+      "median_rows_per_page": 52,
+      "minimum_page_rows": 49,
+      "mode": "100",
+      "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+      "page_max_s": 0.14313191600012942,
+      "page_p95_s": 0.13476162499864586,
+      "pages": 17,
+      "phase_seconds": {
+        "archive_import": 0.733565,
+        "authenticated_readback": 0.450688,
+        "local_ack": 0.356385,
+        "local_page_sql_fetch_and_pack": 0.104123
+      },
+      "rows": 1200,
+      "rows_per_page": 70.588,
+      "rows_per_second": 622.666,
+      "seconds": 1.927198,
+      "total_encoded_bytes": 3139385,
+      "separate_postgres_and_local_ack_verified": 1200
+    },
+    {
+      "byte_limited_nonfinal_pages": 9,
+      "max_page_bytes": 261917,
+      "median_rows_per_page": 52,
+      "minimum_page_rows": 49,
+      "mode": "100",
+      "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+      "page_max_s": 0.14261475000239443,
+      "page_p95_s": 0.1419585419971554,
+      "pages": 17,
+      "phase_seconds": {
+        "archive_import": 0.74883,
+        "authenticated_readback": 0.444388,
+        "local_ack": 0.345176,
+        "local_page_sql_fetch_and_pack": 0.104092
+      },
+      "rows": 1200,
+      "rows_per_page": 70.588,
+      "rows_per_second": 624.996,
+      "seconds": 1.920011,
+      "total_encoded_bytes": 3139385,
+      "separate_postgres_and_local_ack_verified": 1200
+    },
+    {
+      "byte_limited_nonfinal_pages": 5,
+      "max_page_bytes": 261917,
+      "median_rows_per_page": 50,
+      "minimum_page_rows": 5,
+      "mode": "50",
+      "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+      "page_max_s": 0.10101608299737563,
+      "page_p95_s": 0.09945041699756985,
+      "pages": 25,
+      "phase_seconds": {
+        "archive_import": 0.737258,
+        "authenticated_readback": 0.422314,
+        "local_ack": 0.364171,
+        "local_page_sql_fetch_and_pack": 0.094206
+      },
+      "rows": 1200,
+      "rows_per_page": 48.0,
+      "rows_per_second": 605.89,
+      "seconds": 1.980557,
+      "total_encoded_bytes": 3139393,
+      "separate_postgres_and_local_ack_verified": 1200
+    }
+  ],
+  "local_median_reduction_percent": 2.4077369439071568,
+  "interpretation": [
+    "Page count fell25\u219217; only about2.4% Unix-local elapsed gain.",
+    "Individual page p95 rose; fixed byte limits cap some pages below100 rows.",
+    "No live speedup/72h sustainability or no-gap worker update is proved.",
+    "Default deployment does not activate the experiment."
+  ],
+  "native_integrity_regression": {
+    "file": "backend/tests/test_watch_page_native.py",
+    "sha256": "e032f5b71aa2fc66a4243f9f4947a633b17b4c945aea68ec67c7e50fd042cea4",
+    "records": 101,
+    "failure_at_returned_row": 98,
+    "local_ack_before_successful_retry": 0,
+    "expected_local_ack_after_replay": 101,
+    "mutable_revisions_within_and_across_pages": true,
+    "restricted_independent_reader": true
+  },
+  "validation": {
+    "root_focused_tests": 51,
+    "root_skips": 0,
+    "root_elapsed_s": 4.009,
+    "manual_native_pg17_proven": true,
+    "ci_native_fixture_mandatory": false
+  }
+}

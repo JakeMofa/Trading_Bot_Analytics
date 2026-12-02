@@ -14,6 +14,25 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Market layout and collection-preserving updates
 
+**Latest operational update: collector OFF after unexpected lease loss.** At
+**08:27:02 Central /14:27:02 UTC**, the .17 collector stopped with
+`ownership.lease_lost`. Before that, a host renewal request returned HTTP 409;
+`watch_service` recorded its intent as held/HTTPError and stopped renewing.
+The final ownership read returned false in 2.314 ms when the lease expired, not a
+2 s deadline timeout. Operator and PostgreSQL containers remained running with
+zero restarts/OOM. The dashboard continued sending snapshots, truthfully marked
+collector_off. After-stop checks found zero pending and 70.4 GB filesystem free;
+they do not establish the internal reason for the earlier 409. No UI deployment
+or collector command was issued during this period. Do not describe the current
+collector as ON until a fresh recovery proof passes.
+[Stop evidence](evidence/benchmark-renewal-stop-2026-12-02.json).
+
+Parallel lanes: investigate the alert/renewal failure separately from the small
+Market layout correction. Grafana's provisioned stopped-while-requested rule
+matches this state; the particular user notification remains unconfirmed behind
+the trial-plan notice. Preserve retained A/B, failure evidence, ownership checks
+and existing budgets; do not blindly acknowledge/rearm or relax a guard.
+
 User direction: preserve the Benchmark dashboard's current layout. Compare the
 legacy dashboard for field placement; do not redesign the page. The current
 runtime is **collector .17 with API-only .18**. At **08:01 Central  / 14:01 UTC**

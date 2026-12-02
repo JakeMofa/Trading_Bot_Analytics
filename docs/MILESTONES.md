@@ -2076,3 +2076,23 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   probabilities are distinct. Do not manufacture values to mimic the venue.
 
 [Current plan](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--market-layout-and-collection-preserving-updates).
+
+
+### December 2 — Unexpected renewable-watch stop during UI review
+
+- [x] Confirm unexpected OFF at 14:29:29 UTC: failure ownership.lease_lost,
+  same B/epoch 14, no explicit OFF; operator/PG containers unchanged with
+  no restarts/OOM. No new dashboard deployment or collector command had run.
+- [x] Trace host renewal HTTP 409 → intent held/HTTPError → old lease expiry
+  14:27:01.074734UTC → fast false_owner 2.314 ms → session stop 14:27:02.348720.
+  This is not an observed 2 s ownership timeout. Internal 409 cause remains open.
+- [x] API still responds (58 SSE snapshots, median 252 ms); baseline correctly
+  unavailable while off. After-stop pending 0 / free 70.4 GB are current observations,
+  not proof that capacity was safe at the earlier failed renewal.
+- [ ] Identify exact Grafana notification; candidate is configured
+  collector_stopped_while_requested. No billing/plan change to dismiss modal.
+- [ ] Qualify a bounded fresh-proof renewal recovery fix, then safely restore
+  collection through the existing control path. No cached ownership or new
+  deletion authority; old A/B stay intact. UI work remains separate.
+
+[Evidence](PLAN/evidence/benchmark-renewal-stop-2026-12-02.json).

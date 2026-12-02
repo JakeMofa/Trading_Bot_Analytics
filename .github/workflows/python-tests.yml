@@ -32,6 +32,23 @@ jobs:
         if: always()
         run: |
           python .github/ci/release_package.py summary backend
+  feed-controls-browser:
+    name: Benchmark feed controls in Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r backend/requirements.txt playwright==1.65.3
+      - run: python -m playwright install --with-deps --no-shell chromium
+      - name: Require the generated private-controls browser test
+        env:
+          PYTHONPATH: backend/tests:backend
+        run: python .github/ci/verify_feed_controls_browser.py
   controls:
     name: Release and deployment controls
     runs-on: ubuntu-24.04
@@ -121,7 +138,7 @@ jobs:
   readiness:
     name: PR readiness
     if: always()
-    needs: [backend, controls, dependencies, postgres-foundation, postgres-integration]
+    needs: [backend, controls, dependencies, postgres-foundation, postgres-integration, feed-controls-browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     env:

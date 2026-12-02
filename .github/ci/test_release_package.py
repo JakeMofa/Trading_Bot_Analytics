@@ -178,5 +178,14 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('name: PR readiness',source)
         self.assertNotIn('prototype/',source)
 
+    def test_private_feed_browser_job_runs_real_fixture_before_pr_readiness(self):
+        source=Path('.github/workflows/python-tests.yml').read_text()
+        job=source.split('  feed-controls-browser:\n',1)[1].split('  controls:\n',1)[0]
+        self.assertIn('playwright==1.65.3',job)
+        self.assertIn('playwright install --with-deps --no-shell chromium',job)
+        self.assertIn('python .github/ci/verify_feed_controls_browser.py',job)
+        self.assertIn('feed-controls-browser',source.split('  readiness:\n',1)[1].split('needs: [',1)[1].split(']',1)[0])
+        self.assertNotIn('playwright',Path('backend/requirements.txt').read_text().lower())
+
 
 if __name__=='__main__':unittest.main()

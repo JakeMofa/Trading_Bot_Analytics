@@ -57,6 +57,16 @@ class API:
 
 
 class EnvironmentTests(unittest.TestCase):
+    def test_benchmark_dispatch_uses_exact_preprod_and_bounded_private_job(self):
+        workflow = Path('.github/workflows/cd-pp-benchmark.yml').read_text()
+        preflight, deploy = workflow.split('  deploy:', 1)
+        self.assertIn("if: github.ref == 'refs/heads/preprod'", preflight)
+        self.assertIn('    needs: preflight', deploy)
+        self.assertIn('    timeout-minutes: 31\n', deploy)
+        for job in (preflight, deploy):
+            self.assertIn('ref: ${{ github.sha }}', job)
+
+
     def setUp(self):
         self.published = b'generated-source'
         self.release = patch('release_package.load_candidate', return_value=(

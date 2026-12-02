@@ -55,7 +55,7 @@ jobs:
     environment: pp-benchmark
     # Reuse an approved private operator runner; never expose SSH publicly.
     runs-on: [self-hosted, tradebot-private]
-    timeout-minutes: 15
+    timeout-minutes: 31
     env:
       SOURCE_BRANCH: preprod
       RELEASE_VERSION: ${{ inputs.version }}

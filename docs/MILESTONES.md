@@ -81,3 +81,11 @@ qualification retains its independent exact-commit checks.
 ### December 1 — Merge and qualification controls
 
 Identical PR trees require the exact branch push to pass. Changed merge trees require successful integration. A superseded automatic environment report records both SHAs as SKIPPED. Manual qualification and deployment still require the current revision.
+
+### December 2 — Benchmark deployment timing proposal
+
+Default-branch dispatch definition matches the proposed 31-minute private job.
+Its preflight admits the preprod ref only; both jobs check out the dispatched
+revision. The Benchmark transport validators run from that preprod revision.
+Work 1200s plus recovery 480s plus 30s transport margin gives 1710s, leaving
+150s of job overhead. This change does not qualify a controller or a live run.

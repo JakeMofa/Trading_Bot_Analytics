@@ -2146,3 +2146,19 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   preprod-only merge cannot change workflow_run controls. Observe real artifact.
 
 [Failure and repair evidence](PLAN/evidence/preprod-ci-missing-report-2026-12-02.json).
+
+
+### December2 — Observe renewal refusals without exposing secrets
+
+- [x] Add fixed allowlisted phase/reason and bounded elapsed-time logging to
+  the operator renewal path. Keep genericHTTP409 response, SQL predicates,
+  ownership deadlines, ControlBusy arguments and retry semantics unchanged.
+  Logs never include exception payload, arbitrary class/SQL text, credentials
+  or writer UUIDs. No new SQL or admission authority.
+- [x] Pass66 focused nativePG/control tests, zero skips,10.885s, including
+  real writer-lock timeout, occupied control lane, pending cap, disk, explicit
+  OFF, expired/transferred ownership and a caller timeout before later commit.
+- [x] Merge trusted-main CI report fix#299 normally atf38745bd after exact
+  source46914815324 and integration46914832403 passed.
+- [ ] Final combined sourceCI, real CI report artifact and qualified adoption.
+  Controller-only replacement cannot install operator-side diagnostics.

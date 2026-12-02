@@ -131,10 +131,17 @@ def build_live_session(repository, origin, app_dsn, *, rehearsal_anchor=None, re
                              rehearsal_anchor=rehearsal_anchor, watch=watch, controls=controls)
     if watch:
         async def renew():
-            session_id = result.current_session_id
-            if session_id is None:
-                raise ValueError('Benchmark process has no live session')
-            return await controls.call('renew', watch.renew, session_id)
+            from .watch_renew_diagnostics import Attempt
+            attempt = Attempt()
+            try:
+                session_id = result.current_session_id
+                if session_id is None:
+                    attempt.mark('operator','no_session')
+                    raise ValueError('Benchmark process has no live session')
+                return await controls.call('renew', watch.renew, session_id, attempt)
+            except Exception as error:
+                attempt.report(error)
+                raise
 
         async def mark_off(stopped):
             return await controls.call('mark_off' if stopped else 'arm', watch.set_explicit_off, stopped)

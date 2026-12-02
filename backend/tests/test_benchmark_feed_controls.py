@@ -175,6 +175,23 @@ class FeedBrowserTests(unittest.TestCase):
                     page.get_by_role('button',name='Resume '+title,exact=True).click()
                     expect(page.locator('#feed-controls-message')).to_have_text(title+' resume request saved.')
                     update()
+                # The public SSE contract can mark one reporter unconfirmed and
+                # the reference held while a different, canonical book advances.
+                frame = state.snapshot()
+                frame['feed_controls']['robinhood']['components']['robinhood'] = 'unconfirmed'
+                frame['feed_controls']['polymarket']['components']['polymarket_reference'] = 'held'
+                stamp = frame['generated_at']
+                frame['polymarket_reference'] = {'event_id':'fixture-index', 'price_usd':'60000.12',
+                    'source_time':stamp, 'received_at':stamp, 'status':'held'}
+                for event_id, bid, cents in [('ws-browser-1','0.46','46'),('ws-browser-2','0.47','47')]:
+                    frame['polymarket'] = {'event_id':event_id,'source_time':stamp, 'received_at':stamp,
+                        'best_bid':bid,'best_ask':'0.48','provenance':{'feed':'polymarket_us_websocket'}}
+                    page.evaluate('(s)=>window.fixtureStream.onmessage({data:JSON.stringify(s)})', frame)
+                    expect(page.locator('#market-quote')).to_have_attribute('data-event-id', event_id)
+                    expect(page.locator('#market-up')).to_contain_text(cents)
+                    expect(page.locator('#feed-control-robinhood')).to_contain_text('unconfirmed')
+                    expect(page.locator('#feed-control-polymarket')).to_contain_text('reference held')
+                    expect(page.locator('#venue-distance')).to_contain_text('Reference held')
                 self.assertEqual(len(commands),6)
                 self.assertTrue(all(a=='Bearer '+grant for _,_,a in commands))
                 page.reload()

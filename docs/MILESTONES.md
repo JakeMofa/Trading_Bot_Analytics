@@ -78,6 +78,7 @@ The success notes below are dated short-window evidence, not current health.
 ### December 1 offline supervisor fault checks
 
 - [x] Isolated effective-feed status writes from desired-state enforcement. Offline tests keep a healthy book running through a failed status write, enforce pause, then recover the reporter. The active session labels pending reports unconfirmed. Benchmark acceptance is pending.
+- [x] Added a focused Chromium CI check for private feed controls. The generated page must show a held reference, an unconfirmed report and an advancing WebSocket book while the source buttons affect only their chosen feed. CI requires the browser test to execute and pass.
 
 - [x] Reproduced two OFF callbacks waiting behind occupied default-executor work, a failed feed-status write draining healthy readers, and a BTC reference persistence failure closing a subscribed book after a quote was saved in the fixture.
 - [x] Gave the optional Polymarket BTC reference its own supervised Benchmark component under the Polymarket pause preference. A reference identity conflict left the book socket open and the next quote saved in the fixture. Native PostgreSQL preserved the original reference hash, queued the later book, and rejected a subsequent write after durable OFF. Live acceptance is pending.

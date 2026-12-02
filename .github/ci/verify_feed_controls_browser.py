@@ -15,6 +15,7 @@ def main():
     names = (
         'test_benchmark_feed_controls.FeedBrowserTests.test_private_controls_change_only_chosen_feed',
         'test_dashboard_visibility_browser.DashboardVisibilityBrowserTests.test_hidden_tab_releases_stream_and_resumes_with_current_market',
+        'test_model_readout_browser.ModelReadoutBrowserTests.test_saved_abstention_survives_live_expiry_and_clears_on_rollover',
     )
     suite = unittest.defaultTestLoader.loadTestsFromNames(names)
     result = unittest.TextTestRunner(verbosity=2).run(suite)

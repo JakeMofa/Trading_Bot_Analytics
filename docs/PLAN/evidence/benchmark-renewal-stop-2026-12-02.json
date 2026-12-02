@@ -1,0 +1,71 @@
+{
+  "scope": "Read-only unexpected Benchmark collector stop during UI review; no deployment or ON/OFF action issued in this period",
+  "collector_source": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+  "api_source": "6d06bf5069f75aee9e06f1d3cb3782e3043eebcd",
+  "last_confirmed_live_browser_utc": "2026-12-02T14:20:51Z",
+  "last_recorded_lease_deadline_utc": "2026-12-02T14:27:01.074734Z",
+  "renewal_failure": {
+    "route": "POST /collector/watch/renew",
+    "http_status": 409,
+    "host_intent_after": "held",
+    "host_reason": "HTTPError",
+    "internal_reason": "not yet established; operator endpoint maps all renewal exceptions to409"
+  },
+  "ownership_result": {
+    "at_utc": "2026-12-02T14:27:01.207286565Z",
+    "outcome": "false_owner",
+    "elapsed_ms": 2.314,
+    "native_ms": 1.863,
+    "resume_ms": 0.184
+  },
+  "session_stop": {
+    "at_utc": "2026-12-02T14:27:02.348720480Z",
+    "reason": "ownership.lease_lost"
+  },
+  "status_at_utc": "2026-12-02T14:29:29.128450Z",
+  "status": {
+    "enabled": false,
+    "process_running": false,
+    "epoch": 14,
+    "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+    "watch_explicit_off": false,
+    "operator_and_postgresql_container_ids_unchanged": true,
+    "operator_and_postgresql_restarts": 0,
+    "operator_and_postgresql_oom": false
+  },
+  "capacity_after_stop": {
+    "at_utc": "2026-12-02T14:35:16.832381Z",
+    "generation_state": "collecting",
+    "generation_hold_reason": null,
+    "pending": 0,
+    "filesystem_free_bytes": 70433677312,
+    "filesystem_floor_bytes": 10737418240,
+    "space_hold": null
+  },
+  "api_readback": {
+    "first_generated_utc": "2026-12-02T14:28:41.287207Z",
+    "last_generated_utc": "2026-12-02T14:28:55.863768Z",
+    "snapshots": 58,
+    "status": "collector_off",
+    "median_interarrival_seconds": 0.25214958299329737,
+    "p95_interarrival_seconds": 0.2961002500014729,
+    "valid_probability_pairs": 0
+  },
+  "grafana": {
+    "candidate_signal": "collector_stopped_while_requested",
+    "provisioned_rule_uid": "dg5mszhzlz400d",
+    "current_notification_confirmed": false,
+    "reason_unconfirmed": "Alert rule details blocked by trial-plan notice; user notification title requested, no plan/billing changes."
+  },
+  "limits": [
+    "Fast false ownership at expiry is not evidence of a two-second ownership timeout",
+    "CPU or database root cause of preceding409 not established",
+    "Healthy disk/pending after stop do not exclude earlier transient guards",
+    "Collector remains OFF pending diagnosis/recovery; all retained A/B preserved"
+  ],
+  "private_receipt_sha256": {
+    "stop-log-evidence.json": "a754a388aa531a312f8a393da4de39d622f491d27730f10e92c245d534689f59",
+    "watch-journal-evidence.json": "8c6f837811fc5a80c0667deb02a573c3081fb420cb825876ad24f0eebd5e8d4a",
+    "stop-capacity-evidence.json": "a679cfd7b3c7ef73d8053170158f0d85d895d0cef1bfca842d87e11e92aec57c"
+  }
+}

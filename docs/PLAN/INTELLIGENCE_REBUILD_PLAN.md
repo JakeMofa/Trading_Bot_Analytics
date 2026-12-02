@@ -6,11 +6,89 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#december-2-2026--benchmark-17-collecting-live-acceptance-in-progress)
+- [Current PP checkpoint](#december-2-2026--market-layout-and-collection-preserving-updates)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## December 2, 2026 — Market layout and collection-preserving updates
+
+**Latest operational update: collector OFF after unexpected lease loss.** At
+**08:27:02 Central /14:27:02 UTC**, the .17 collector stopped with
+`ownership.lease_lost`. Before that, a host renewal request returned HTTP 409;
+`watch_service` recorded its intent as held/HTTPError and stopped renewing.
+The final ownership read returned false in 2.314 ms when the lease expired, not a
+2 s deadline timeout. Operator and PostgreSQL containers remained running with
+zero restarts/OOM. The dashboard continued sending snapshots, truthfully marked
+collector_off. After-stop checks found zero pending and 70.4 GB filesystem free;
+they do not establish the internal reason for the earlier 409. No UI deployment
+or collector command was issued during this period. Do not describe the current
+collector as ON until a fresh recovery proof passes.
+[Stop evidence](evidence/benchmark-renewal-stop-2026-12-02.json).
+
+Parallel lanes: investigate the alert/renewal failure separately from the small
+Market layout correction. Grafana's provisioned stopped-while-requested rule
+matches this state; the particular user notification remains unconfirmed behind
+the trial-plan notice. Preserve retained A/B, failure evidence, ownership checks
+and existing budgets; do not blindly acknowledge/rearm or relax a guard.
+
+User direction: preserve the Benchmark dashboard's current layout. Compare the
+legacy dashboard for field placement; do not redesign the page. The current
+runtime is **collector .17 with API-only .18**. At **08:01 Central  / 14:01 UTC**
+an authenticated status read confirmed collection ON, same B/epoch13 and a
+valid lease, with no session failure. At 08:20 Central the real browser showed
+current book data, all three references and a changing live baseline.
+
+- [x] Compare legacy `backend/app/dashboard.html` with the deployed Benchmark.
+  Legacy put research decisions beside the main forecast. Benchmark moved them
+  under Models. Its live baseline showed 61.8%/38.2%, then 62.3%/37.7%; the venue
+  book independently showed 70¢ bid / 71¢ ask. These are different measurements.
+- [x] Prepare the minimal correction: move the existing Decision, Decision to
+  buy, Suggested lean, Research hold, next-15m ensemble and two AI fields into
+  the Market forecast card after Last saved prediction. Preserve IDs, existing
+  cards/grid/styles, Models inventory, all feeds and polling schedules. Legacy
+  source remains unchanged. Unavailable ensemble and disabled paid AI remain
+  explicit; no synthetic signals or new AI calls.
+- [x] Fix display evidence guards: reject missing/invalid/future/stale ensemble
+  timestamps and wrong-market models; do not invent HOLD_DOWN from an absent
+  probability. This changes display eligibility, not calculations or storage.
+- [x] Pass three required Chromium cases with zero skips (12.625s), including
+  decision placement, 390 px width, paired 50/50 SSE update within five seconds,
+  saved abstention preservation, stale clearing and rollover. Three Node
+  contract tests passed. Exact source CI/integration and live adoption follow.
+- [ ] Merge after required checks, then use the existing API-only replacement
+  procedure. Verify unchanged collector/PostgreSQL/archive identities, valid
+  owner/lease and advancing collection/ACKs before and after. Inspect the real
+  deployed Market page. Do not run full CD against the armed watch.
+- [ ] Measure the baseline's complete input path during a delayed sample.
+  It is our Coinbase-price/official-target/time/volatility calculation, not a
+  mirror of Polymarket quotes. Coinbase currently reaches this calculation
+  through database hydration (nominal 0.5 s), followed by SSE (nominal 0.25 s).
+  Saved calculations are nominally every 5 s. These are schedules, not guaranteed
+  end-to-end latencies. Source delay, writer/SQL delay, scheduling and rounding
+  must be distinguished. A direct Coinbase-to-live-state enhancement would
+  require its own validated persistence-independent path and collector handoff.
+
+The safeguard work is not a promise that every backend deployment is seamless:
+
+- [x] Existing API-only update preserved collector, PostgreSQL, calculation,
+  lifecycle, archive worker and writer identity during the .18 adoption below.
+  Browser SSE reconnects are separate from upstream feed continuity.
+- [x] Dedicated fresh ownership checks, bounded physical connections, atomic
+  durable OFF before optional drain, bounded queues/backpressure, idempotent
+  writes and full readback-before-ACK protect the current collection path.
+  Critical ownership/storage failures still fence unsafe writes.
+- [x] CPU parser optimization merged in #295 after exact source CI 46856501327
+  and Verified merge candidate passed; about 25% lower parser-stage CPU in
+  recorded replay, identical stored records. **Not deployed to collector.**
+- [ ] Qualify sustained CPU headroom and safe collector/backend replacement.
+  Full runtime/migration changes currently require separate qualification;
+  they do not inherit API-only continuity. See the
+  [continuous handoff plan](CONTINUOUS_COLLECTOR_HANDOFF.md) and
+  [capability-confined updates](CAPABILITY_CONFINED_RUNTIME_UPDATES.md).
+- [ ] Finish long-window retirement and archive-only query/replay qualification
+  before claiming indefinite 72-hour A/B operation. Keep old A/B intact.
 
 ## December 2, 2026 — Benchmark .17 collecting; live acceptance in progress
 
@@ -1758,6 +1836,8 @@ change to the active checkpoint above.
 - [Data access findings](../DATA_ACCESS_FINDINGS.md) · [Progress summary](../PROGRESS_SUMMARY.md) · [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 
 ### Live feeds, rollover and observability
+
+- [Market layout, live estimate freshness and deployment safeguards](#december-2-2026--market-layout-and-collection-preserving-updates)
 
 - [Capability-confined runtime updates — proposed qualification](CAPABILITY_CONFINED_RUNTIME_UPDATES.md)
 

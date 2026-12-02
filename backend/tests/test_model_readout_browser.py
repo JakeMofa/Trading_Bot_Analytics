@@ -73,7 +73,17 @@ class ModelReadoutBrowserTests(unittest.TestCase):
                         '(node) => [getComputedStyle(node).fontSize,getComputedStyle(node).fontWeight, node.getBoundingClientRect().width]'
                     ) for side in ('up','down')]
                     self.assertEqual(up, down)
+                    # A fresh BTC input updates both complementary live values
+                    # through the real SSE without replacing the saved decision.
+                    changed_price = dict(price, price_usd=market['target_usd'], event_id='fresh-target-tick')
+                    started = time.monotonic()
+                    state.publish(market['id'], changed_price, quote, feature, forecast, saved)
+                    expect(page.locator('#forecast-up')).to_have_text('50.0% UP', timeout=5000)
+                    expect(page.locator('#forecast-down')).to_have_text('50.0% DOWN', timeout=5000)
+                    self.assertLess(time.monotonic() - started, 5)
                     expect(page.locator('#saved-forecast-result')).to_have_text('Abstained · required feature missing')
+                    state.publish(market['id'], price, quote, feature, forecast, saved)
+                    expect(page.locator('#live-reference')).to_have_attribute('data-event-id', price['event_id'])
                     expect(page.locator('#saved-forecast-state')).to_contain_text('Decision age 2m')
                     expect(page.locator('#saved-forecast-source')).to_be_hidden()
                     page.get_by_text('Decision inputs and provenance', exact=True).click()
@@ -85,10 +95,17 @@ class ModelReadoutBrowserTests(unittest.TestCase):
                                              for selector in ('main .market', 'main .forecast')]
                     self.assertGreater(market_card['width'], 450)
                     self.assertEqual(market_card['y'], forecast_card['y'])
-                    expect(page.locator('#ai-decision-buy')).to_be_hidden()
-                    page.get_by_role('button', name='Models', exact=True).click()
-                    expect(page.locator('#ai-decision-buy')).to_be_visible()
+                    decision_ids = ('decision-summary','decision-buy','suggested-action','decision-sell',
+                                    'forecast-15m','suggested-lean-ai','ai-decision-buy')
+                    for identifier in decision_ids:
+                        self.assertEqual(page.locator('#'+identifier).count(), 1)
+                        expect(page.locator('main[data-page="market"] #'+identifier)).to_be_visible()
                     expect(page.locator('#ai-decision-buy')).to_have_text('Disabled')
+                    expect(page.locator('#forecast-15m')).to_have_text('Unavailable')
+                    page.get_by_role('button', name='Models', exact=True).click()
+                    expect(page.locator('#models-list')).to_be_visible()
+                    for identifier in decision_ids:
+                        expect(page.locator('#'+identifier)).to_be_hidden()
                     page.get_by_role('button', name='Market', exact=True).click()
                     page.set_viewport_size({'width':390,'height':844})
                     self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 390)

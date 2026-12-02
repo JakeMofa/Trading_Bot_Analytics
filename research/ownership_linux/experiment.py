@@ -4,7 +4,7 @@ from pathlib import Path
 REPO=Path(__file__).resolve().parents[2]
 PG='postgres:17.12-bookworm@sha256:40865bc877a289da75963d97d72b59633f639fc5af7a4e856bfa3714cae5b536'
 PYTHON='python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df'
-ORIGIN='pp-live-pp-benchmark-watch'; SESSION='11111111-1111-4111-8111-111111111111'
+ORIGIN='pp-live-generated-linux-signatures'; SESSION='11111111-1111-4111-8111-111111111111'
 
 def cmd(args,timeout=60):
     p=subprocess.run(args,capture_output=True,timeout=timeout)
@@ -34,6 +34,8 @@ def worker(case):
     import postgres.ownership_probe as ownership
     from unittest.mock import patch
     from postgres.feed_controls import desired_feeds
+    import postgres.feed_controls as feed_controls
+    feed_controls.ORIGIN=ORIGIN  # generated fixture identity substitution only
     from postgres.ownership_probe import OwnershipProbe,submit_ownership
     reader=SharedReadConnection(SessionBudget('host=pg user=tradebot_reader dbname=tradebot_pp','tradebot_reader',1))
     repo=_owner_reader(None,watch_ownership=True,reader=reader)
@@ -89,7 +91,9 @@ def worker(case):
         for i in range(5):
             probes=[];native=[];source_opened=[];stop_trial=asyncio.Event()
             class TracedProbe(OwnershipProbe):
-                def __init__(self):super().__init__();probes.append(self)
+                def __init__(self):super().__init__();self.outcomes=[];probes.append(self)
+                def report(self,outcome,*,late=False):
+                    self.outcomes.append({'outcome':outcome,'late':late});return super().report(outcome,late=late)
             def exact_owner(native=native):
                 entry={'callback':len(native),'started':time.monotonic()};native.append(entry)
                 cpu=time.thread_time_ns()
@@ -115,7 +119,7 @@ def worker(case):
                     row['result']='unclassified_supervisor_failure'
                     row['failure_category']='attribute_error' if isinstance(error,AttributeError) else 'invalid_value' if isinstance(error,ValueError) else 'other'
             row['elapsed_ms']=(time.monotonic()-start)*1000;row['would_open_sources']=bool(source_opened)
-            row['probes']=[{'attempts':probe.attempts,'phase_ms':{k:v*1000 for k,v in probe.times.items()}} for probe in probes]
+            row['probes']=[{'outcomes':probe.outcomes,'attempts':probe.attempts,'phase_ms':{k:v*1000 for k,v in probe.times.items()}} for probe in probes]
             try:
                 status,prefs=await asyncio.gather(asyncio.to_thread(repo.collector_state,ORIGIN),asyncio.to_thread(desired_feeds,store))
                 row['status_owned']=status['collector_enabled'];row['preferences']=prefs
@@ -143,6 +147,27 @@ def worker(case):
     except Exception:r['poststress_ownership_result']=None;r['wrong_uuid_false']=None;r['poststress_check']='bounded_unavailable'
     finally:reader.close()
     r['self_before']=initial;r['self_after']=self_counters();r['scan']=scan;r['scope']='generated_linux_signature_not_historical_cause';print(json.dumps(r))
+
+
+
+def validate_targeted(report):
+    cases=report['cases']
+    if len(cases)!=3:raise RuntimeError('generated experiment incomplete')
+    baseline=cases[0]['result']
+    for item in baseline['trials']:
+        if not (item['result']=='stopped' and item['would_open_sources'] and
+                any(call.get('result')=='true' for call in item['native_callbacks'])):
+            raise RuntimeError('generated baseline invalid')
+    for entry in cases:
+        case=entry['result']
+        if len(case['trials'])!=5:raise RuntimeError('generated trial count invalid')
+        for item in case['trials']:
+            allowed=item['result'] in ('stopped','ownership.timeout','ownership.database_connection_limit')
+            if item['result']=='ownership.database_unavailable':
+                allowed=any(call.get('sqlstate') in ('57014','25P04') for call in item['native_callbacks'])
+            if not allowed:raise RuntimeError('unclassified generated outcome')
+            if item['would_open_sources'] and not any(o['outcome']=='success' and not o['late'] for o in item['probes'][0]['outcomes']):
+                raise RuntimeError('generated source lacked timely ownership')
 
 def kernel(cid):
     pid=int(cmd(['docker','inspect','--format','{{.State.Pid}}',cid]).strip())
@@ -198,9 +223,7 @@ INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1
             finally:done.set();thread.join(5)
             out['cases'].append({'result':result,'pg_before':pg_before,'pg_after':kernel(pg),'samples':samples,'postgres_same_pid':samples[0]['pg']['pid'] if samples and 'pg'in samples[0] else None})
             cmd(['docker','rm',client])
-        if targeted:
-            baseline=out['cases'][0]['result']
-            if not all(x['result']=='stopped' and x['would_open_sources'] for x in baseline['trials']):raise RuntimeError('generated baseline invalid')
+        if targeted:validate_targeted(out)
         output.write_text(json.dumps(out,indent=2)+'\n')
     except Exception as error:
         out['failure_category']='timeout' if isinstance(error,subprocess.TimeoutExpired) else 'generated_experiment_failure'

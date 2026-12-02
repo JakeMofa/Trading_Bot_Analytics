@@ -70,3 +70,10 @@ Stay on 15-minute markets. The read-only `data_quality.py` report groups the 20 
 ## Run and validate
 
 From the project root, run `.venv/bin/python -m unittest discover -s backend/tests -v`, then `.venv/bin/python backend/app/streaming.py --seconds 60` for a bounded live check. See [README.md](../README.md) for setup. Inspect SQLite `feed_health`, `runs`, `feature_snapshots`, and `predictions` before declaring a live feed healthy.
+
+### December 1 — Environment CI prerequisites
+
+Five preprod evidence reports (46816005454, 46815666985, 46815629114,
+46815227115, 46812497042) rejected an unsuccessful upstream push. Automatic
+environment qualification now starts only after successful push CI. Manual
+qualification retains its independent exact-commit checks.

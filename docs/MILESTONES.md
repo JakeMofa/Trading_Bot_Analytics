@@ -1728,6 +1728,12 @@ Build a local, read-only analysis system for Polymarket US BTC Up/Down markets. 
   2.729 seconds. An actual independent PP backup destination and restore, a
   complete retained-A readback, and any local retirement remain open with the
   release owner. [Drill and commands](PLAN/PP_RAW_RECOVERY_DRILL_2026-11-19.md)
+  On December 2, all 11 offline verifier tests and all eight disposable PG17
+  exporter tests passed. The retained-A source evidence identifies the generation,
+  57 objects and 28,411 rows. The independent destination, destination object
+  versions and a separately recorded SHA-256 of the exact exported inventory are
+  still unverified. An authenticated read from the source archive cannot establish
+  this restore milestone.
 
 - [ ] **PP A/B retirement and deterministic dashboard history.** The
   [five-step master plan](PLAN/INTELLIGENCE_REBUILD_PLAN.md) now binds the actual

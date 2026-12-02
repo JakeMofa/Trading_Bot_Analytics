@@ -71,7 +71,7 @@ def branch_allowed(role, branch):
         branch in {'main', 'preprod'} or bool(re.fullmatch(r'codex/[A-Za-z0-9._/-]+', branch)))
 
 
-def qualify_ci(api, role, sha, env):
+def qualify_ci(api, role, sha, env, *, skip_superseded=False):
     require(role in TARGETS and SHA.fullmatch(sha), 'role and full source SHA required')
     require(env.get('GITHUB_REPOSITORY') == REPO, 'wrong repository')
     if env.get('GITHUB_EVENT_NAME') == 'workflow_run':
@@ -91,6 +91,12 @@ def qualify_ci(api, role, sha, env):
             require(env.get('GITHUB_SHA') == sha, 'dispatch SHA differs from source')
     require(branch_allowed(role, branch), 'branch cannot qualify for this environment')
     current = api.read('/git/ref/heads/' + urllib.parse.quote(branch, safe='/'))
+    current_sha = current['object']['sha']
+    if skip_superseded and env.get('GITHUB_EVENT_NAME') == 'workflow_run' and current_sha != sha:
+        require(SHA.fullmatch(current_sha), 'invalid source branch head')
+        return {'environment': role, 'gate': 'SKIPPED', 'branch': branch,
+                'source_sha': sha, 'current_sha': current_sha,
+                'scope': f'Superseded source {sha}; current head {current_sha}'}
     require(current['object']['sha'] == sha, 'source branch moved')
     runs = api.read('/actions/workflows/python-tests.yml/runs?event=push&head_sha=' + sha + '&per_page=100')['workflow_runs']
     candidates = [r for r in runs if r.get('head_sha') == sha and r.get('head_branch') == branch
@@ -278,7 +284,7 @@ def main():
         sha = env['APPROVED_REVISION']
         api = GitHub()
         if args.mode == 'ci':
-            report = qualify_ci(api, role, sha, env)
+            report = qualify_ci(api, role, sha, env, skip_superseded=True)
         elif args.mode == 'preflight':
             require(env.get('GITHUB_EVENT_NAME') == 'workflow_dispatch', 'manual deployment required')
             report = qualify_ci(api, role, sha, env)
@@ -307,7 +313,7 @@ def main():
         with open(env['GITHUB_STEP_SUMMARY'], 'a') as summary:
             summary.write('### ' + role + ': ' + report['gate'] + '\n\n' + report['scope'] + '\n\n'
                           'Roadmap: docs/PLAN/INTELLIGENCE_REBUILD_PLAN.md\n')
-    return 0 if report['gate'] == 'PASS' else 1
+    return 0 if report['gate'] in ('PASS', 'SKIPPED') else 1
 
 
 if __name__ == '__main__':

@@ -14,6 +14,21 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**22:05 UTC — Collection restored; initial live checks PASS.** Existing scoped
+Supabase writer and reader both authenticated on `.20`; canonical historical
+readback matched, then only the root proof's source/image metadata changed.
+Structured worker is healthy and raw retirement remains OFF. Supported watch
+admission obtained epoch 17 on the same B, with a valid renewing session.
+The visible dashboard showed all three fresh feeds. Independently authenticated
+hosted readback matched new Coinbase, Robinhood and Polymarket WebSocket
+records byte-for-byte. Between cached archive observations 195.470s apart,
+B gained 4,602 verified ACKs (23.54/s); pending fell 52→40 and oldest pending
+age 2.476→1.905s. A stayed sealed with zero pending. These are initial samples,
+not continuous-run, earliest-quote latency or 72-hour acceptance. Continue
+same-session renewal, rollover and backlog observations beyond 77 minutes.
+[Initial live evidence](evidence/benchmark-20-initial-live-2026-12-02.json).
+
+
 **21:47 UTC — .20 deployed; READY_OFF verified.** Normal Benchmark CD
 46970126418 passed on exact source `0d22323f`, with image `dfe479d6` and
 controller `20760890`. The ephemeral runner completed and deregistered.

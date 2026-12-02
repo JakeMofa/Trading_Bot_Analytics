@@ -1,3 +1,13 @@
+## December 2 — Benchmark .20 initial live recovery passed
+
+- [x] Existing scoped Supabase logins and canonical readback pass on .20; source/image proof CAS verified.
+- [x] Structured worker healthy; production independently verified OFF; supported watch admission starts same B at epoch 17.
+- [x] Same session remains enabled with advancing lease; all three fresh feeds visible on the dashboard.
+- [x] New Coinbase, Robinhood and Polymarket WS canonical records match authenticated hosted readback exactly.
+- [x] Initial 195.470s archive interval: 4,602 ACKs, 23.54/s; pending 52→40, oldest age 2.476→1.905s. This is a sampled interval.
+- [ ] Exact visible quote-to-hosted match, sustained renewal beyond 77 minutes and market rollover evidence.
+- [ ] Representative growth/recovery and 72-hour rotation remain unqualified. Sealed A and historical generations retained; raw retirement OFF.
+
 ## December 2 — Benchmark .20 deployed and READY_OFF
 
 - [x] Exact source CI and normal CD 46970126418 passed; ephemeral runner removed.

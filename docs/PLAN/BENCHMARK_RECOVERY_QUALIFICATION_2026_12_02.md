@@ -6,16 +6,20 @@ Live progress: [milestones](../MILESTONES.md).
 ## Current state
 
 Release `.20` is deployed on exact source `0d22323f`; normal CD
-46970126418 and native READY_OFF passed. Controller `20760890` now uses the
-qualified 1200/480/1710 policy. Current B remains epoch 16 with its original
-start time; A and all 20 historical generations are preserved. Collection is
-OFF pending current-image Supabase authentication, source-bound archive proof
-refresh, worker readiness and fresh production-OFF proof before watch arm.
-The READY_OFF capture matched all 22 catalog entries and 14 non-generated
-outbox origin maps. Ten global inventory changes across authorized generated
-CD work are recorded explicitly; global equality is not claimed. No retirement
-or production changes occurred. The merged renewal repair is installed but
-live renewal acceptance remains pending.
+46970126418, native READY_OFF, scoped hosted authentication and proof rebind
+passed. The structured worker is running. Supported watch admission restored
+collection on the same B at epoch 17; three fresh feeds are visible and new
+canonical records from all three sources match hosted readback exactly.
+Initial observations show the same session renewing and 23.54 ACKs/s across
+195.470s, with pending falling 52→40. Sustained operation beyond 77 minutes
+and representative growth/72-hour acceptance remain pending.
+
+Controller `20760890` uses the qualified 1200/480/1710 policy. A and all
+20 historical generations are retained; B's original start time is unchanged.
+The pre-admission READY_OFF capture matched all 22 catalog entries and
+14 non-generated outbox origin maps. Ten global inventory changes across
+authorized generated CD work were recorded explicitly; global equality was
+not claimed. Raw retirement remains OFF and production is unchanged.
 
 ## Measured evidence
 

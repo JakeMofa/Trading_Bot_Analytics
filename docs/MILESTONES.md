@@ -1995,3 +1995,21 @@ Apply the successful-push prerequisite to the preprod workflow copies as well.
 ### December 1 — Merge and qualification controls
 
 Identical PR trees require the exact branch push to pass. Changed merge trees require successful integration. A superseded automatic environment report records both SHAs as SKIPPED. Manual qualification and deployment still require the current revision.
+
+
+### December 2 — Disposable CPU burst qualification
+
+- [x] Merge background dashboard stream release (#293, `6d06bf5`); exact
+  source CI and verified merge candidate passed. Live API adoption is pending.
+- [x] Prepare a separate GitHub-hosted Linux quota comparison using frozen .17
+  source and generated PostgreSQL only; no credentials, live host access,
+  vendor calls or changes to existing qualification/recovery deadlines.
+- [x] Pass 10 local harness tests in 9.726s, including native three-source writes,
+  exact source/content guards, local-only Docker context, actual profile
+  validation and sanitized failure capture. Local native tests do not prove
+  Docker CPU behavior. Review corrected the temporary-init TCP readiness race.
+- [ ] Run all four Linux cases (0.25/0.5/0.5/0.25 CPU); preserve failed results and
+  inspect actual trace pressure, ownership latency, queue/commit tails and
+  identical logical records before proposing an exact live profile.
+
+[Experiment scope and limits](../deploy/preprod/cpu_burst/README.md).

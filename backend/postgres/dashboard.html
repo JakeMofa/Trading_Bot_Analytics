@@ -1113,20 +1113,35 @@
       byId('offline-hint').style.display='block';
       set('refresh','Open live dashboard URL');
     } else {
-      refresh();
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) { for (const key of viewRequests.keys()) cancelRequest(key); }
-        else { refresh(); refreshView(); }
-      });
-      setInterval(refresh, 5000); setInterval(refreshDetails, 15000); setInterval(refreshSystem, 30000); setInterval(tick, 250);
-      if ('EventSource' in window) {
-        const stream = new EventSource('/events');
-        stream.onmessage = event => {
+      let stream = null;
+      function connectStream() {
+        if (stream || document.hidden || !('EventSource' in window)) return;
+        const connection = new EventSource('/events');
+        stream = connection;
+        connection.onmessage = event => {
+          if (stream !== connection) return;
           try { acceptState(JSON.parse(event.data)); lastStreamAt = Date.now(); }
           catch (_) { lastError = new Error('Invalid live state'); }
         };
-        stream.onerror = () => { lastStreamAt = 0; lastError = new Error('Live stream reconnecting'); refresh(); };
+        connection.onerror = () => {
+          if (stream !== connection) return;
+          lastStreamAt = 0; lastError = new Error('Live stream reconnecting'); refresh();
+        };
       }
+      function disconnectStream() {
+        if (stream) { stream.close(); stream = null; }
+        lastStreamAt = 0;
+      }
+      refresh(); connectStream();
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          disconnectStream();
+          for (const key of viewRequests.keys()) cancelRequest(key);
+        } else {
+          connectStream(); refresh(); refreshView();
+        }
+      });
+      setInterval(refresh, 5000); setInterval(refreshDetails, 15000); setInterval(refreshSystem, 30000); setInterval(tick, 250);
       window.addEventListener('resize', drawChart);
     }
   </script>

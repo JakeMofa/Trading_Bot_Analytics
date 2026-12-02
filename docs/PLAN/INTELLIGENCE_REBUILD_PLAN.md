@@ -126,6 +126,50 @@ with calculation's two slots separate; no duplicate pools or cached ownership
 proofs. In parallel, profile avoidable API/background work before increasing
 whole-instance load. No live quotas or collector code changed in this milestone.
 
+### Background dashboard subscription containment
+
+The browser already avoids hidden-tab fetches, but its native EventSource
+previously remained connected. Close that stream while hidden and open one
+fresh stream when visible. Ignore queued callbacks from the replaced connection;
+retain foreground delivery cadence, source staleness, independent persistence
+counters and pending target clearing on a new market. No backend fanout or
+collector/database changes are included.
+
+A real Chromium loopback regression proves hidden socket closure, no requests
+across the five-second HTTP fallback, new-market snapshot on return, stale
+reference labeling and a fresh unsaved quote within five seconds without
+advancing saved/archive counts. Root passed both mandatory browser cases with
+**zero skips in 9.091 s** and all 14 release-package checks. CI now requires the
+existing private feed-controls test and this visibility test; missing browser
+or skipped cases fail that job.
+
+Generated four-second Uvicorn samples averaged **0.01576 cores** for one visible
+stream versus **0.03055** for three. Closing two unused streams therefore models
+about **0.01479 cores** of savings here, not the whole observed live API cost.
+Live savings and an API-only adoption preserving the collector remain pending.
+[Evidence](evidence/benchmark-dashboard-background-stream-2026-12-02.json).
+
+The watch stayed ON at **09:17:44 UTC (2h16m43s after admission)**, same B/owner,
+177,607 verified ACKs, 19 pending, oldest 1.061 s; all three PP receipt ages were
+below one second. Source timestamps remain separately reported. Neither the
+inactive batch option merged in #292 (`1a93edd`) nor this UI candidate changed
+the running .17 collector.
+
+### Executed-path checks: avoid repeating fixes already deployed
+
+A native PostgreSQL 17 replay of the actual .17 Coinbase session confirmed
+**one retained connection for 200 separate committed transactions**, with exact
+raw identity/value and outbox-hash parity. Forcing a new connection per tick is
+slower, but that counterfactual is not the deployed route. With 1,951 synthetic
+rows already pending, the local admission count increased by about 0.26 ms;
+commit time stayed small. Eight ownership/rollback/replay/budget regressions
+passed. These local fixtures omit full concurrent source/archival load and do
+not explain the live multi-second delay by themselves.
+[Native write evidence](evidence/benchmark-native-write-baseline-2026-12-02.json).
+Monitoring already reads verified-ACK checkpoints and uses the partial pending
+index; do not add a redundant counter or pool. Continue with a controlled
+three-source Linux CPU-quota comparison and measured background-load reduction.
+
 ### Next bounded performance qualification
 
 1. Use the existing Coinbase recv/parser/queue/save timing summaries with exact

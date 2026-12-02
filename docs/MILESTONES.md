@@ -1,3 +1,18 @@
+## December 2 — Release unused hidden dashboard streams
+
+- [x] Implement frontend-only visibility disconnect/reconnect and reject queued
+  messages from a replaced EventSource; visible delivery cadence unchanged.
+- [x] Root passes both real Chromium cases, 9.091 s/zero skips, and 14 release
+  package tests. CI requires both cases and rejects skips/missing Chromium.
+- [x] Generated one/three-viewer comparison models ~0.01479 cores saved by
+  releasing two hidden streams; not a live CPU or whole-burst fix.
+- [x] Fresh .17 watch status at 09:17:44 UTC still ON after 2h16m43s,
+  same B/owner, 177,607 verified ACKs/19 pending/oldest1.061s.
+- [ ] Pass exact source CI/review and merge the UI update.
+- [ ] Qualify API-only adoption and verify actual collector continuity and UI.
+- [ ] Complete generated Linux .25/.5 three-source burst comparison and measure
+  steady whole-VM CPU/credit use before selecting resource changes.
+
 ## December 2 — Burst containment: inactive archive experiment and AWS baseline
 
 - [x] Merge sustained .17 checkpoint and generated-clock fixture correction in
@@ -13,7 +28,8 @@
   native fixture when PG17 binaries are absent; manual proof is recorded separately.
 - [x] Characterize 1,200 identical synthetic rows on two local databases:
   25→17 pages; ~2.4% elapsed gain, worse per-page p95. No WAN/live win claimed.
-- [ ] Pass full source CI and independent final review, then merge inactive option.
+- [x] Full source CI and independent final review passed; inactive option merged
+  in #292 (`1a93edd`). It remains disabled on the live worker.
 - [ ] Profile collector per-event work and competing API work. Feed connection
   reuse is already deployed; preserve the shared six-plus-two app connection budget.
 - [ ] Qualify CPU .25/.5 and any archive activation with matched workload,

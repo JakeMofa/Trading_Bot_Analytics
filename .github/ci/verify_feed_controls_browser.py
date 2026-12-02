@@ -1,4 +1,4 @@
-"""Require this one browser acceptance test and the official matching Chromium."""
+"""Require dashboard browser acceptance tests and the official matching Chromium."""
 import os
 from pathlib import Path
 import unittest
@@ -12,11 +12,14 @@ def main():
     if not browser.is_file():
         raise SystemExit('Pinned Chromium executable is missing')
     os.environ['CHROME_BIN'] = str(browser)
-    name = 'test_benchmark_feed_controls.FeedBrowserTests.test_private_controls_change_only_chosen_feed'
-    suite = unittest.defaultTestLoader.loadTestsFromName(name)
+    names = (
+        'test_benchmark_feed_controls.FeedBrowserTests.test_private_controls_change_only_chosen_feed',
+        'test_dashboard_visibility_browser.DashboardVisibilityBrowserTests.test_hidden_tab_releases_stream_and_resumes_with_current_market',
+    )
+    suite = unittest.defaultTestLoader.loadTestsFromNames(names)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if result.testsRun != 1 or result.skipped or not result.wasSuccessful():
-        raise SystemExit('The required browser fixture must run once and pass')
+    if result.testsRun != len(names) or result.skipped or not result.wasSuccessful():
+        raise SystemExit('Every required browser fixture must run once and pass')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,253 @@
+{
+  "release_source": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+  "cohorts": "4 runs at initial pending 0 (deployed, forced fresh, forced fresh, deployed); 2 deployed at 1951 synthetic pending. Four burst+quiet segments of 50 ticks per run. No ACK worker. Distinct commits verified using xmin, inactive app sockets via pg_stat_activity.",
+  "db": "Disposably initialized PostgreSQL 17 on a private local Unix socket, default fsync, single serial source writer",
+  "cpu": "Client process_time. Darwin proc_pid_rusage RUSAGE_INFO_V2 child user+system delta of disposable postmaster, Mach timebase conversion, after source handles closed. Includes incidental reaped PG children within the bracket.",
+  "native_coverage": "8/8 pass (native-regressions.log): declared app6+calculation2 and private-reader budgets, late/failed close and cancellation, native owner transfer + live writer OFF, idempotent replay and conflicting identity.",
+  "outbox_hash_exclusions": [
+    "Outbox created_at wall clock differs across runs. Stored revision identity/value/payload/content_hash and pending state are compared."
+  ],
+  "same_raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+  "same_zero_depth_outbox_hash": "f2a4c27537bf626715b2c203ca0ce22cf5bc84303ca1f6f66b2b1cc851e22414",
+  "runtime_files_modified": false,
+  "scope": "Local native PostgreSQL 17 actual Coinbase path; not full three-feed Linux or live PP",
+  "runs": [
+    {
+      "mode": "deployed",
+      "rows": 200,
+      "initial_pending": 0,
+      "opens": 1,
+      "pids": 1,
+      "distinct_tx": 200,
+      "idle_or_active_after": 0,
+      "ingest_median_ms": 1.1005625001416774,
+      "ingest_p95_ms": 1.6423749984824099,
+      "admission_median_ms": 0.09431249964109156,
+      "commit_median_ms": 0.07139599983929656,
+      "client_cpu_s": 0.16175599999999996,
+      "postmaster_reaped_child_cpu_s": 0.12093241666666663,
+      "raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+      "outbox_hash": "f2a4c27537bf626715b2c203ca0ce22cf5bc84303ca1f6f66b2b1cc851e22414"
+    },
+    {
+      "mode": "fresh_counterfactual",
+      "rows": 200,
+      "initial_pending": 0,
+      "opens": 200,
+      "pids": 200,
+      "distinct_tx": 200,
+      "idle_or_active_after": 0,
+      "ingest_median_ms": 8.468041500236723,
+      "ingest_p95_ms": 9.159875000477768,
+      "admission_median_ms": 0.5825415009894641,
+      "client_cpu_s": 0.31228,
+      "postmaster_reaped_child_cpu_s": 1.45359825,
+      "raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+      "outbox_hash": "f2a4c27537bf626715b2c203ca0ce22cf5bc84303ca1f6f66b2b1cc851e22414"
+    },
+    {
+      "mode": "fresh_counterfactual",
+      "rows": 200,
+      "initial_pending": 0,
+      "opens": 200,
+      "pids": 200,
+      "distinct_tx": 200,
+      "idle_or_active_after": 0,
+      "ingest_median_ms": 7.967166999151232,
+      "ingest_p95_ms": 9.192790999804856,
+      "admission_median_ms": 0.5245004995231284,
+      "client_cpu_s": 0.29327400000000003,
+      "postmaster_reaped_child_cpu_s": 1.3896089166666667,
+      "raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+      "outbox_hash": "f2a4c27537bf626715b2c203ca0ce22cf5bc84303ca1f6f66b2b1cc851e22414"
+    },
+    {
+      "mode": "deployed",
+      "rows": 200,
+      "initial_pending": 0,
+      "opens": 1,
+      "pids": 1,
+      "distinct_tx": 200,
+      "idle_or_active_after": 0,
+      "ingest_median_ms": 1.1466875002952293,
+      "ingest_p95_ms": 2.5767090010049287,
+      "admission_median_ms": 0.09552099982101936,
+      "commit_median_ms": 0.06879149987071287,
+      "client_cpu_s": 0.18507399999999996,
+      "postmaster_reaped_child_cpu_s": 0.12902541666666667,
+      "raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+      "outbox_hash": "f2a4c27537bf626715b2c203ca0ce22cf5bc84303ca1f6f66b2b1cc851e22414"
+    },
+    {
+      "mode": "deployed",
+      "rows": 200,
+      "initial_pending": 1951,
+      "opens": 1,
+      "pids": 1,
+      "distinct_tx": 200,
+      "idle_or_active_after": 0,
+      "ingest_median_ms": 1.2751465001201723,
+      "ingest_p95_ms": 1.815291998354951,
+      "admission_median_ms": 0.31195799965644255,
+      "commit_median_ms": 0.059603999034152366,
+      "client_cpu_s": 0.1528290000000001,
+      "postmaster_reaped_child_cpu_s": 0.20174266666666663,
+      "raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+      "outbox_hash": "a8f39728889fac516940ed2fb9e2341214d53082af3a5a4e75dec7285a73a54a"
+    },
+    {
+      "mode": "deployed",
+      "rows": 200,
+      "initial_pending": 1951,
+      "opens": 1,
+      "pids": 1,
+      "distinct_tx": 200,
+      "idle_or_active_after": 0,
+      "ingest_median_ms": 1.2671039985434618,
+      "ingest_p95_ms": 1.7281670006923378,
+      "admission_median_ms": 0.3102294995187549,
+      "commit_median_ms": 0.06118750025052577,
+      "client_cpu_s": 0.1537790000000001,
+      "postmaster_reaped_child_cpu_s": 0.20018600000000003,
+      "raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+      "outbox_hash": "a8f39728889fac516940ed2fb9e2341214d53082af3a5a4e75dec7285a73a54a"
+    }
+  ],
+  "phase_runs": [
+    {
+      "mode": "deployed",
+      "rows": 200,
+      "initial_pending": 0,
+      "opens": 1,
+      "pids": 1,
+      "distinct_tx": 200,
+      "idle_or_active_after": 0,
+      "ingest_median_ms": 1.1702914998750202,
+      "ingest_p95_ms": 1.7868329996417742,
+      "admission_median_ms": 0.09768799827725161,
+      "commit_median_ms": 0.07412499871861655,
+      "client_cpu_s": 0.17263300000000004,
+      "postmaster_reaped_child_cpu_s": 0.12204162499999999,
+      "raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+      "outbox_hash": "f2a4c27537bf626715b2c203ca0ce22cf5bc84303ca1f6f66b2b1cc851e22414",
+      "stage_ms": {
+        "admission_advisory_lock": {
+          "events": 200,
+          "mean": 0.0373,
+          "p50": 0.0308,
+          "p95": 0.0738
+        },
+        "admission_count": {
+          "events": 200,
+          "mean": 0.0618,
+          "p50": 0.0547,
+          "p95": 0.1073
+        },
+        "current_price_upsert": {
+          "events": 200,
+          "mean": 0.1579,
+          "p50": 0.1445,
+          "p95": 0.2204
+        },
+        "dedup_lookup": {
+          "events": 200,
+          "mean": 0.0419,
+          "p50": 0.0336,
+          "p95": 0.0835
+        },
+        "outbox_insert": {
+          "events": 200,
+          "mean": 0.1897,
+          "p50": 0.1408,
+          "p95": 0.234
+        },
+        "projection_insert:ops.dedup": {
+          "events": 200,
+          "mean": 0.1291,
+          "p50": 0.1181,
+          "p95": 0.1894
+        },
+        "projection_insert:raw.events": {
+          "events": 200,
+          "mean": 0.307,
+          "p50": 0.2777,
+          "p95": 0.3998
+        },
+        "writer_generation_fence": {
+          "events": 200,
+          "mean": 0.1122,
+          "p50": 0.0975,
+          "p95": 0.1866
+        }
+      }
+    },
+    {
+      "mode": "deployed",
+      "rows": 200,
+      "initial_pending": 1951,
+      "opens": 1,
+      "pids": 1,
+      "distinct_tx": 200,
+      "idle_or_active_after": 0,
+      "ingest_median_ms": 1.3445630011119647,
+      "ingest_p95_ms": 2.180792002036469,
+      "admission_median_ms": 0.32474949875904713,
+      "commit_median_ms": 0.06358349855872802,
+      "client_cpu_s": 0.17228300000000007,
+      "postmaster_reaped_child_cpu_s": 0.21325841666666667,
+      "raw_hash": "d06de5be0aff69ce6158f687b20165ab1bffdb4212fee98e2061a852d388c95e",
+      "outbox_hash": "a8f39728889fac516940ed2fb9e2341214d53082af3a5a4e75dec7285a73a54a",
+      "stage_ms": {
+        "admission_advisory_lock": {
+          "events": 200,
+          "mean": 0.0365,
+          "p50": 0.029,
+          "p95": 0.0652
+        },
+        "admission_count": {
+          "events": 200,
+          "mean": 0.3172,
+          "p50": 0.2775,
+          "p95": 0.392
+        },
+        "current_price_upsert": {
+          "events": 200,
+          "mean": 0.1591,
+          "p50": 0.1386,
+          "p95": 0.2511
+        },
+        "dedup_lookup": {
+          "events": 200,
+          "mean": 0.0418,
+          "p50": 0.0321,
+          "p95": 0.0739
+        },
+        "outbox_insert": {
+          "events": 200,
+          "mean": 0.1682,
+          "p50": 0.1366,
+          "p95": 0.2165
+        },
+        "projection_insert:ops.dedup": {
+          "events": 200,
+          "mean": 0.134,
+          "p50": 0.1097,
+          "p95": 0.1888
+        },
+        "projection_insert:raw.events": {
+          "events": 200,
+          "mean": 0.3288,
+          "p50": 0.2829,
+          "p95": 0.428
+        },
+        "writer_generation_fence": {
+          "events": 200,
+          "mean": 0.1139,
+          "p50": 0.0875,
+          "p95": 0.2123
+        }
+      }
+    }
+  ],
+  "decision": "Retain deployed per-feed connection reuse; no second pool or admission rewrite justified by this fixture."
+}

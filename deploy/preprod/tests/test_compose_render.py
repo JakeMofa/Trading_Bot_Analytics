@@ -10,10 +10,27 @@ import time
 import unittest
 from unittest.mock import patch
 
-from compose_render import ComposeRenderError, render_config, _compose_version
+from compose_render import ComposeRenderError, render_config, _compose_version, verify_installed_tool
 
 
 class ComposeRenderTests(unittest.TestCase):
+    def test_tool_startup_has_separate_bound_and_one_process_group_attempt(self):
+        with patch('compose_render._run', return_value=(0, b'Docker Compose version v2.38.2\n', b'', False)) as run:
+            self.assertEqual(verify_installed_tool(), 'Docker Compose version v2.38.2')
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_args.args[0], ['docker', 'compose', 'version'])
+        self.assertEqual(run.call_args.args[2], 15)
+
+    def test_failed_tool_startup_never_echoes_child_output_or_retries(self):
+        for result, code in [((None, b'PRIVATE', b'PRIVATE', True), 'startup_timeout'),
+                             ((7, b'PRIVATE', b'PRIVATE', False), 'version_unrecognized'),
+                             ((0, b'PRIVATE', b'PRIVATE', False), 'version_unrecognized')]:
+            with self.subTest(code=code), patch('compose_render._run', return_value=result) as run:
+                with self.assertRaisesRegex(ComposeRenderError, code) as caught:
+                    verify_installed_tool()
+                self.assertNotIn('PRIVATE', str(caught.exception))
+                self.assertEqual(run.call_count, 1)
+
     def test_success_preserves_exact_command_environment_and_work_timeout(self):
         command = ['docker', 'compose', 'config', '--format', 'json']
         env = {'PP_APP_IMAGE': 'exact-image'}

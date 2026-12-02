@@ -20,6 +20,12 @@
   leave ownership, SQL, integrity and legacy PP limits unchanged.
 - [ ] Deploy qualified successor, verify archive permissions and fresh production
   OFF, then start Benchmark and measure live feeds, ACKs and real history.
+- [x] Finish disposable inventory growth study: bounded digest-page prototype
+  matched every full inventory and reduced median elapsed 13.25% at current
+  synthetic size, 20.01% with 25% more rows. No live optimization deployed.
+- [ ] After recovery adoption, qualify digest transport on Linux with restricted
+  roles, native collation, duplicate/page-edge/corruption/cancellation cases and
+  unchanged independent full readbacks; keep this outside the ON critical path.
 
 See the [latest master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#latest-operational-checkpoint).
 

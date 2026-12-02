@@ -58,6 +58,14 @@ Installed application `.14` is restored in generated mode; **collection is OFF**
 
 [Sanitized operation evidence](evidence/benchmark-memory-recovery-2026-12-01.json)
 separates the core rehearsal, initial restoration failure and corrected restore.
+An [offline inventory study](evidence/benchmark-inventory-disposable-study-2026-12-01.json)
+found a follow-up candidate: return bounded digest pages instead of individual
+sorted fingerprints. Complete inventories matched at the current synthetic row
+count and at 25% more rows, with median reductions of 13.25% and 20.01% on local
+PostgreSQL. This is not a Benchmark speedup or 72-hour capacity proof; Linux,
+restricted-role and cancellation/corruption qualification remain before rollout.
+The outbox query already uses its primary-key index; row serialization and
+hashing dominated the measured outbox work. Larger fetch sizes alone helped little.
 The earlier checkpoint below records the state before these operations.
 
 The 4 GB Benchmark VM is healthy on installed `.14`, with PostgreSQL and API

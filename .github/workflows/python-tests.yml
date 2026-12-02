@@ -108,18 +108,13 @@ jobs:
         timeout-minutes: 1
         run: |
           python3 - <<'PY'
-          import re, subprocess
+          import sys
+          sys.path.insert(0, 'deploy/preprod/tests')
+          from compose_render import ComposeRenderError, verify_installed_tool
           try:
-              result = subprocess.run(['docker', 'compose', 'version'], capture_output=True,
-                                      text=True, timeout=5, check=False)
-          except subprocess.TimeoutExpired:
-              raise SystemExit('compose_tool_startup_timeout') from None
-          except OSError:
-              raise SystemExit('compose_tool_unavailable') from None
-          version = result.stdout.strip()
-          if result.returncode or not re.fullmatch(r'Docker Compose version v?[0-9][0-9A-Za-z.+_-]{0,63}', version):
-              raise SystemExit('compose_tool_version_unrecognized')
-          print(version)
+              print(verify_installed_tool())
+          except ComposeRenderError as error:
+              raise SystemExit(str(error)) from None
           PY
       - run: python3 -m unittest discover -s deploy/preprod/tests -v
       - name: Qualify isolated database and container recreation

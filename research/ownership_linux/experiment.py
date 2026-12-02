@@ -1,0 +1,132 @@
+"""Owned generated Linux containers only: CPU/working-set signatures, not incident attribution."""
+import argparse,asyncio,hashlib,json,os,subprocess,sys,tempfile,threading,time,uuid
+from pathlib import Path
+REPO=Path(__file__).resolve().parents[2]
+PG='postgres:17.12-bookworm@sha256:40865bc877a289da75963d97d72b59633f639fc5af7a4e856bfa3714cae5b536'
+PYTHON='python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df'
+ORIGIN='pp-live-pp-benchmark-watch'; SESSION='11111111-1111-4111-8111-111111111111'
+
+def cmd(args,timeout=60):
+    p=subprocess.run(args,capture_output=True,timeout=timeout)
+    if p.returncode:raise RuntimeError('generated child failed')
+    if len(p.stdout)>2*1024**2:raise RuntimeError('generated output bound')
+    return p.stdout
+
+def worker(case):
+    sys.path.insert(0,'/app/backend')
+    import psycopg
+    from types import SimpleNamespace
+    from postgres.watch_connections import SessionBudget
+    from postgres.shared_read_connection import SharedReadConnection
+    from postgres.lifecycle import LifecycleRepository
+    from postgres.feed_controls import desired_feeds
+    from postgres.ownership_probe import OwnershipProbe,submit_ownership
+    reader=SharedReadConnection(SessionBudget('host=pg user=tradebot_reader dbname=tradebot_pp','tradebot_reader',1))
+    repo=LifecycleRepository(lambda:reader.open(readonly=True))
+    store=SimpleNamespace(origin=ORIGIN,read_login='tradebot_reader',settings=SimpleNamespace(environment='preprod',data_mode='pp_live'),connection=lambda ro:reader.open(readonly=ro))
+    stop=threading.Event();stress=[];scan=[]
+    def burn():
+        value=0
+        while not stop.is_set():
+            for i in range(3000):value=(value+i*i)%100000003
+    def scan_work():
+        try:
+            with psycopg.connect('host=pg user=postgres dbname=tradebot_pp',options='-c statement_timeout=19000') as db:
+                for _ in range(2):
+                    t=time.monotonic();db.execute('SELECT sum(octet_length(md5(payload))) FROM public.working_set').fetchone();scan.append({'elapsed_s':time.monotonic()-t,'complete':True})
+        except Exception:scan.append({'complete':False,'category':'scan_failure'})
+    if case=='cpu_contention':
+        for _ in range(3):
+            t=threading.Thread(target=burn);t.start();stress.append(t)
+    if case.startswith('pg_pressure'):
+        t=threading.Thread(target=scan_work);t.start();stress.append(t)
+    async def run():
+        rows=[]
+        for i in range(12):
+            probe=OwnershipProbe();cpu=[]
+            def owns():
+                start=time.thread_time_ns()
+                try:return repo.owns_collector(ORIGIN,SESSION)
+                finally:cpu.append((time.thread_time_ns()-start)/1e6)
+            loop=asyncio.get_running_loop();start=loop.time();end=start+2;result='failure'
+            try:
+                async with asyncio.timeout_at(end):
+                    found=await submit_ownership(owns,probe)
+                    if loop.time()>=end:raise TimeoutError
+                    result='true' if found is True else 'false'
+            except TimeoutError:result='deadline'
+            except Exception:result='native_error'
+            row={'index':i,'result':result,'elapsed_ms':1000*(loop.time()-start),'native_thread_cpu_ms':cpu,'attempts':probe.attempts}
+            try:
+                status,prefs=await asyncio.gather(asyncio.to_thread(repo.collector_state,ORIGIN),asyncio.to_thread(desired_feeds,store))
+                row['status_owned']=status['collector_enabled'];row['preferences']=prefs
+            except Exception:row['auxiliary']='bounded_read_failure'
+            rows.append(row);await asyncio.sleep(.25)
+        # A different exact UUID must still be false, never a cached True.
+        false=await submit_ownership(lambda:repo.owns_collector(ORIGIN,'22222222-2222-4222-8222-222222222222'),OwnershipProbe())
+        return {'case':case,'attempts':rows,'wrong_uuid_false':false is False}
+    try:r=asyncio.run(run())
+    finally:
+        stop.set()
+        for t in stress:t.join(40)
+        reader.close()
+    r['scan']=scan;r['scope']='generated_linux_signature_not_historical_cause';print(json.dumps(r))
+
+def kernel(cid):
+    pid=int(cmd(['docker','inspect','--format','{{.State.Pid}}',cid]).strip())
+    proc=Path('/proc')/str(pid);group=next(x[3:] for x in (proc/'cgroup').read_text().splitlines() if x.startswith('0::/'))
+    base=Path('/sys/fs/cgroup')/group.lstrip('/')
+    fields=('cpu.max','cpu.stat','cpu.pressure','memory.current','memory.max','memory.events.local','memory.stat','memory.pressure','io.stat','io.pressure')
+    return {'pid':pid,'start_ticks':(proc/'stat').read_text().rsplit(')',1)[1].split()[19], 'cgroup_inode':base.stat().st_ino,**{key:(base/key).read_text()[:16384] for key in fields}}
+
+def orchestrate(output):
+    if os.environ.get('GITHUB_ACTIONS')!='true' or sys.platform!='linux' or os.geteuid()!=0:raise RuntimeError('isolated root Linux CI required')
+    if os.path.lexists('/etc/tradebot/preprod-host.json'):raise RuntimeError('real host forbidden')
+    token='owner-signature-'+uuid.uuid4().hex[:12];network=token+'-network';pg=token+'-pg';client=token+'-client';image=token+':generated'
+    out={'scope':'generated_Linux_signatures_only','historical_cause_proved':False,'cases':[],'owned_prefix':token}
+    try:
+        cmd(['docker','network','create','--internal',network]);cmd(['docker','pull',PG],120)
+        dockerfile=f'FROM {PYTHON}\nWORKDIR /app\nCOPY backend/requirements.txt /app/backend/requirements.txt\nRUN pip install --no-cache-dir -r backend/requirements.txt\nCOPY backend /app/backend\nCOPY research/ownership_linux /app/research/ownership_linux\n'
+        with tempfile.TemporaryDirectory() as folder:
+            d=Path(folder)/'Dockerfile';d.write_text(dockerfile)
+            cmd(['docker','build','-t',image,'-f',str(d),str(REPO)],180)
+        cmd(['docker','run','-d','--name',pg,'--network',network,'--network-alias','pg','--memory','512m','--memory-swap','512m','--cpus','1','--pids-limit','128','--shm-size','128m','--label','generated.owner='+token,'-e','POSTGRES_HOST_AUTH_METHOD=trust','-e','POSTGRES_DB=tradebot_pp',PG,'-c','shared_buffers=128MB','-c','max_connections=20','-c','work_mem=2MB','-c','temp_file_limit=64MB'])
+        for _ in range(60):
+            try:cmd(['docker','exec',pg,'pg_isready','-U','postgres','-d','tradebot_pp'],3);break
+            except Exception:time.sleep(1)
+        sql=f"""CREATE SCHEMA ops; CREATE TABLE ops.environment_identity(singleton bool,environment text,database_name text,foundation_version int); INSERT INTO ops.environment_identity VALUES(true,'preprod','tradebot_pp',1);
+CREATE TABLE ops.writer_state(origin_id text PRIMARY KEY,generation_id uuid,epoch bigint,updated_at timestamptz,collector_enabled bool,collector_session_id uuid,collector_lease_expires_at timestamptz);
+INSERT INTO ops.writer_state VALUES('{ORIGIN}','33333333-3333-4333-8333-333333333333',1,now(),true,'{SESSION}',now()+interval '1 hour');
+CREATE TABLE ops.worker_checkpoints(origin_id text,worker text,cursor jsonb); CREATE ROLE tradebot_reader LOGIN CONNECTION LIMIT 4; GRANT USAGE ON SCHEMA ops TO tradebot_reader; GRANT SELECT ON ALL TABLES IN SCHEMA ops TO tradebot_reader;
+CREATE TABLE working_set(id int,payload text); ALTER TABLE working_set ALTER COLUMN payload SET STORAGE EXTERNAL;
+INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1,60000)g; ANALYZE working_set;"""
+        cmd(['docker','exec',pg,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','tradebot_pp','-c',sql],90)
+        for case in ('control_512','cpu_contention','pg_pressure_512','pg_pressure_1g'):
+            if case=='pg_pressure_1g':cmd(['docker','update','--memory','1g','--memory-swap','1g',pg])
+            cmd(['docker','create','--name',client,'--network',network,'--memory','192m','--memory-swap','192m','--cpus','.25','--pids-limit','64','--label','generated.owner='+token,image,'python','research/ownership_linux/experiment.py','--worker',case])
+            samples=[];done=threading.Event()
+            def monitor():
+                while not done.wait(.5):
+                    try:
+                        waits=cmd(['docker','exec',pg,'psql','-X','-qAt','-U','postgres','-d','tradebot_pp','-c',"SELECT coalesce(json_agg(json_build_object('state',state,'wait_type',wait_event_type,'wait',wait_event,'user',usename)),'[]') FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()"],3)
+                        samples.append({'monotonic':time.monotonic(),'pg':kernel(pg),'client':kernel(client),'pg_waits':json.loads(waits)})
+                        if len(samples)>300:raise RuntimeError('sample bound')
+                    except Exception:samples.append({'observer':'unavailable'})
+            cmd(['docker','start',client]);thread=threading.Thread(target=monitor);thread.start()
+            try:
+                status=cmd(['docker','wait',client],80).strip();raw=cmd(['docker','logs',client])
+                if status!=b'0':raise RuntimeError('generated client failure')
+                result=json.loads(raw)
+            finally:done.set();thread.join(5)
+            out['cases'].append({'result':result,'samples':samples,'postgres_same_pid':samples[0]['pg']['pid'] if samples and 'pg'in samples[0] else None})
+            cmd(['docker','rm',client])
+        output.write_text(json.dumps(out,indent=2)+'\n')
+    finally:
+        for name in (client,pg):subprocess.run(['docker','rm','-f','-v',name],capture_output=True,timeout=20)
+        subprocess.run(['docker','network','rm',network],capture_output=True,timeout=10)
+        subprocess.run(['docker','image','rm',image],capture_output=True,timeout=15)
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--worker');p.add_argument('--output',type=Path,default=Path('ownership-signatures.json'));a=p.parse_args()
+    if a.worker:worker(a.worker)
+    else:orchestrate(a.output)

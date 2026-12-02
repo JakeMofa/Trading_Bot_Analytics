@@ -1,0 +1,22 @@
+name: Disposable ownership signatures experiment
+on:
+  push:
+    branches: [codex/ownership-linux-signatures-experiment]
+permissions:
+  contents: read
+jobs:
+  signatures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Generated Linux CPU and PG working-set comparison
+        run: sudo env GITHUB_ACTIONS=true python3 research/ownership_linux/experiment.py --output ownership-signatures.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: generated-ownership-signatures-${{ github.sha }}
+          path: ownership-signatures.json
+          retention-days: 7

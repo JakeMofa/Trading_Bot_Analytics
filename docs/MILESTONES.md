@@ -1808,3 +1808,15 @@ A/B changes. A paused model input suppresses the live estimate. Implementation
 tests cover command scope, compare-and-set, and stale worker status. Integrated
 live checks must show both other sources still advancing through PostgreSQL and
 Supabase during each pause. [Private controls](../deploy/preprod/BENCHMARK_FEED_CONTROLS.md).
+
+
+### Benchmark private collector status | December 1, 2026
+
+The authenticated watch status request now reads the writer lease and the
+operator’s explicit OFF marker in one PostgreSQL statement on the shared
+read-only connection. The marker stays bound to the initial A generation as
+the writer advances to B. A failed read returns HTTP 503 so the watch timer
+can obtain a fresh status on its next tick. Native PostgreSQL tests cover
+reader saturation and recovery, an unavailable lifecycle login, and an OFF
+marker that persists when the writer is absent. Benchmark adoption is pending.
+[Operator status tests](../backend/tests/test_postgres_shared_operator_runtime.py).

@@ -56,6 +56,15 @@ class OperatorApiTests(unittest.TestCase):
         self.assertEqual(self.repository.calls, [('status', 'pp-live-fixture'),
                                                  ('off', 'pp-live-fixture')])
 
+    def test_watch_session_requires_its_off_marker_binding(self):
+        class Watch:
+            def watch_explicit_off(self):
+                raise AssertionError('must not use a second lifecycle read')
+
+        with self.assertRaisesRegex(ValueError, 'initial A generation'):
+            create_operator_app(self.repository, origin_id='pp-live-fixture',
+                                token=TOKEN, session=Watch())
+
     def test_on_mode_and_docs_are_unavailable(self):
         for path in ('/collector/on', '/mode', '/docs', '/openapi.json'):
             self.assertEqual(self.client.post(path, headers=self.headers).status_code, 404)

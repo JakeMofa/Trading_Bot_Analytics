@@ -14,7 +14,9 @@ from fastapi import FastAPI, Header, HTTPException, Query
 from .operator_session import SessionBusy, SessionStopUnproven
 
 
-def create_operator_app(repository, *, origin_id: str, token: str, session=None, status_repository=None, feed_store=None, max_session_seconds=4560, required_session_seconds=None, reader_cleanup=None):
+def create_operator_app(repository, *, origin_id: str, token: str, session=None, status_repository=None,
+                        feed_store=None, max_session_seconds=4560, required_session_seconds=None,
+                        reader_cleanup=None, watch_anchor=None):
     if not origin_id.startswith('pp-live-') or len(origin_id) <= len('pp-live-'):
         raise ValueError('operator origin must be a distinct PP live origin')
     if not isinstance(token, str) or len(token) < 32 or len(token) > 256 or not token.isascii():
@@ -52,11 +54,17 @@ def create_operator_app(repository, *, origin_id: str, token: str, session=None,
             raise ValueError('feed control origin mismatch')
         install(app, feed_store, token, require_operator)
 
+    if callable(getattr(session, 'watch_explicit_off', None)) and watch_anchor is None:
+        raise ValueError('watch status requires its initial A generation')
+    status_scope = {} if watch_anchor is None else {'watch_anchor': watch_anchor}
+
     @app.get('/collector/status')
     async def status(authorization: str | None = Header(default=None)):
         require_operator(authorization)
         try:
-            durable = await asyncio.to_thread(status_repository.collector_state, origin_id)
+            durable = await asyncio.to_thread(status_repository.collector_state, origin_id, **status_scope)
+            explicit_off = ({'watch_explicit_off': durable['watch_explicit_off']}
+                            if watch_anchor is not None else {})
         except Exception:
             raise HTTPException(503, 'collector state unavailable') from None
         process = session.state() if session else {}
@@ -71,8 +79,7 @@ def create_operator_app(repository, *, origin_id: str, token: str, session=None,
                 'session_failure_code': process.get('failure_code'),
                 'session_failure_acknowledged': process.get('failure_acknowledged', False),
                 'live_fence_qualified': False,
-                **({'watch_explicit_off': await asyncio.to_thread(session.watch_explicit_off)}
-                   if callable(getattr(session, 'watch_explicit_off', None)) else {})}
+                **explicit_off}
 
     if session is not None and callable(getattr(session, 'renew_watch', None)):
         @app.post('/collector/watch/arm')

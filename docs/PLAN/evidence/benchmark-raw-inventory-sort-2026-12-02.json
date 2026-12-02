@@ -454,7 +454,12 @@
       "latest_observed_update_at_utc": "2026-12-02T17:02:00Z",
       "reported_impact": "Actions/Webhooks delays; workflows may be delayed or fail to start",
       "specific_missing_event_cause_proven": false
-    }
+    },
+    "final_source_sha": "92f6f45d207c0aec4ae18ddda6d86f20093840ec",
+    "final_source_run": "46934751657",
+    "final_source_result": "success",
+    "actual_metadata_native_tests_pass": 11,
+    "actual_metadata_native_skips": 0
   },
   "observed_combined_candidate": {
     "accepted": false,
@@ -582,7 +587,11 @@
     "bundle_expanded_bytes": 291522,
     "bundle_limit_bytes": 294912,
     "actual_480_recovery_qualified": false,
-    "bundle_sha256": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4"
+    "bundle_sha256": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4",
+    "current_native_hash_projection_seconds": {
+      "using_first_pass": 655.192333,
+      "using_second_pass": 686.977891
+    }
   },
   "observed_outbox_page_profile": {
     "receipt_sha256": "76eb4efe108a54b6350db748f75b9d138ce52c13c84d3ffdc54c78c62cba9582",
@@ -703,5 +712,171 @@
       "Warm plans show PostgreSQL shared-buffer hits; cold/full-ledger I/O not established"
     ],
     "host_mutations": false
+  },
+  "native_outbox_two_pass_480_diagnostic": {
+    "receipt_sha256": "ba0961a8605715edc9f94d9cc6dd5038c1e3f92617e81ca9a413edf4002f8d60",
+    "experimental_source_sha": "0216b010384ae6a90ec28aabf217e525253a4f28",
+    "published_branch_same_tree_sha": "92f6f45d207c0aec4ae18ddda6d86f20093840ec",
+    "same_tree": "dec82352a892e6206ace957fb1e52391c6769688",
+    "experimental_provenance_relabelled": false,
+    "all_19_bundle_members_identical": true,
+    "observed_at_utc": "2026-12-02T18:01:53.212315+00:00",
+    "accepted_readonly": true,
+    "qualification": {
+      "deployment_authority": false,
+      "elapsed_seconds": 383.988544,
+      "old_300_second_qualification": false,
+      "paired_target_met": true,
+      "paired_target_seconds": 384,
+      "recovery_rehearsal_executed": false,
+      "scope": "paired read-only diagnostic only",
+      "within_480_seconds": true
+    },
+    "inventory_sha256": "777e1dab103543f6967dfddc3b943163901843eafdfc2f1b058a60ba3add7459",
+    "generation_records": 22,
+    "passes": [
+      {
+        "seconds": 171.877179,
+        "inventory_sha256": "777e1dab103543f6967dfddc3b943163901843eafdfc2f1b058a60ba3add7459",
+        "tables": {
+          "archive.generated_outbox_storage": {
+            "complete": true,
+            "seconds": 1.328422
+          },
+          "core.candles": {
+            "complete": true,
+            "seconds": 0.051961
+          },
+          "core.current_prices": {
+            "complete": true,
+            "seconds": 0.017949
+          },
+          "core.feature_snapshots": {
+            "complete": true,
+            "seconds": 0.38798
+          },
+          "core.markets": {
+            "complete": true,
+            "seconds": 0.353269
+          },
+          "core.outcomes": {
+            "complete": true,
+            "seconds": 0.007271
+          },
+          "core.predictions": {
+            "complete": true,
+            "seconds": 0.319039
+          },
+          "core.protected_evidence": {
+            "complete": true,
+            "seconds": 0.579035
+          },
+          "core.snapshot_evidence": {
+            "complete": true,
+            "seconds": 0.48016
+          },
+          "ops.outbox": {
+            "complete": true,
+            "seconds": 139.560796
+          },
+          "raw.events": {
+            "complete": true,
+            "seconds": 28.312894
+          }
+        }
+      },
+      {
+        "seconds": 180.179717,
+        "inventory_sha256": "777e1dab103543f6967dfddc3b943163901843eafdfc2f1b058a60ba3add7459",
+        "tables": {
+          "archive.generated_outbox_storage": {
+            "complete": true,
+            "seconds": 1.183735
+          },
+          "core.candles": {
+            "complete": true,
+            "seconds": 0.047337
+          },
+          "core.current_prices": {
+            "complete": true,
+            "seconds": 0.012253
+          },
+          "core.feature_snapshots": {
+            "complete": true,
+            "seconds": 0.478424
+          },
+          "core.markets": {
+            "complete": true,
+            "seconds": 0.344378
+          },
+          "core.outcomes": {
+            "complete": true,
+            "seconds": 0.01527
+          },
+          "core.predictions": {
+            "complete": true,
+            "seconds": 0.342258
+          },
+          "core.protected_evidence": {
+            "complete": true,
+            "seconds": 0.55103
+          },
+          "core.snapshot_evidence": {
+            "complete": true,
+            "seconds": 0.575679
+          },
+          "ops.outbox": {
+            "complete": true,
+            "seconds": 146.43874
+          },
+          "raw.events": {
+            "complete": true,
+            "seconds": 29.734337
+          }
+        }
+      }
+    ],
+    "post_catalog_complete": true,
+    "hard_limit_margin_seconds": 96.011456,
+    "headroom_target_margin_seconds": 0.011456,
+    "actual_recovery_or_restoration_performed": false,
+    "host_mutations": false
+  },
+  "merged_candidate": {
+    "sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+    "PR": 302,
+    "merged_at_utc": "2026-12-02T18:11:23Z",
+    "source_CI_run": 46934751657,
+    "integration_run": 46935385220,
+    "merged_push_CI_run": 46936413149,
+    "all_seven_merged_jobs": "success",
+    "actual_native_metadata_pass": 11,
+    "actual_native_metadata_skips": 0,
+    "native_generated_qualification_seconds": 476.263,
+    "native_late_contract_seconds": 75.719,
+    "actual_Benchmark_adoption": false
+  },
+  "publication_attempt": {
+    "run_id": 46938929656,
+    "controls_sha": "1669c6d15263d73d7e6c69a042b41572c0044475",
+    "candidate_version": "v0.2.0-pp.benchmark.20",
+    "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+    "result": "prepare failed; generic source/registry/publication required-check hold",
+    "exact_failed_subcheck_exposed": false,
+    "canonical_source_run_listing_empty_observed": true,
+    "package_upload": "skipped",
+    "tag_and_release": "skipped",
+    "host_mutation": false,
+    "retry_authorized_by_this_receipt": false
+  },
+  "private_qualification_packet": {
+    "manifest_sha256": "7688dc3d67d1fda3cb3ff7085bea08bb5e6bed0ac9933998a3f28acdad83a1b1",
+    "offline_tests_pass": 26,
+    "skips": 0,
+    "actual_host_executed": false,
+    "PRE_freshness": "900s at rehearsal and immediately before fencing",
+    "POST_freshness": "900s at installation intake and immediately before mutation",
+    "historical_PRE": "exact completed rehearsal/snapshot/restore lineage required; no relabelling",
+    "900_second_limit_extended": false
   }
 }

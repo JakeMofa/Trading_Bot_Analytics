@@ -1,3 +1,38 @@
+## December 2 — Renewal retry across ownership transfer
+
+- [x] Added one native regression using real PostgreSQL, authenticated ASGI requests and two actual watch ticks: first renewal returns 409, ownership moves to a successor UUID/epoch, then the displaced collector's retry is refused.
+- [x] Stale cleanup preserves the successor's enabled flag, UUID, epoch, generation and exact lease deadline; no new ON permit or session start occurs.
+- [x] Eight focused tests passed with zero skips in 3.647s in the integration worktree; independent exported-source run passed eight with zero skips in 3.704s.
+- [x] Test-only change; no runtime, live host, quota or deployment change.
+
+## December 2 — Exact displayed-event archive proof
+
+- [x] Three DOM event IDs match indexed local immutable revisions and authenticated hosted readback.
+- [x] Polymarket market/slug, bid/ask and quantities match the visible quote exactly; reference cards match IDs only.
+- [x] Native PostgreSQL fixture validates six index lookups, real per-source record types and typed provenance; malformed/no-ACK fixtures are rejected.
+- [x] Grafana live ACK/lag and SQL charts are updating; Supabase scrape-health chart is 1.
+- [x] Five-second resource baseline preserved: approximately 2.66 GiB host RAM available, no OOM/swap; API/operator CPU throttling remains observed, without causal attribution.
+- [ ] Same-session sustained renewal and market rollovers remain under observation; earliest-quote end-to-end timing is not established by this sampled match.
+
+## December 2 — Benchmark .20 initial live recovery passed
+
+- [x] Existing scoped Supabase logins and canonical readback pass on .20; source/image proof CAS verified.
+- [x] Structured worker healthy; production independently verified OFF; supported watch admission starts same B at epoch 17.
+- [x] Same session remains enabled with advancing lease; all three fresh feeds visible on the dashboard.
+- [x] New Coinbase, Robinhood and Polymarket WS canonical records match authenticated hosted readback exactly.
+- [x] Initial 195.470s archive interval: 4,602 ACKs, 23.54/s; pending 52→40, oldest age 2.476→1.905s. This is a sampled interval.
+- [ ] Exact visible quote-to-hosted match, sustained renewal beyond 77 minutes and market rollover evidence.
+- [ ] Representative growth/recovery and 72-hour rotation remain unqualified. Sealed A and historical generations retained; raw retirement OFF.
+
+## December 2 — Benchmark .20 deployed and READY_OFF
+
+- [x] Exact source CI and normal CD 46970126418 passed; ephemeral runner removed.
+- [x] Native ENTER and read-only custody capture preserve A/B, all 22 catalog entries and 14 non-generated outbox origin maps; watch 978,936 records, zero pending.
+- [x] Record ten global inventory differences across authorized generated CD work without claiming global equality or deletion authority.
+- [ ] Authenticate existing Supabase roles on .20, refresh source/image proof and verify structured worker readiness.
+- [ ] Fresh production-OFF proof, supported collector admission, then fresh three-feed/dashboard/hosted ACK and sustained renewal evidence.
+- [ ] 72-hour capacity and rotation acceptance remain separate; no raw retirement.
+
 ## December 2 — Release unused hidden dashboard streams
 
 - [x] Implement frontend-only visibility disconnect/reconnect and reject queued
@@ -2243,3 +2278,141 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   policy, data or collector state has changed.
 
 [Actual page profile](PLAN/evidence/benchmark-outbox-page-profile-2026-12-02.json).
+
+### December2 — Final native-outbox read-only two-pass measurement
+
+- [x] Both actual full11-table inventories and22 catalog records match the
+  prior snapshot.171.877s and180.180s passes;383.989s complete diagnostic
+  under480s. Old300s acceptance remains false. No fencing/restoration occurred.
+- [x] Report narrow384s target margin honestly:0.011456s; hard-limit margin
+ 96.011456s. This single run does not establish repeatability or growth.
+- [x] Final92f6f45 sourceCI46934751657 all7 PASS; actual Linux metadata11/11
+  passed with zero skips. Preserve experimental0216 provenance and separate
+  exact tree/19-member equivalence; do not relabel it as a release receipt.
+- [ ] Required integration, exact release, fresh operational preservation,
+  real recovery/restoration and live3-feed acceptance remain before ON.
+
+[Recovery plan](PLAN/BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).
+
+### December2 — Merge accepted source; hold publication on CI-index evidence
+
+- [x] Merge#302 at0d22323f normally after source and full merge-tree suites
+  passed. Exact merged push46936413149 all7 PASS; metadata11/11, zero skips.
+  Native generated qualification476.263s under600s; late native75.719s under90s.
+- [x] Stage controller20760890 locally; all19 members equal merged source,
+ 291522 expanded bytes within294912. Private v5 packet26/26 tests and
+ independent review pass. No executing/installing authority from these tests.
+- [x] Preserve publication46938929656 failure: prepare hold, all external
+  package/tag/release steps skipped. Log reports a generic required-check hold;
+  canonical CI listing still omits the passing run. No blind retry.
+- [ ] Main controls#303, canonical CI evidence recovery, exact publication,
+ fresh operational preservation and real recovery/restoration before deployment.
+- [ ] Resume Benchmark collection only after accepted CD/readiness and fresh
+ production OFF; verify3 feeds, saved/hosted records and dashboard while live.
+
+Collector remains OFF at the last verified observation; all22 generations are
+retained. No database, source-role, production or live-policy changes occurred.
+
+### December2 — Exact successor publication recovered
+
+- [x] Canonical source-run listing recovered; main controls#303 merged.
+- [x] Fresh create-only.20 publication46955449059 passed with source0d22323f,
+ sourceCI46936413149 and controls92f27718. Downloaded checksums and all19
+ controller members independently verified; no runtime deployment implied.
+- [ ] Fresh publication-bound preservation capture (running), actual recovery
+ and restoration, controller adoption, accepted CD, then live3-feed acceptance.
+
+Collection remains OFF; retained A/B and all20 older generations remain intact.
+
+- [x] Publication-bound preservation passed19:50UTC: complete11 inventories
+ and22 catalog entries equal prior evidence,978936 outbox/0 pending, original
+ physical identities retained.208.081s transport /206.705s native. This is a
+ single read-only observation; actual recovery/restoration remain unproved.
+
+### December2 — Maintenance preflight catches kernel swap-policy drift
+
+- [x] Preserve refused OFF attempt: failure occurred in read-only guard before
+ sending OFF. Actual kernel swap.max=`max` despite Docker no-swap configuration.
+- [x] Verify same PG identity,1GiB RAM/1CPU, swap.current0 and host SwapTotal0.
+ This is effective-policy drift; no evidence ties it to prior renewal failure.
+- [ ] Qualify exact current1GiB/B16 same-value Docker reconciliation and literal
+ kernel0 readback, then fresh custody/maintenance proofs. Never weaken guard.
+
+No OFF/leave, restart, controller installation or data mutation has occurred.
+
+- [x] Actual same-value quota reconciliation20:07:43UTC passed in3.510s with
+ exactly one Docker update. Stock kernel swap.max/current0, same original PG
+ identity/1GiB/1CPU and all other bindings unchanged; no container restart.
+- [ ] Post-fix full preservation capture (running), separate successor attempt
+ chain, actual recovery/restoration, controller adoption/CD and live acceptance.
+
+- [x] Actual old-controller OFF/worker drain/leave passed. Generated.17
+ application services restored, collector disabled, no PostgreSQL recreation,
+ cloud or retirement enabled. Dashboard is temporarily generated test mode.
+- [ ] Fresh generated custody capture (running), real recovery/restoration,
+ candidate controller install/CD and live acceptance remain before ON.
+
+- [x] Generated custody capture completed197.093s; cross-phase comparison
+ correctly HELD on two generated entries. All22 catalog and retained origins match.
+ Generated45 pending rows became acknowledged and45 archive rows appeared.
+- [ ] Prove exact IDs/payload/ACK-only and append-only changes by reconstructing
+ both historical digests in one read-only snapshot before any rehearsal staging.
+
+- [x] Actual read-only exact45 drain proof passed20.216s: all canonical bytes,
+ historical reconstructed digests and current digests match exactly.
+ Stock kernel0/physical identities preserved; no mutation or deletion authority.
+- [ ] Fresh full current generated PRE (running), actual timed recovery and
+ restoration, then controller install/CD/live acceptance remain pending.
+
+- [x] Fresh current generated captureacd91afb matched all11/22 and original
+ generated services; exact bridge is bound in remote PRE.
+- [x] Stage/launch actual cd60bab9 rehearsal once. At20:40UTC snapshot/fence
+ markers exist and unit is active; no final/restoration receipt yet.
+- [ ] Require both timed cases≤384s and full durable success, then fresh POST
+ and exact controller installation/CD before collection ON. No concurrent probes.
+
+- [x] Actual cd60 rehearsal PASSED: prep137.787s, complete fenced core317.771s
+ and independent stock restore143.192s. Both cases below384s target/480s hard.
+ Two whole inventory maps match current PRE and each other;22 generations,15
+ origins and original PostgreSQL/four app IDs preserved. No OOM/swap observed.
+- [ ] Fresh POST (running) must prove full11/22 and restarted original app
+ processes; then exact install/identity/CD and live acceptance before ON.
+
+[Actual recovery evidence](PLAN/evidence/benchmark-real-recovery-rehearsal-2026-12-02.json).
+
+- [x] Actual second POST41c8e7f7 passed full11/22, original PG and same four
+ CIDs with restarted processes. First refused capture/error-response loss is
+ preserved separately; its cause remains unknown.
+- [x] Install20760890, verify restricted identityfe809afa and read back
+ Benchmark environment pin. Normal.20 CD46970126418 preflight PASS.
+- [ ] Supply one reviewed ephemeral private runner to queued deploy, verify
+ exact CD/current data/readiness, then admit collector with fresh production OFF.
+
+
+### December 2 — Benchmark .20 initial sustained acceptance completed
+
+- [x] Normal CD46970126418, source0d22323f/controller20760890, native admission
+ and structured archive resumed on the same retained B/epoch17. A and20 older
+ generations preserved; production and raw retirement unchanged.
+- [x] Same-session baseline22:02:54→23:21:01UTC:78m6.962s,72 sampled lease
+ advances, five boundary observations (two browser/three API), all desired feeds ON.
+ The73 periodic samples span71m18.68s; initial408.28s gap has independent spot checks.
+- [x] B gained109,353 verified ACKs,23.27 records/s average. Peak sampled pending868
+ /oldest27.74s; final169/4.02s. Later23:37UTC spot783,156 ACKs/12 pending.
+- [x] Exact23:16API records for all three sources matched canonical bytes and
+ hosted revisions at23:29UTC. A separate newest512-ID probe is unverified;
+ no corruption claim or reassignment of its failed receipt.
+- [x] Typed logs captured three writer-lock renewal refusals and21 unavailable
+ episodes followed by running.20 unavailable observations were TimeoutError,
+ two watch_renewal_unavailable. No individual HTTP409→success pairing established.
+- [x] Two5s resource intervals and paired49.98min sizes recorded. Final host
+ available2.64GiB, no observed swap/OOM; operator hit0.25CPU allowance,98% periods
+ throttled. Database growth0.394GiB/hour, filesystem available64.80GiB.
+- [x] Native successor-ownership renewal regression passed exact source CI;
+ documentation/evidence integration remains in PR304, with no deployment needed.
+- [ ] Continue beyond prior~7h26 failure horizon and qualify72-hour growth/recovery
+ separately. Keep current quota/session unchanged; offline profile qualification
+ is required before any CPU adoption. Sampled resource pressure is not causation.
+
+[Full acceptance, input hashes and limitations](PLAN/evidence/benchmark-20-sustained-acceptance-2026-12-02.json).
+[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).

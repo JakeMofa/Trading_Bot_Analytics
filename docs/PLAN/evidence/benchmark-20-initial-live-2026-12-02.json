@@ -1,0 +1,144 @@
+{
+  "scope": "4 GB PP Benchmark .20 initial recovery acceptance; not sustained or 72-hour acceptance",
+  "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+  "controller_sha256": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4",
+  "image_id": "sha256:dfe479d622fb402ab7ae0f911d7a89c29068b4398e60292b3f4a916bd95e5f02",
+  "cd_run": 46970126418,
+  "collector_observed_on_at_utc": "2026-12-02T22:02:54.442103+00:00",
+  "origin": "pp-live-pp-benchmark-watch",
+  "active_generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+  "epoch": 17,
+  "session_sha256": "b27dce47475665b2538d25cf2a89bb7781214b76cbd1f2ec010c2f1717556c48",
+  "archive_proof_sha256": "73478b43873898a0e70348b09079c30b0483fef4fe5c760e5dfa4fe909d126e7",
+  "same_actor_before_after": true,
+  "readback_window_utc": [
+    "2026-12-02T22:04:26.09492+00:00",
+    "2026-12-02T22:04:31.609271+00:00"
+  ],
+  "lease_before_after": [
+    "2026-12-02T22:06:13.162521+00:00",
+    "2026-12-02T22:06:29.957548+00:00"
+  ],
+  "fresh_hosted_records": [
+    {
+      "id": 1309622,
+      "source": "coinbase",
+      "kind": "price",
+      "event_id": "exchange-trade-1154835698",
+      "market_id": null,
+      "received_at": "2026-12-02T22:04:20.765954+00:00",
+      "source_time": "2026-12-02T22:04:20.739546Z",
+      "outbox_created_at": "2026-12-02T22:04:20.864435+00:00",
+      "acknowledged_at": "2026-12-02T22:04:23.781043+00:00",
+      "bytes": 2019,
+      "sha256": "0fe45e6b43cefef63e44a1bd44120aab6aecd7f71f045d5197b2f8d78e82a0cc"
+    },
+    {
+      "id": 1309709,
+      "source": "robinhood_crypto",
+      "kind": "reference_quote",
+      "event_id": "rh-v1-398704d091da6c06ab14e8ac5f1d8fbe71bf2f8c71a8fe17143580f1de2d3a91",
+      "market_id": null,
+      "received_at": "2026-12-02T22:04:23.138291+00:00",
+      "source_time": "2026-12-02T22:04:23.06634929Z",
+      "outbox_created_at": "2026-12-02T22:04:23.150702+00:00",
+      "acknowledged_at": "2026-12-02T22:04:25.570849+00:00",
+      "bytes": 1798,
+      "sha256": "4b33a8a1964c79b42eabf005f855ed9fb12635854eb4d097ac1f37e4456d83f4"
+    },
+    {
+      "id": 1309721,
+      "source": "polymarket_us",
+      "kind": "quote",
+      "event_id": "ws-025e3d97e35e7de0a4e182f78bcc298c8a0ca2d09f3b480931abb0ad98fe0085",
+      "market_id": "3149401",
+      "received_at": "2026-12-02T22:04:23.433977+00:00",
+      "source_time": "2026-12-02T22:04:23.376753888Z",
+      "outbox_created_at": "2026-12-02T22:04:23.673376+00:00",
+      "acknowledged_at": "2026-12-02T22:04:25.596161+00:00",
+      "bytes": 9913,
+      "sha256": "65ae346ee05912ba6229074f18aa28e36a69ec8c9ed3048be5600127105430f2"
+    }
+  ],
+  "initial_cached_archive_status": [
+    {
+      "slot": "A",
+      "generation": "8b7c3058-c10c-4900-89c9-2d7569fca67d",
+      "state": "sealed",
+      "current": false,
+      "watch_requested": true,
+      "enabled": true,
+      "pending": 0,
+      "acknowledged": 334704,
+      "oldest_age": 0.0,
+      "observed_at": 1796248959.615537
+    },
+    {
+      "slot": "B",
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "state": "collecting",
+      "current": true,
+      "watch_requested": true,
+      "enabled": true,
+      "pending": 52,
+      "acknowledged": 644661,
+      "oldest_age": 2.476341,
+      "observed_at": 1796248959.615537
+    }
+  ],
+  "quote_counts": {
+    "received": 329,
+    "saved": 329,
+    "duplicates": 0,
+    "started_at": "2026-12-02T22:02:17.845839+00:00",
+    "last_commit": {
+      "event_id": "ws-86ea9dae03c1c3989942fa5ae90ae72827a3241905f4cdcdee9744c5f60de64d",
+      "at": "2026-12-02T22:02:54.509300+00:00"
+    },
+    "archived": 258
+  },
+  "feed_enabled": {
+    "polymarket": true,
+    "coinbase": true,
+    "robinhood": true
+  },
+  "reference_age_seconds": {
+    "coinbase": {
+      "provider": 0.807307,
+      "pp_receipt": 0.791162
+    },
+    "polymarket": {
+      "provider": 1.511592,
+      "pp_receipt": 0.116701
+    },
+    "robinhood": {
+      "provider": 0.55348,
+      "pp_receipt": 0.539023
+    }
+  },
+  "visible_dashboard": {
+    "observed_at_utc": "2026-12-02T22:03:31.481Z",
+    "observation": "ordinary visible Market DOM, not first quote since admission",
+    "market": "cpc-btc-updown-15m-2026-12-02-2200z",
+    "ws_event_id": "ws-919a33b09b067b16721622b650faf16c064ac0efb44118bdc55d2b6e7d699dbe",
+    "ws_text": "Recent Polymarket US WebSocket book \u00b7 observed 0s ago \u00b7 bid 82\u00a2 \u00d7 1484.7800 / ask 83\u00a2 \u00d7 128.0000 \u00b7 venue update 0s ago \u00b7 not used in forecast",
+    "reference_event_id": "btc-index-85a69a0e32cfcb347beff0d8af76dfd7b98a48f9259ac7275ae60c2f3268519d",
+    "coinbase_event_id": "exchange-trade-1154835017",
+    "robinhood_event_id": "rh-v1-874e300ecdef05e112544ee4188c9a609f8ac2485a55ff349fe4db3dda68e1a8",
+    "dashboard_collector_badge": "collector lease ON",
+    "official_price_to_beat": "59111.64",
+    "browser_tab": "870425598",
+    "url": "http://127.0.0.1:18433/dashboard"
+  },
+  "evidence_sha256": {
+    "initial_status": "b6c61b5dbf21a281e2973d7c084b7df06039a7a692af7b29c58ed43aeab7d8a9",
+    "fresh_hosted_readback": "c73d4913e34976b562237d7e4c8f32b52a009629fd739a444bc93820874873be",
+    "visible_dom": "334049cd292a1d83db88a80072d4b1b2c5a513edd92a0be4846b3bc3e166cce7"
+  },
+  "limits": [
+    "Exact visible-to-hosted event match subsequently passed; see benchmark-20-visible-archive-match-2026-12-02.json. This initial receipt retains its original sampled IDs.",
+    "The earliest quote since admission was not traced end to end.",
+    "Initial observations do not prove continuous collection, representative recovery growth, or 72-hour rotation."
+  ],
+  "preservation": "Sealed A and retained generations preserved; raw retirement remains off. Production unchanged."
+}

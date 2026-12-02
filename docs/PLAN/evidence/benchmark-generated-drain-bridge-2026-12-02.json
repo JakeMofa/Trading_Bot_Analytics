@@ -1,0 +1,48 @@
+{
+  "actor_proven_by_sql": false,
+  "admission": false,
+  "canonical_envelopes_verified": 45,
+  "deletion": false,
+  "deployment_performed": false,
+  "format": "benchmark-generated-drain-bridge-evidence-v1",
+  "kernel_no_swap_verified": true,
+  "native_elapsed_seconds": 18.817148,
+  "new_baseline": false,
+  "observational_only": true,
+  "post_archive": {
+    "count": 21369,
+    "digest": "e6fa44deea14e4324370829cb51b57465776e1b8ed2cb317876599658e054228"
+  },
+  "post_outbox": {
+    "count": 21369,
+    "digest": "91b2e41c61c51af96a538df22fdce26b94fc47909b2cde5b5abd4650dc66b244",
+    "pending": 0
+  },
+  "pre_archive": {
+    "count": 21324,
+    "digest": "3479f71e052abf31be8b296ab2e2fe1981736d5af3b70bbe384dff7791f1bc56"
+  },
+  "pre_outbox": {
+    "count": 21369,
+    "digest": "ed6b1e689e70d73216f5ec155d174b02bfb439c457975d73a1c0df611709bef4",
+    "pending": 45
+  },
+  "programme_sha256": "8b8cc837ffd566da6220dff4222a816581f3bacf7432e5fd2a81dc39a16d4277",
+  "publication_run_id": 46955449059,
+  "receipt_sha256": "b88b0d2f2cfdb7d19e94d7f40f87b7f6e447aae302f2fc135326c5c9d9fabb82",
+  "reference_receipts": {
+    "after_sha256": "e89bc00e9e2e6564725b3bdc298fb5e377859981a73addab147fec8a66195da5",
+    "before_sha256": "3082e22e4e6194745bc2048f3b00799c9dbd40404883baf6cfe89efaab39e77f",
+    "bridge_module_sha256": "935ba98c59f1c7bc30b50f1d7b8e93fc5ae9d356f2e0aa03f8e7b4099de16ee3",
+    "derived_generated_adapter_sha256": "eb1f0c48d5214d3e598fedd089b62ffe39aeb3f9fcd5da5a3eec8207c53b378b",
+    "kernel_reconciliation_result_sha256": "4a26b11e1a8b083583167bcc0efa49bd566f3b22f346c5b820870275f073286f",
+    "leave_attempt_sha256": "069a04a3b91639434219ca2dc80db8bbd9a787f2347305cd4365def039fa1e0b",
+    "leave_result_sha256": "8adf28e4d238530353173b61f706f689741ab751a0ab135f46b32ca4ef998cef",
+    "original_capture_program_sha256": "8435a9f532b4f3546d953b41ad20f6394a8ff5049d9fc3f12ca949c2d3bac3b7"
+  },
+  "rehearsal_staged": false,
+  "selected_count": 45,
+  "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+  "window_end": "2026-12-02T20:13:55.662147+00:00",
+  "window_start": "2026-12-02T20:13:09.679717+00:00"
+}

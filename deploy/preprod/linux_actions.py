@@ -1223,7 +1223,7 @@ class LinuxActions:
                 require(time.monotonic()<deadline,'prior_api_recovery_timeout')
                 time.sleep(.5)
             self._runtime(replace(context,image=prior['image']),budget)
-            self._host_api();self._host_operator()
+            wait_generated_host_routes(self,budget)
             old_pg=self.pg_id
             self._postgres(context,budget)
             require(self.pg_id==old_pg==prior['pg_id'] and self._schema_ledger(budget)==prior['schema'],

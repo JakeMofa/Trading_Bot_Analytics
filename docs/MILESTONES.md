@@ -1,4 +1,27 @@
-## December 1 — Dashboard restored; Benchmark memory profile candidate
+## December 1 — Applied Benchmark memory profile; recovery headroom qualification
+
+- [x] Publish exact `.16` resource candidate (#272, source `0f24a01`, CI
+  `46806843303`) and apply PostgreSQL 1 GiB with the same container/postmaster,
+  volume and CPU quota; kernel swap allowance remains zero.
+- [x] Match full fingerprints for all 20 retained generations plus A before
+  migration, afterward and after restoration (latest capture
+  `2026-12-02T05:02:33.487697Z`). No retained data was removed.
+- [x] Finish two independent complete recovery inventories in 148.852 seconds
+  under 180 seconds. Preserve the 31.148-second nominal margin honestly.
+- [x] Isolate API/operator startup readiness race. Initial restoration failed;
+  corrected bounded readiness procedure restored original services in 63.684
+  seconds. Application remains `.14`, generated/OFF; no new live acceptance.
+- [x] Complete disposable ownership lock/event-loop and Linux resource tests;
+  controlled signatures are candidates, not historical incident attribution.
+- [ ] Merge restoration regressions; finish CI ordering #282 and test-only #275.
+- [ ] Qualify Benchmark-only 300-second recovery and matching deployment bounds;
+  leave ownership, SQL, integrity and legacy PP limits unchanged.
+- [ ] Deploy qualified successor, verify archive permissions and fresh production
+  OFF, then start Benchmark and measure live feeds, ACKs and real history.
+
+See the [latest master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#latest-operational-checkpoint).
+
+## December 1 — Earlier memory-profile candidate checkpoint
 
 - [x] Actual VM check: installed `.14`, same PostgreSQL process/container,
   all five services running, no OOM/restarts. Live profile remains restored/OFF.

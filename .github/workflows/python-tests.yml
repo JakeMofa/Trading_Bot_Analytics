@@ -104,6 +104,23 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+      - name: Verify installed Compose tool before bounded config tests
+        timeout-minutes: 1
+        run: |
+          python3 - <<'PY'
+          import re, subprocess
+          try:
+              result = subprocess.run(['docker', 'compose', 'version'], capture_output=True,
+                                      text=True, timeout=5, check=False)
+          except subprocess.TimeoutExpired:
+              raise SystemExit('compose_tool_startup_timeout') from None
+          except OSError:
+              raise SystemExit('compose_tool_unavailable') from None
+          version = result.stdout.strip()
+          if result.returncode or not re.fullmatch(r'Docker Compose version v?[0-9][0-9A-Za-z.+_-]{0,63}', version):
+              raise SystemExit('compose_tool_version_unrecognized')
+          print(version)
+          PY
       - run: python3 -m unittest discover -s deploy/preprod/tests -v
       - name: Qualify isolated database and container recreation
         run: sudo env GITHUB_ACTIONS=true python3 deploy/preprod/foundation.py ci > postgres-foundation.json

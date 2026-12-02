@@ -149,6 +149,39 @@ about **0.01479 cores** of savings here, not the whole observed live API cost.
 Live savings and an API-only adoption preserving the collector remain pending.
 [Evidence](evidence/benchmark-dashboard-background-stream-2026-12-02.json).
 
+PR #293 merged at `6d06bf5` after exact source CI `46850829437` and
+Verified merge candidate passed. This is merged code, not deployed acceptance.
+
+### Disposable CPU allowance comparison
+
+The next controlled test is [the generated CPU experiment](../../deploy/preprod/cpu_burst/README.md):
+four fresh Linux fixtures in 0.25 / 0.5 / 0.5 / 0.25 order, using the exact
+deployed .17 source, three retained feed writers, 1,951 initially pending rows,
+and the same 200 normalized observations. Require exact logical raw/outbox
+hash parity, fresh ownership checks under the unchanged two-second deadline,
+actual kernel quota/memory/no-swap observations and owned cleanup. The
+standalone GitHub-hosted job has no service credentials, ports or host access;
+existing application CI and recovery budgets stay unchanged.
+
+- [x] Execute all four Linux quota cases: run `46852459457` passed with
+  identical raw/outbox records, all 200 events per case, three retained sessions,
+  fresh ownership checks under 10 ms and proven owned cleanup. Trace used only
+  **0.056–0.058 CPU cores**; three cases had no throttling and the final
+  quarter-CPU case had one 776-us throttle. Live pressure was **not reproduced**.
+  Native-to-commit p95 was 11.97 / 12.18 / 7.56 / 10.93 ms in trial order.
+  No consistent quota benefit is established; do not change live CPU from this
+  result. [Linux evidence](evidence/benchmark-linux-cpu-comparison-2026-12-02.json).
+- [ ] Combine the isolated result with live full-feed load and Lightsail credit
+  trend before qualifying any collector quota change. No live quota change is
+  authorized by an offline result alone; retain the normal deployment gates.
+- [ ] Adopt the merged dashboard change through the API-only path, preserving
+  the collector, PostgreSQL, generation and archive worker; verify progress.
+
+The fixture excludes vendor parsing/network, archive ACKs, dashboard and model
+concurrency. It measures a bounded persistence path, not 72-hour capacity or
+the historical incident's cause. Adding a web load balancer would distribute
+dashboard requests, but does not itself increase this single writer's capacity.
+
 The watch stayed ON at **09:17:44 UTC (2h16m43s after admission)**, same B/owner,
 177,607 verified ACKs, 19 pending, oldest 1.061 s; all three PP receipt ages were
 below one second. Source timestamps remain separately reported. Neither the

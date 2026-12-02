@@ -1,0 +1,49 @@
+name: Qualification — Benchmark CPU burst
+on:
+  push:
+    branches: ["codex/**"]
+    paths:
+      - "deploy/preprod/cpu_burst/**"
+      - ".github/workflows/benchmark-cpu-burst.yml"
+permissions:
+  contents: read
+concurrency:
+  group: benchmark-cpu-burst-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  disposable-comparison:
+    name: Disposable Linux CPU comparison
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Export only the frozen deployed source into the generated fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          install -d -m 700 "$RUNNER_TEMP/cpu-burst/source"
+          cp deploy/preprod/cpu_burst/*.py deploy/preprod/cpu_burst/source-hashes.json "$RUNNER_TEMP/cpu-burst/"
+          git cat-file -e 'd5e188fa6a637baf8ba795651a8132bf03242fb5^{commit}'
+          git archive d5e188fa6a637baf8ba795651a8132bf03242fb5 backend deploy/preprod/init.sh | tar -x -C "$RUNNER_TEMP/cpu-burst/source"
+      - name: Check ownership, source and profile guards
+        working-directory: ${{ runner.temp }}/cpu-burst
+        run: python3 -m unittest -v test_harness
+      - name: Compare quarter and half CPU with fresh disposable PostgreSQL
+        working-directory: ${{ runner.temp }}/cpu-burst
+        run: sudo env GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted python3 qualify.py --execute-disposable-linux --output result.json
+      - name: Summarize the actual quota experiment
+        working-directory: ${{ runner.temp }}/cpu-burst
+        run: python3 summarize.py result.json > summary.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: disposable-cpu-burst-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/cpu-burst/result.json
+            ${{ runner.temp }}/cpu-burst/summary.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,201 @@
+{
+  "scope": "Disposable GitHub-hosted Linux normalized persistence comparison; not live capacity proof",
+  "source": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+  "experiment_sha": "c8b8b0da7b87c5e2125483615bc723518c309089",
+  "run": 46852459457,
+  "run_url": "https://github.com/JakeMofa/Trading_Bot_Analytics/actions/runs/46852459457",
+  "result_sha256": "58c60e6431b50e4a07b7f14946e63664971e79e8481d034112a555d4976f93bf",
+  "completed": true,
+  "cleanup_proven": true,
+  "logical_raw_hash": "589651f9fb6a929d57f12988fe8524593f2ded4e4c4f0bb5ad359504faf31547",
+  "logical_outbox_hash": "6c634758c47c32ffba1c5ba9187201a1ed92bc14cfabc8da23139b33d973e20f",
+  "all_logical_hashes_equal": true,
+  "case_summary": [
+    {
+      "quota": 0.25,
+      "elapsed_s": 7.905131657999995,
+      "catchup_s": 0.005131657999994488,
+      "planned_to_receipt": {
+        "p50_ms": 0.6580042857113888,
+        "p95_ms": 1.2082379999938109,
+        "p99_ms": 1.5005989999976599,
+        "max_ms": 2.1212439999969135
+      },
+      "queue": {
+        "p50_ms": 0.09487100000171722,
+        "p95_ms": 0.15449699999692257,
+        "p99_ms": 0.21890400000046384,
+        "max_ms": 0.2484620000018367
+      },
+      "native_to_commit": {
+        "p50_ms": 3.8556479999982685,
+        "p95_ms": 11.969697000004942,
+        "p99_ms": 15.991393999996717,
+        "max_ms": 21.490545000006023
+      },
+      "planned_to_commit": {
+        "p50_ms": 4.619556428566263,
+        "p95_ms": 12.451627142856303,
+        "p99_ms": 17.12311699999558,
+        "max_ms": 22.343472571429324
+      },
+      "owner_max_ms": 7.469064999995112,
+      "ownership_all_true": true,
+      "cpu_trace_delta": {
+        "usage_usec": 444660,
+        "user_usec": 377666,
+        "system_usec": 66994,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 79,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "average_cpu_cores": 0.056249537545652886,
+      "quota_saturation_not_proved_by_startup": "Counters include only trace, not migration/setup; inspect usage and throttled deltas before claiming perturbation achieved."
+    },
+    {
+      "quota": 0.5,
+      "elapsed_s": 7.905781832999992,
+      "catchup_s": 0.005781832999991465,
+      "planned_to_receipt": {
+        "p50_ms": 0.7562254285642389,
+        "p95_ms": 1.5596789999907656,
+        "p99_ms": 2.076170999995963,
+        "max_ms": 2.1430941428510764
+      },
+      "queue": {
+        "p50_ms": 0.09620350000005828,
+        "p95_ms": 0.16139200000253595,
+        "p99_ms": 0.643052000000921,
+        "max_ms": 0.9032279999985349
+      },
+      "native_to_commit": {
+        "p50_ms": 3.965401999998619,
+        "p95_ms": 12.183637000006797,
+        "p99_ms": 18.86494299999697,
+        "max_ms": 24.01689400000606
+      },
+      "planned_to_commit": {
+        "p50_ms": 4.915394285714747,
+        "p95_ms": 12.796198142858373,
+        "p99_ms": 19.580167999999176,
+        "max_ms": 25.578661714285467
+      },
+      "owner_max_ms": 8.454479000000958,
+      "ownership_all_true": true,
+      "cpu_trace_delta": {
+        "usage_usec": 460240,
+        "user_usec": 393000,
+        "system_usec": 67239,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 79,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "average_cpu_cores": 0.05821562113931414,
+      "quota_saturation_not_proved_by_startup": "Counters include only trace, not migration/setup; inspect usage and throttled deltas before claiming perturbation achieved."
+    },
+    {
+      "quota": 0.5,
+      "elapsed_s": 7.905736190999988,
+      "catchup_s": 0.005736190999988011,
+      "planned_to_receipt": {
+        "p50_ms": 0.7592064285695255,
+        "p95_ms": 1.671721857142927,
+        "p99_ms": 2.031091000000984,
+        "max_ms": 2.094675714277905
+      },
+      "queue": {
+        "p50_ms": 0.0938694999987888,
+        "p95_ms": 0.1590960000044106,
+        "p99_ms": 0.233673000010981,
+        "max_ms": 0.7266530000009652
+      },
+      "native_to_commit": {
+        "p50_ms": 3.9409720000023185,
+        "p95_ms": 7.559675999999627,
+        "p99_ms": 18.18160400000579,
+        "max_ms": 24.87860400000841
+      },
+      "planned_to_commit": {
+        "p50_ms": 4.917155999997647,
+        "p95_ms": 8.636382999995362,
+        "p99_ms": 19.093393428564198,
+        "max_ms": 25.887356999996307
+      },
+      "owner_max_ms": 8.220993999998427,
+      "ownership_all_true": true,
+      "cpu_trace_delta": {
+        "usage_usec": 461923,
+        "user_usec": 396182,
+        "system_usec": 65742,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 80,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "average_cpu_cores": 0.058428840634204345,
+      "quota_saturation_not_proved_by_startup": "Counters include only trace, not migration/setup; inspect usage and throttled deltas before claiming perturbation achieved."
+    },
+    {
+      "quota": 0.25,
+      "elapsed_s": 7.905823077999997,
+      "catchup_s": 0.0058230779999970395,
+      "planned_to_receipt": {
+        "p50_ms": 0.6752764285657964,
+        "p95_ms": 1.4592565714171002,
+        "p99_ms": 1.8460241428490676,
+        "max_ms": 2.0596799999967885
+      },
+      "queue": {
+        "p50_ms": 0.09427299999487104,
+        "p95_ms": 0.14814499999715736,
+        "p99_ms": 0.1945329999983869,
+        "max_ms": 0.24128500000131226
+      },
+      "native_to_commit": {
+        "p50_ms": 3.9423789999943892,
+        "p95_ms": 10.927211999998576,
+        "p99_ms": 19.391511999998556,
+        "max_ms": 27.893585000001053
+      },
+      "planned_to_commit": {
+        "p50_ms": 4.734477571418649,
+        "p95_ms": 11.837175999988903,
+        "p99_ms": 20.558641142854217,
+        "max_ms": 29.42503899998883
+      },
+      "owner_max_ms": 9.084074000000442,
+      "ownership_all_true": true,
+      "cpu_trace_delta": {
+        "usage_usec": 457874,
+        "user_usec": 386881,
+        "system_usec": 70994,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 79,
+        "nr_throttled": 1,
+        "throttled_usec": 776,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "average_cpu_cores": 0.057916044348899375,
+      "quota_saturation_not_proved_by_startup": "Counters include only trace, not migration/setup; inspect usage and throttled deltas before claiming perturbation achieved."
+    }
+  ],
+  "decision": "No live quota change justified: trace used 0.056\u20130.058 CPU cores, zero throttled periods in first three cases and one 776-us throttle in last quarter-CPU case. Live pressure was not reproduced by normalized persistence alone. Profile full adapter/parser and concurrent work before selecting a quota or offload change.",
+  "limits": [
+    "200 normalized observations per case, three retained writer sessions, initially1951 synthetic pending rows",
+    "No venue WebSocket parsing, vendor network, live supervisor, archive ACK worker, API or calculation concurrency",
+    "Not a Lightsail CPU-credit or 72-hour capacity simulation"
+  ]
+}

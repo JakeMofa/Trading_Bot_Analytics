@@ -14,6 +14,16 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Actual recovery rehearsal: PASS.** Complete fenced-inventory recovery
+317.771s and stock pre-DDL restoration143.192s both cleared384s targets and
+480s hard clocks. Preparation137.787s; serial rehearsal total598.757s.
+Both full inventories match current PRE and each other;22 generations and
+15 origins remain bound, watch978936 rows/zero pending. Original PostgreSQL
+and four application containers preserved. Fresh POST is running to verify
+restarted processes/full custody before installation. No new controller/CD/ON
+yet; this is current-size maintenance proof with collection OFF, not72h capacity.
+[Actual rehearsal evidence](evidence/benchmark-real-recovery-rehearsal-2026-12-02.json).
+
 **Actual rehearsal ACTIVE,20:40UTC.** Fresh full generated captureacd91afb
 matched all11 current inventories,22 catalog entries and original five service
 identities after the exact drain proof. Reviewed programmecd60bab9 staged and

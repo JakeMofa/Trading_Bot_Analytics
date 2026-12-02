@@ -230,3 +230,21 @@ stock pre-DDL restoration480s retain separate clocks; each actual case must
 finish≤384s. The outer1350s unit is not a combined480s acceptance claim.
 At20:40UTC preparation snapshot and fence-start markers exist; no restoration
 or final result yet. No candidate installation/CD/ON authority is established.
+
+## Real recovery and restoration passed
+
+Durable remote result b7fc99f7d0041567e5223c26b1bb3cea6bd6e5f851ce81fccce6c18b80e7a174
+passed the unchanged published result checker and independent review.
+Preparation137.787318s/240; fenced-inventory317.771070s/480, below384 by
+66.228930s; separate stock pre-DDL restoration143.191902s/480, below384 by
+240.808098s. Combined serial rehearsal598.757272s is not one480s case.
+Both complete inventory maps equal current PRE and each other, protected
+22-generation catalog and15 origin ACK state remain bound. Original four
+container IDs and PostgreSQL retained. OOM delta0 and swap0 in recorded
+intervals; bulk-scan I/O/memory pressure does not identify an earlier feed failure.
+
+[Sanitized actual receipt](evidence/benchmark-real-recovery-rehearsal-2026-12-02.json).
+Fresh post-restoration capture is running. Installation still requires strict
+full11/22 POST equality, original4 CIDs with new processes, current PG, fresh
+POST≤900 and exact durable snapshot/result lineage. No controller installation,
+CD, collector ON or72-hour acceptance is implied.

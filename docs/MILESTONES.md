@@ -2335,3 +2335,12 @@ No OFF/leave, restart, controller installation or data mutation has occurred.
  markers exist and unit is active; no final/restoration receipt yet.
 - [ ] Require both timed cases≤384s and full durable success, then fresh POST
  and exact controller installation/CD before collection ON. No concurrent probes.
+
+- [x] Actual cd60 rehearsal PASSED: prep137.787s, complete fenced core317.771s
+ and independent stock restore143.192s. Both cases below384s target/480s hard.
+ Two whole inventory maps match current PRE and each other;22 generations,15
+ origins and original PostgreSQL/four app IDs preserved. No OOM/swap observed.
+- [ ] Fresh POST (running) must prove full11/22 and restarted original app
+ processes; then exact install/identity/CD and live acceptance before ON.
+
+[Actual recovery evidence](PLAN/evidence/benchmark-real-recovery-rehearsal-2026-12-02.json).

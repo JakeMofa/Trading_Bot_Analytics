@@ -46,8 +46,10 @@ Installed application `.14` is restored in generated mode; **collection is OFF**
   transport, job and evidence contracts. Preserve legacy PP limits, the
   two-second ownership deadline, SQL limits and complete preservation checks.
   The 148.852-second result remains evidence for the original 180-second test.
-- [ ] Finish CI harness ordering (#282), then qualify the remaining test-only
-  ownership evidence (#275). Keep the existing overall CI budget and checks.
+- [x] Merge CI harness ordering (#282). Exact-source Linux qualification passed
+  in 414.688 seconds under the unchanged 600-second budget, with every original
+  suite and fresh default-quota fixture replacement verified.
+- [ ] Qualify the remaining test-only ownership evidence (#275) on this base.
 - [ ] Deploy the qualified successor, recheck scoped archive access, obtain a
   fresh production-OFF receipt, and turn Benchmark collection back ON.
 - [ ] While collecting, verify all three feeds, dashboard freshness, hosted

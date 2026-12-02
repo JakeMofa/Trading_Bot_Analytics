@@ -13,7 +13,9 @@
   seconds. Application remains `.14`, generated/OFF; no new live acceptance.
 - [x] Complete disposable ownership lock/event-loop and Linux resource tests;
   controlled signatures are candidates, not historical incident attribution.
-- [ ] Merge restoration regressions; finish CI ordering #282 and test-only #275.
+- [x] Merge CI ordering #282 after exact Linux qualification passed in 414.688
+  seconds under the unchanged 600-second budget and retained all original suites.
+- [ ] Merge restoration regressions and finish test-only #275 on that base.
 - [ ] Qualify Benchmark-only 300-second recovery and matching deployment bounds;
   leave ownership, SQL, integrity and legacy PP limits unchanged.
 - [ ] Deploy qualified successor, verify archive permissions and fresh production

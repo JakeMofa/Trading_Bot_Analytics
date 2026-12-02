@@ -5,6 +5,9 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from unittest.mock import patch
+
+from postgres.contract import content_hash
 from postgres.live_contract import coinbase_ticker, polymarket_bbo, polymarket_market
 
 
@@ -12,6 +15,21 @@ NOW = '2026-11-13T12:00:01Z'
 
 
 class LiveContractTests(unittest.TestCase):
+    def test_book_ids_and_single_hash_on_websocket(self):
+        market = {'market_id': '42', 'payload': {'slug': 'btc-up-down-15m'}}
+        data = {'marketSlug': 'btc-up-down-15m', 'transactTime': NOW,
+                'bids': [{'px': {'value': '0.4500'}}]}
+        raw = {'marketData': data}
+        rest = polymarket_bbo(raw, market, NOW, route='book')
+        self.assertEqual(rest['event_id'], 'bbo-42-' + content_hash([raw, NOW]))
+        with patch('postgres.live_contract.content_hash', wraps=content_hash) as hashing:
+            ws = polymarket_bbo(raw, market, NOW, route='book', websocket=True)
+        hashing.assert_called_once_with(['42', data])
+        self.assertEqual(ws, {**rest, 'event_id': 'ws-' + content_hash(['42', data])})
+        del data['transactTime']
+        self.assertEqual(polymarket_bbo(raw, market, NOW, route='book', websocket=True),
+                         polymarket_bbo(raw, market, NOW, route='book'))
+
     def test_coinbase_exact_price_identity_and_reference_provenance(self):
         raw = {'type': 'ticker', 'product_id': 'BTC-USD', 'trade_id': 42,
                'time': '2026-11-13T12:00:00.123456789Z',

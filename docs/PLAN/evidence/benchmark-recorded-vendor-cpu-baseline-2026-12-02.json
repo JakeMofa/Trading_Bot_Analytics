@@ -1,0 +1,216 @@
+{
+  "scope": "Offline recorded vendor-message CPU baseline on exact .17; not December live incident attribution",
+  "source": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+  "platform": "macOS arm64, native disposable PostgreSQL17, Unix socket",
+  "source_date": "2026-10-23",
+  "messages_per_source": 150,
+  "sources": [
+    "coinbase",
+    "polymarket_us"
+  ],
+  "plain_runs": {
+    "plain1": {
+      "coinbase": {
+        "inputs": 150,
+        "stored": 150,
+        "store_duplicates": 0,
+        "ids_sha256": "d83f2a6fe8f62e93d3e39b1e8041e6d9ab9c0da59e32df529a00a4b12024a33e",
+        "sample_sha256": "47b26400f057e2969e7429ea3aed5c7738b0f7538d7788c819f8292437009cb0",
+        "json_bytes": {
+          "mean": 437.46666666666664,
+          "p50": 438.0,
+          "p95": 438,
+          "max": 438
+        },
+        "range": [
+          "2026-10-23T22:20:02.722547+00:00",
+          "2026-10-23T22:20:37.993524+00:00"
+        ],
+        "times": {
+          "parse_cpu_ms": {
+            "mean": 0.02740362,
+            "p50": 0.026875,
+            "p95": 0.041666,
+            "max": 0.062708
+          },
+          "parse_wall_ms": {
+            "mean": 0.02818304,
+            "p50": 0.027354,
+            "p95": 0.042958,
+            "max": 0.065292
+          },
+          "write_cpu_ms": {
+            "mean": 0.60799112,
+            "p50": 0.571125,
+            "p95": 0.855084,
+            "max": 1.428209
+          },
+          "write_wall_ms": {
+            "mean": 1.22640948,
+            "p50": 1.1008125,
+            "p95": 1.800292,
+            "max": 9.179417
+          }
+        }
+      },
+      "polymarket_us": {
+        "inputs": 150,
+        "stored": 150,
+        "store_duplicates": 0,
+        "ids_sha256": "1a0e3e59f043a6fd9875e83b1e9c592e1fca9fb4b014bcc88e651dcfc1c2be6d",
+        "sample_sha256": "620c75361762bc85624c72ec59c0e2aa9d7dcb95a35fd35b8a014e0616d3972f",
+        "json_bytes": {
+          "mean": 7819.486666666667,
+          "p50": 7837.0,
+          "p95": 7841,
+          "max": 7842
+        },
+        "range": [
+          "2026-10-23T22:18:03.978226+00:00",
+          "2026-10-23T22:20:38.128887+00:00"
+        ],
+        "times": {
+          "parse_cpu_ms": {
+            "mean": 1.1954958666666666,
+            "p50": 1.1861875,
+            "p95": 1.281667,
+            "max": 1.323709
+          },
+          "parse_wall_ms": {
+            "mean": 1.2023122733333333,
+            "p50": 1.192729,
+            "p95": 1.305666,
+            "max": 1.356375
+          },
+          "write_cpu_ms": {
+            "mean": 0.6588396866666667,
+            "p50": 0.6375415,
+            "p95": 0.776541,
+            "max": 1.462625
+          },
+          "write_wall_ms": {
+            "mean": 1.4071305666666667,
+            "p50": 1.3167495,
+            "p95": 1.61325,
+            "max": 9.959334
+          }
+        },
+        "levels": {
+          "mean": 98.73333333333333,
+          "p50": 99.0,
+          "p95": 99,
+          "max": 99
+        }
+      },
+      "stored_content_hash_set_sha256": "0b106ff4f76cea0cf46a4460b85c39d5f199fb62a864f362ac4e0ac85bb436ca",
+      "outbox_rows_with_market_seed": 301,
+      "retained_writer_connections": 2
+    },
+    "plain2": {
+      "coinbase": {
+        "inputs": 150,
+        "stored": 150,
+        "store_duplicates": 0,
+        "ids_sha256": "d83f2a6fe8f62e93d3e39b1e8041e6d9ab9c0da59e32df529a00a4b12024a33e",
+        "sample_sha256": "47b26400f057e2969e7429ea3aed5c7738b0f7538d7788c819f8292437009cb0",
+        "json_bytes": {
+          "mean": 437.46666666666664,
+          "p50": 438.0,
+          "p95": 438,
+          "max": 438
+        },
+        "range": [
+          "2026-10-23T22:20:02.722547+00:00",
+          "2026-10-23T22:20:37.993524+00:00"
+        ],
+        "times": {
+          "parse_cpu_ms": {
+            "mean": 0.024454173333333332,
+            "p50": 0.022208,
+            "p95": 0.036625,
+            "max": 0.068417
+          },
+          "parse_wall_ms": {
+            "mean": 0.025369346666666667,
+            "p50": 0.0228335,
+            "p95": 0.038083,
+            "max": 0.072708
+          },
+          "write_cpu_ms": {
+            "mean": 0.5427841666666666,
+            "p50": 0.5189999999999999,
+            "p95": 0.681834,
+            "max": 1.363875
+          },
+          "write_wall_ms": {
+            "mean": 1.07922694,
+            "p50": 0.9746665,
+            "p95": 1.387584,
+            "max": 8.837667
+          }
+        }
+      },
+      "polymarket_us": {
+        "inputs": 150,
+        "stored": 150,
+        "store_duplicates": 0,
+        "ids_sha256": "1a0e3e59f043a6fd9875e83b1e9c592e1fca9fb4b014bcc88e651dcfc1c2be6d",
+        "sample_sha256": "620c75361762bc85624c72ec59c0e2aa9d7dcb95a35fd35b8a014e0616d3972f",
+        "json_bytes": {
+          "mean": 7819.486666666667,
+          "p50": 7837.0,
+          "p95": 7841,
+          "max": 7842
+        },
+        "range": [
+          "2026-10-23T22:18:03.978226+00:00",
+          "2026-10-23T22:20:38.128887+00:00"
+        ],
+        "times": {
+          "parse_cpu_ms": {
+            "mean": 1.1838425266666668,
+            "p50": 1.175458,
+            "p95": 1.271542,
+            "max": 1.311917
+          },
+          "parse_wall_ms": {
+            "mean": 1.1891844666666667,
+            "p50": 1.180229,
+            "p95": 1.279042,
+            "max": 1.317458
+          },
+          "write_cpu_ms": {
+            "mean": 0.6148753066666667,
+            "p50": 0.5973335,
+            "p95": 0.733333,
+            "max": 1.217666
+          },
+          "write_wall_ms": {
+            "mean": 1.3418486533333334,
+            "p50": 1.247875,
+            "p95": 1.573,
+            "max": 8.869875
+          }
+        },
+        "levels": {
+          "mean": 98.73333333333333,
+          "p50": 99.0,
+          "p95": 99,
+          "max": 99
+        }
+      },
+      "stored_content_hash_set_sha256": "0b106ff4f76cea0cf46a4460b85c39d5f199fb62a864f362ac4e0ac85bb436ca",
+      "outbox_rows_with_market_seed": 301,
+      "retained_writer_connections": 2
+    }
+  },
+  "profile_observation": "CPU-timed instrumented profile ranks recursive contract._json_value canonicalization as largest measured Polymarket parser cost; profiled timings are instrumented and not compared with plain timings.",
+  "candidate": "WebSocket parser builds a legacy receipt-dependent book ID then overwrites it with final venue identity. Measure constructing only the final ID with exact-output regressions.",
+  "result_sha256": "70e2949f967a1e04527164ad95bf91887a1ec7e279b46730c9ef0ffd99b177fd",
+  "limits": [
+    "Historical stored JSON reserialized, not original wire-byte provenance",
+    "Serial parser/prewrite publication and guarded writer, two retained sockets; not complete concurrent collector",
+    "No live traffic-mix, network/TLS, Linux quota, server CPU, archive or dashboard consumer cost",
+    "No live collector mutation"
+  ]
+}

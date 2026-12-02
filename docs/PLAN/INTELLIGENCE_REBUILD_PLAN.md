@@ -109,6 +109,12 @@ vCPUs ([AWS baseline documentation](https://docs.aws.amazon.com/lightsail/latest
 A short spare-CPU measurement therefore does not prove 72-hour sustainability;
 the observed credit decline is not an exact future exhaustion forecast.
 
+A read-only follow-up requested at **09:48 UTC** returned 13 five-minute
+points per metric, through 09:45: burst capacity fell **91.034% → 86.226%**
+from 08:45 to 09:45, while CPU averages were about 40–46%. The final CPU bucket
+may be partial. Credits remain available, but consumption continues. No
+hardware, billing or quota change was made. [Follow-up](evidence/benchmark-aws-cpu-followup-2026-12-02.json).
+
 The selected containment work keeps the existing VM and Docker while measuring
 three independent lanes: collector processing/SQL overhead, archive verified-page
 throughput, and dashboard hydration/publication overhead. The persisted outbox
@@ -184,8 +190,8 @@ existing application CI and recovery budgets stay unchanged.
   No consistent quota benefit is established; do not change live CPU from this
   result. [Linux evidence](evidence/benchmark-linux-cpu-comparison-2026-12-02.json).
 - [ ] Combine the isolated result with live full-feed load and Lightsail credit
-  trend before qualifying any collector quota change. No live quota change is
-  authorized by an offline result alone; retain the normal deployment gates.
+  trend before qualifying any collector quota change. A live quota change is not
+  qualified by an offline result alone; retain the normal deployment gates.
 - [x] Adopt the merged dashboard change through the API-only path; the
   protected service/writer/schema identity gate and progress checks passed.
   Independent postflight at **09:46:32 UTC** also matched the original .17
@@ -197,6 +203,39 @@ The fixture excludes vendor parsing/network, archive ACKs, dashboard and model
 concurrency. It measures a bounded persistence path, not 72-hour capacity or
 the historical incident's cause. Adding a web load balancer would distribute
 dashboard requests, but does not itself increase this single writer's capacity.
+
+### Full-book CPU candidate — measured offline, collector not updated
+
+Replay genuine stored October 23 Coinbase ticker and Polymarket US WebSocket
+messages through exact .17 parsing and private PostgreSQL17. Polymarket books
+averaged **7,819 JSON bytes / 99 levels**; plain parse/pre-display thread CPU
+averaged **1.18–1.20 ms/book**, versus **0.025–0.027 ms** for Coinbase tickers.
+This replay preserves stored JSON content, not original venue wire whitespace.
+It excludes live network/TLS, December traffic mix, Linux quotas and concurrency.
+[Baseline](evidence/benchmark-recorded-vendor-cpu-baseline-2026-12-02.json).
+
+The timestamped WebSocket path computed a receipt-based BBO ID and immediately
+replaced it with the stable venue-book ID. Construct only the final ID after
+existing validation. REST defaults and missing-source-time fallback retain their
+previous IDs. In **baseline/candidate/candidate/baseline** order, parse thread
+CPU averaged **1.1975 → 0.8936 ms/book (25.37%)**, saving about 0.304 ms/book on
+this corpus. All four fresh databases had identical complete raw/outbox rows,
+including IDs, payloads, provenance, times and hashes (301 rows with metadata).
+Root passed **28 contract/display/reconnect/live-source/native continuity tests**
+in 2.708 s. [Candidate evidence](evidence/benchmark-websocket-final-id-cpu-2026-12-02.json).
+
+This is a parser-stage improvement, not a whole-platform CPU saving or a proven
+fix for December's burst. The live collector stays on .17; no full CD, collector
+restart, quota change, raw retirement or 100-row activation accompanies it.
+Exact CI/integration and a qualified preserving collector adoption remain gates.
+
+A bounded read-only **09:56:18–38 UTC** check retained the same API/operator
+processes. API averaged 0.1802 cores at its 0.5 cap; operator 0.1552 at 0.25, with
+68/200 throttled periods. Host was 59.32% idle; no memory-limit events. Three API
+inbound sockets do not prove three SSE viewers. The difference between cgroup
+CPU and persistent-thread endpoint totals is unattributed; transient health
+checks are a candidate, not an established cause. These observations do not
+justify moving feeds outside Docker or launching a new paid service.
 
 The watch stayed ON at **09:17:44 UTC (2h16m43s after admission)**, same B/owner,
 177,607 verified ACKs, 19 pending, oldest 1.061 s; all three PP receipt ages were

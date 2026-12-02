@@ -2036,3 +2036,21 @@ Identical PR trees require the exact branch push to pass. Changed merge trees re
   settings unchanged. Current 100-row option remains inactive.
 
 [API-only evidence](PLAN/evidence/benchmark-api18-background-stream-adoption-2026-12-02.json).
+
+
+### December 2 — Avoid duplicate WebSocket book hashing
+
+- [x] Profile 150 recorded Coinbase and 150 full Polymarket books on exact .17
+  with private PG17. Full-book canonicalization was a measured parser cost.
+- [x] Construct the final timestamped WS identity once, preserving existing
+  REST and missing-time fallback identities and raw-payload serialization.
+- [x] ABBA replay: 1.1975→0.8936 ms parse/pre-display thread CPU per PM book,
+  25.37% lower in this stage only. All 4 databases had identical raw/outbox rows
+  (301 including metadata). Root 28 focused/native continuity tests passed 2.708 s.
+- [ ] Pass exact source CI and verified integration; qualify a preserving live
+  collector adoption separately. The running collector remains .17; API-only .18
+  is already live. No whole-VM or CPU-credit improvement claimed from this replay.
+
+[AWS follow-up](PLAN/evidence/benchmark-aws-cpu-followup-2026-12-02.json) shows
+credits 91.034→86.226% 08:45–09:45UTC, not exhaustion. Continue measuring sustained
+CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-2026-12-02.json).

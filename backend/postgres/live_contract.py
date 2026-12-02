@@ -145,7 +145,7 @@ def _book_level(data, side):
     return best(levels_by_price, key=lambda level: exact_decimal(level[0])) if levels_by_price else (None, None)
 
 
-def polymarket_bbo(raw, market_event, received_at, *, route='bbo'):
+def polymarket_bbo(raw, market_event, received_at, *, route='bbo', websocket=False):
     """Return a matching official quote, or None for a recognized empty book."""
     source_timestamp(received_at)
     data = raw.get('marketData') if isinstance(raw, dict) else None
@@ -183,8 +183,12 @@ def polymarket_bbo(raw, market_event, received_at, *, route='bbo'):
                 key in data for key in (('bids', 'offers') if book else ('bestBid', 'bestAsk'))):
             return None
         raise QuoteContractError('invalid_quote', 'unrecognized empty quote response')
-    return {'source': 'polymarket_us',
-            'event_id': 'bbo-' + market_event['market_id'] + '-' + content_hash([raw, received_at]),
+    if websocket and original:
+        # Reconnects preserve a venue-timestamped book's identity.
+        event_id = 'ws-' + content_hash([market_event['market_id'], data])
+    else:
+        event_id = 'bbo-' + market_event['market_id'] + '-' + content_hash([raw, received_at])
+    return {'source': 'polymarket_us', 'event_id': event_id,
             'kind': 'quote', 'market_id': market_event['market_id'],
             'source_time': original, 'received_at': received_at,
             'payload': payload, 'raw_payload': canonical_json(raw),

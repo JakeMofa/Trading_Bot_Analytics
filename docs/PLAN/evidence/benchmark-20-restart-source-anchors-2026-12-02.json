@@ -1,0 +1,157 @@
+{
+  "scope": "Bounded last/first matching saved-event anchors around the .20 restart cutoff; no backfill or full-interval continuity claim",
+  "cutoff_id": 1305982,
+  "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+  "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+  "epoch": 17,
+  "session_sha256": "b27dce47475665b2538d25cf2a89bb7781214b76cbd1f2ec010c2f1717556c48",
+  "observed_window_utc": [
+    "2026-12-02T23:14:36.873639+00:00",
+    "2026-12-02T23:14:37.811521+00:00"
+  ],
+  "query_sha256": "94de4d4e72e6bbf54dcc7317f5d4203e0887de90e3bc3000eaa01abd8ffeeb59",
+  "finite_window": {
+    "sides": {
+      "pre": {
+        "qualified": true,
+        "ordered_direct": true,
+        "both_id_bounds_in_index": true,
+        "index": "outbox_pkey",
+        "scope_in_expected_place": true
+      },
+      "post": {
+        "qualified": true,
+        "ordered_direct": true,
+        "both_id_bounds_in_index": true,
+        "index": "outbox_pkey",
+        "scope_in_expected_place": true
+      }
+    },
+    "both_qualify": true,
+    "logical_limit_per_side": 512,
+    "max_distinct_eligible_ids_per_side": 4096,
+    "physical_reads_measured": false
+  },
+  "feeds": [
+    {
+      "source": "polymarket_us",
+      "before": {
+        "id": 1305975,
+        "kind": "quote",
+        "side": "before",
+        "event": "ws-6107b86edf9b0bb343bf7a02c24567837c44035aa29e925cccbc278d21fe5847",
+        "market": "3139903",
+        "source": "polymarket_us",
+        "created_at": "2026-12-02T15:09:47.609345+00:00",
+        "entity_type": "core.protected_evidence",
+        "received_at": "2026-12-02T15:09:47.553491+00:00",
+        "source_time": "2026-12-02T15:09:47.511462617Z",
+        "acknowledged_at": "2026-12-02T15:14:52.748167+00:00"
+      },
+      "after": {
+        "id": 1306746,
+        "kind": "quote",
+        "side": "after",
+        "event": "ws-5d572d9bfa30218aee317f9ebffe3757ec2dac1d0f4d146ad8f65e5bfa65be01",
+        "market": "3149401",
+        "source": "polymarket_us",
+        "created_at": "2026-12-02T22:02:20.940619+00:00",
+        "entity_type": "core.protected_evidence",
+        "received_at": "2026-12-02T22:02:20.844359+00:00",
+        "source_time": "2026-12-02T22:02:20.711094330Z",
+        "acknowledged_at": "2026-12-02T22:02:26.715265+00:00"
+      },
+      "gap_seconds": {
+        "received_at": 24753.290868,
+        "created_at": 24753.331274,
+        "source_time": 24753.199632,
+        "acknowledged_at": 24453.967098
+      },
+      "coverage": "observed_both"
+    },
+    {
+      "source": "coinbase",
+      "before": {
+        "id": 1305982,
+        "kind": "price",
+        "side": "before",
+        "event": "exchange-trade-1154504400",
+        "market": null,
+        "source": "coinbase",
+        "created_at": "2026-12-02T15:09:47.776417+00:00",
+        "entity_type": "core.current_prices",
+        "received_at": "2026-12-02T15:09:46.945915+00:00",
+        "source_time": "2026-12-02T15:09:33.881449Z",
+        "acknowledged_at": "2026-12-02T15:14:53.75285+00:00"
+      },
+      "after": {
+        "id": 1306726,
+        "kind": "price",
+        "side": "after",
+        "event": "exchange-trade-1154834396",
+        "market": null,
+        "source": "coinbase",
+        "created_at": "2026-12-02T22:02:19.847418+00:00",
+        "entity_type": "core.current_prices",
+        "received_at": "2026-12-02T22:02:19.236917+00:00",
+        "source_time": "2026-12-02T22:02:18.851262Z",
+        "acknowledged_at": "2026-12-02T22:02:26.692399+00:00"
+      },
+      "gap_seconds": {
+        "received_at": 24752.291002,
+        "created_at": 24752.071001,
+        "source_time": 24764.969813,
+        "acknowledged_at": 24452.939549
+      },
+      "coverage": "observed_both"
+    },
+    {
+      "source": "robinhood_crypto",
+      "before": {
+        "id": 1305976,
+        "kind": "reference_quote",
+        "side": "before",
+        "event": "rh-v1-5735b36090e9e9acc0a8df99e9ee11f86612e76e3ee983ef20786f424a5c93d7",
+        "market": null,
+        "source": "robinhood_crypto",
+        "created_at": "2026-12-02T15:09:47.624104+00:00",
+        "entity_type": "core.protected_evidence",
+        "received_at": "2026-12-02T15:09:47.574498+00:00",
+        "source_time": "2026-12-02T15:09:47.545023958Z",
+        "acknowledged_at": "2026-12-02T15:14:52.750199+00:00"
+      },
+      "after": {
+        "id": 1306724,
+        "kind": "reference_quote",
+        "side": "after",
+        "event": "rh-v1-d535c795e868074a3ec004fc496b79173327a166b8c35f9d82aaee2e9ae89177",
+        "market": null,
+        "source": "robinhood_crypto",
+        "created_at": "2026-12-02T22:02:19.630964+00:00",
+        "entity_type": "core.protected_evidence",
+        "received_at": "2026-12-02T22:02:19.035921+00:00",
+        "source_time": "2026-12-02T22:02:18.994430277Z",
+        "acknowledged_at": "2026-12-02T22:02:26.685587+00:00"
+      },
+      "gap_seconds": {
+        "received_at": 24751.461423,
+        "created_at": 24752.00686,
+        "source_time": 24751.449407,
+        "acknowledged_at": 24453.935388
+      },
+      "coverage": "observed_both"
+    }
+  ],
+  "receipt_sha256": "bb71a67436626be83a9a230a82ae0ec75ca9bfe9ddf3e11db70a8a984f80925b",
+  "limits": [
+    "Nearest matches by outbox ID within each 512-row scoped selection and fixed 4096-ID range, not an unbounded history scan.",
+    "Created time is not commit completion; no first API publication/browser timestamp for these startup rows.",
+    "The earlier collection gap remains missing; it was not backfilled."
+  ],
+  "diagnostic_lineage": [
+    "Original tuple-condition query was held at its plan guard; current EXPLAIN showed cutoff only as a primary-key filter.",
+    "Finite scalar-ID range plan qualified; the first data read reported outbox_psql_failed with completion unknown.",
+    "Offline actual PostgreSQL/psql_channel reproduced multiline json_agg framing failure. jsonb_agg preserves the six objects on one line. This is a reproduction, not unique attribution of the generic host error.",
+    "Corrected distinct plan and data attempts passed without changing roles, indexes, limits or collector controls."
+  ]
+}

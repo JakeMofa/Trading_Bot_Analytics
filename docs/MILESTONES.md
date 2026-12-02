@@ -2387,3 +2387,32 @@ No OFF/leave, restart, controller installation or data mutation has occurred.
  Benchmark environment pin. Normal.20 CD46970126418 preflight PASS.
 - [ ] Supply one reviewed ephemeral private runner to queued deploy, verify
  exact CD/current data/readiness, then admit collector with fresh production OFF.
+
+
+### December 2 — Benchmark .20 initial sustained acceptance completed
+
+- [x] Normal CD46970126418, source0d22323f/controller20760890, native admission
+ and structured archive resumed on the same retained B/epoch17. A and20 older
+ generations preserved; production and raw retirement unchanged.
+- [x] Same-session baseline22:02:54→23:21:01UTC:78m6.962s,72 sampled lease
+ advances, five boundary observations (two browser/three API), all desired feeds ON.
+ The73 periodic samples span71m18.68s; initial408.28s gap has independent spot checks.
+- [x] B gained109,353 verified ACKs,23.27 records/s average. Peak sampled pending868
+ /oldest27.74s; final169/4.02s. Later23:37UTC spot783,156 ACKs/12 pending.
+- [x] Exact23:16API records for all three sources matched canonical bytes and
+ hosted revisions at23:29UTC. A separate newest512-ID probe is unverified;
+ no corruption claim or reassignment of its failed receipt.
+- [x] Typed logs captured three writer-lock renewal refusals and21 unavailable
+ episodes followed by running.20 unavailable observations were TimeoutError,
+ two watch_renewal_unavailable. No individual HTTP409→success pairing established.
+- [x] Two5s resource intervals and paired49.98min sizes recorded. Final host
+ available2.64GiB, no observed swap/OOM; operator hit0.25CPU allowance,98% periods
+ throttled. Database growth0.394GiB/hour, filesystem available64.80GiB.
+- [x] Native successor-ownership renewal regression passed exact source CI;
+ documentation/evidence integration remains in PR304, with no deployment needed.
+- [ ] Continue beyond prior~7h26 failure horizon and qualify72-hour growth/recovery
+ separately. Keep current quota/session unchanged; offline profile qualification
+ is required before any CPU adoption. Sampled resource pressure is not causation.
+
+[Full acceptance, input hashes and limitations](PLAN/evidence/benchmark-20-sustained-acceptance-2026-12-02.json).
+[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).

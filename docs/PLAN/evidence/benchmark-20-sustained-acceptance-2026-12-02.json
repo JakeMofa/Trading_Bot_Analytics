@@ -1,0 +1,899 @@
+{
+  "scope": "Initial same-session .20 Benchmark acceptance; read-only observations, no deletion or 72-hour qualification",
+  "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+  "controller_sha256": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4",
+  "image": "sha256:dfe479d622fb402ab7ae0f911d7a89c29068b4398e60292b3f4a916bd95e5f02",
+  "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+  "epoch": 17,
+  "session_sha256": "b27dce47475665b2538d25cf2a89bb7781214b76cbd1f2ec010c2f1717556c48",
+  "sustained": {
+    "archive_rate": {
+      "ack_delta": 109353,
+      "from_db_cache": 1796248959.615537,
+      "rows_s": 23.2713,
+      "seconds": 4699.056,
+      "to_db_cache": 1796253658.67142
+    },
+    "first_proven_db_utc": "2026-12-02T22:02:54.442103+00:00",
+    "latest_proven_db_utc": "2026-12-02T23:21:01.404481+00:00",
+    "lease_advance_samples": 72,
+    "max_inter_sample_start_gap_s": 60.013,
+    "max_oldest_seconds_sampled": 27.738018,
+    "max_pending_sampled": 868,
+    "missing_cache_samples": 0,
+    "observed_beyond_77m25": true,
+    "pinned_session_sha256": "b27dce47475665b2538d25cf2a89bb7781214b76cbd1f2ec010c2f1717556c48",
+    "reasons": [],
+    "samples": 73,
+    "span_seconds": 4686.962378
+  },
+  "periodic_samples_first_db_utc": "2026-12-02T22:09:42.723943+00:00",
+  "periodic_samples_last_db_utc": "2026-12-02T23:21:01.404481+00:00",
+  "baseline_to_first_periodic_gap_seconds": 408.28184,
+  "gap_checks_utc": [
+    "2026-12-02T22:04:26+00:00/2026-12-02T22:04:31+00:00",
+    "2026-12-02T22:05:55.585218+00:00"
+  ],
+  "source_age_max_seconds": {
+    "polymarket": {
+      "pp_receipt": 1.159894,
+      "provider": 3.022009
+    },
+    "coinbase": {
+      "pp_receipt": 2.473888,
+      "provider": 8.539446
+    },
+    "robinhood": {
+      "pp_receipt": 0.898586,
+      "provider": 0.973642
+    }
+  },
+  "final_periodic_windows": [
+    {
+      "acknowledged": 334704,
+      "current": false,
+      "enabled": true,
+      "generation": "8b7c3058-c10c-4900-89c9-2d7569fca67d",
+      "observed_at": 1796253658.67142,
+      "oldest_age": 0.0,
+      "pending": 0,
+      "slot": "A",
+      "state": "sealed",
+      "watch_requested": true
+    },
+    {
+      "acknowledged": 754014,
+      "current": true,
+      "enabled": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "observed_at": 1796253658.67142,
+      "oldest_age": 4.019583,
+      "pending": 169,
+      "slot": "B",
+      "state": "collecting",
+      "watch_requested": true
+    }
+  ],
+  "latest_read_only_status": {
+    "source": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+    "image": "sha256:dfe479d622fb402ab7ae0f911d7a89c29068b4398e60292b3f4a916bd95e5f02",
+    "controller": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4",
+    "origin": "pp-live-pp-benchmark-watch",
+    "observed_at_utc": "2026-12-02T23:37:26.966370+00:00",
+    "status": {
+      "collector_enabled": true,
+      "initialized": true,
+      "epoch": 17,
+      "generation_id": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "lease_expires_at": "2026-12-02T23:39:22.059445+00:00",
+      "lease_expired": false,
+      "process_running": true,
+      "session_failure_code": null,
+      "watch_explicit_off": false
+    },
+    "native": {
+      "epoch": 17,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "session_sha256": "b27dce47475665b2538d25cf2a89bb7781214b76cbd1f2ec010c2f1717556c48",
+      "enabled": true,
+      "lease": "2026-12-02T23:39:22.059445+00:00",
+      "db_time": "2026-12-02T23:37:26.887313+00:00",
+      "slot": "B",
+      "state": "collecting",
+      "valid_lease": true
+    },
+    "telemetry": {
+      "observed_at": 1796254646.958946,
+      "windows": [
+        {
+          "slot": "A",
+          "generation": "8b7c3058-c10c-4900-89c9-2d7569fca67d",
+          "state": "sealed",
+          "current": false,
+          "watch_requested": true,
+          "enabled": true,
+          "pending": 0,
+          "acknowledged": 334704,
+          "oldest_age": 0.0,
+          "observed_at": 1796254639.102101
+        },
+        {
+          "slot": "B",
+          "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+          "state": "collecting",
+          "current": true,
+          "watch_requested": true,
+          "enabled": true,
+          "pending": 12,
+          "acknowledged": 783156,
+          "oldest_age": 1.59568,
+          "observed_at": 1796254639.102101
+        }
+      ],
+      "reference_age": {
+        "coinbase": {
+          "provider": 1.820151,
+          "pp_receipt": 1.246695
+        },
+        "polymarket": {
+          "provider": 1.958946,
+          "pp_receipt": 0.336063
+        },
+        "robinhood": {
+          "provider": 0.039316,
+          "pp_receipt": 0.023015
+        }
+      },
+      "feed_enabled": {
+        "polymarket": true,
+        "coinbase": true,
+        "robinhood": true
+      },
+      "quote_counts": {
+        "received": 52389,
+        "saved": 52371,
+        "duplicates": 18,
+        "started_at": "2026-12-02T22:02:17.845839+00:00",
+        "last_commit": {
+          "event_id": "ws-bcdbe5f303d70976799e6be94766342650c566a4157309a625d218b5b68dcf73",
+          "at": "2026-12-02T23:37:07.401346+00:00"
+        },
+        "archived": 52371
+      },
+      "database_quote_received_at": "2026-12-02T23:37:07.194538+00:00"
+    }
+  },
+  "late_exact_api_hosted_readback": {
+    "accepted": true,
+    "evidence_scope": "late_api_sample",
+    "api_sample_sha256": "ff4e02e1815351049caea4ebf0e1ae1f69eb2c9272e075faf6730969f1d92d55",
+    "api_sample_utc": "2026-12-02T23:16:39.256239+00:00",
+    "source": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+    "image": "sha256:dfe479d622fb402ab7ae0f911d7a89c29068b4398e60292b3f4a916bd95e5f02",
+    "controller": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4",
+    "postgres_id": "1ace5088ce163a581640c214b9b5e03726a54c3f21602f1e8cbaeabd2f0bf2d3",
+    "origin": "pp-live-pp-benchmark-watch",
+    "epoch": 17,
+    "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+    "slot": "B",
+    "session_sha256": "b27dce47475665b2538d25cf2a89bb7781214b76cbd1f2ec010c2f1717556c48",
+    "before_db_utc": "2026-12-02T23:29:40.249436+00:00",
+    "after_db_utc": "2026-12-02T23:29:45.678746+00:00",
+    "lease_before": "2026-12-02T23:31:25.928431+00:00",
+    "lease_after": "2026-12-02T23:31:42.269026+00:00",
+    "proof_sha256": "73478b43873898a0e70348b09079c30b0483fef4fe5c760e5dfa4fe909d126e7",
+    "records": [
+      {
+        "id": 1410161,
+        "source": "coinbase",
+        "kind": "price",
+        "feed": "coinbase_exchange_ws",
+        "entity_type": "core.current_prices",
+        "event_id": "exchange-trade-1154883078",
+        "market_id": null,
+        "received_at": "2026-12-02T23:16:38.455568+00:00",
+        "source_time": "2026-12-02T23:16:38.179343Z",
+        "outbox_created_at": "2026-12-02T23:16:39.140445+00:00",
+        "acknowledged_at": "2026-12-02T23:16:42.027353+00:00",
+        "bytes": 1357,
+        "sha256": "df07452b7fb5c0f50b97f9669ffd6f286ed96fef37790477f1d487f71fa5a13e"
+      },
+      {
+        "id": 1410163,
+        "source": "robinhood_crypto",
+        "kind": "reference_quote",
+        "feed": "robinhood_crypto_v1_best_bid_ask",
+        "entity_type": "core.protected_evidence",
+        "event_id": "rh-v1-d868338cd5d9e005aa08a51f3d9afaab4b8dddce0025382940aac81ad67be42f",
+        "market_id": null,
+        "received_at": "2026-12-02T23:16:39.131796+00:00",
+        "source_time": "2026-12-02T23:16:39.112264487Z",
+        "outbox_created_at": "2026-12-02T23:16:39.164108+00:00",
+        "acknowledged_at": "2026-12-02T23:16:42.034776+00:00",
+        "bytes": 1811,
+        "sha256": "0d2e39b347c44845d61d32dfa066637bc8a71fcd3dd48b46faea43f676d2e6a6"
+      },
+      {
+        "id": 1410166,
+        "source": "polymarket_us",
+        "kind": "quote",
+        "feed": "polymarket_us_websocket",
+        "entity_type": "core.protected_evidence",
+        "event_id": "ws-d98df4b652ddca582e069b33eb1c26e9532441b91430e4eca70f9678603e77b9",
+        "market_id": "3149577",
+        "received_at": "2026-12-02T23:16:39.230493+00:00",
+        "source_time": "2026-12-02T23:16:39.183352332Z",
+        "outbox_created_at": "2026-12-02T23:16:39.242271+00:00",
+        "acknowledged_at": "2026-12-02T23:16:42.053419+00:00",
+        "bytes": 9956,
+        "sha256": "dec6eac770fe6681937c2357d44246622587464c24c500e999fd7b2f59d5119e"
+      }
+    ],
+    "hosted_login": "tradebot_pp_benchmark_watch_reader",
+    "post_status": {
+      "epoch": 17,
+      "generation_id": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "lease_expires_at": "2026-12-02T23:31:42.269026+00:00",
+      "collector_enabled": true,
+      "process_running": true
+    }
+  },
+  "resources": {
+    "initial_resource_interval": {
+      "containers": {
+        "api": {
+          "average_cpu_cores": 0.22400940769737482,
+          "io_per_device_delta": {
+            "259:0": {
+              "dbytes": 0,
+              "dios": 0,
+              "rbytes": 0,
+              "rios": 0,
+              "wbytes": 0,
+              "wios": 0
+            }
+          },
+          "memory_events_delta": {
+            "high": 0,
+            "low": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0,
+            "sock_throttled": 0
+          },
+          "memory_last_mib": 55.125,
+          "memory_limit_mib": 192.0,
+          "memory_stat_last_mib": {
+            "anon": 52.40625,
+            "file": 0.00390625,
+            "inactive_file": 0.00390625,
+            "shmem": 0.0
+          },
+          "psi_delta_us": {
+            "cpu": {
+              "full": 699761,
+              "some": 732039
+            },
+            "io": {
+              "full": 0,
+              "some": 0
+            },
+            "memory": {
+              "full": 0,
+              "some": 0
+            }
+          },
+          "quota_cpu": 0.5,
+          "quota_utilization_percent": 44.80188153947497,
+          "reclaim_delta": {
+            "pgmajfault": 0,
+            "pgscan": 0,
+            "pgsteal": 0,
+            "workingset_refault_file": 0
+          },
+          "swap_current_first": 0,
+          "swap_current_last": 0,
+          "throttled_period_percent": 28.0,
+          "throttled_seconds": 0.948321
+        },
+        "operator": {
+          "average_cpu_cores": 0.17936049562599723,
+          "io_per_device_delta": {},
+          "memory_events_delta": {
+            "high": 0,
+            "low": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0,
+            "sock_throttled": 0
+          },
+          "memory_last_mib": 58.3359375,
+          "memory_limit_mib": 96.0,
+          "memory_stat_last_mib": {
+            "anon": 55.69140625,
+            "file": 0.0,
+            "inactive_file": 0.0,
+            "shmem": 0.0
+          },
+          "psi_delta_us": {
+            "cpu": {
+              "full": 981726,
+              "some": 1036793
+            },
+            "io": {
+              "full": 0,
+              "some": 0
+            },
+            "memory": {
+              "full": 0,
+              "some": 0
+            }
+          },
+          "quota_cpu": 0.25,
+          "quota_utilization_percent": 71.74419825039888,
+          "reclaim_delta": {
+            "pgmajfault": 0,
+            "pgscan": 0,
+            "pgsteal": 0,
+            "workingset_refault_file": 0
+          },
+          "swap_current_first": 0,
+          "swap_current_last": 0,
+          "throttled_period_percent": 46.0,
+          "throttled_seconds": 1.481999
+        },
+        "postgres": {
+          "average_cpu_cores": 0.3161399627865544,
+          "io_per_device_delta": {
+            "259:0": {
+              "dbytes": 0,
+              "dios": 0,
+              "rbytes": 1978368,
+              "rios": 196,
+              "wbytes": 8396800,
+              "wios": 441
+            }
+          },
+          "memory_events_delta": {
+            "high": 0,
+            "low": 0,
+            "max": 35,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0,
+            "sock_throttled": 0
+          },
+          "memory_last_mib": 1018.44921875,
+          "memory_limit_mib": 1024.0,
+          "memory_stat_last_mib": {
+            "anon": 19.68359375,
+            "file": 969.98046875,
+            "inactive_file": 830.9375,
+            "shmem": 138.7578125
+          },
+          "psi_delta_us": {
+            "cpu": {
+              "full": 314192,
+              "some": 403445
+            },
+            "io": {
+              "full": 117542,
+              "some": 131136
+            },
+            "memory": {
+              "full": 1488,
+              "some": 1488
+            }
+          },
+          "quota_cpu": 1.0,
+          "quota_utilization_percent": 31.613996278655435,
+          "reclaim_delta": {
+            "pgmajfault": 0,
+            "pgscan": 1983,
+            "pgsteal": 1983,
+            "workingset_refault_file": 483
+          },
+          "swap_current_first": 0,
+          "swap_current_last": 0,
+          "throttled_period_percent": 0.0,
+          "throttled_seconds": 0.0
+        }
+      },
+      "first_utc": "2026-12-02T22:09:04.575262+00:00",
+      "host": {
+        "cpu_executing_percent": 51.20967741935484,
+        "idle_percent": 46.57258064516129,
+        "iowait_percent": 1.814516129032258,
+        "mem_available_kib_first": 2791572,
+        "mem_available_kib_last": 2787052,
+        "psi_delta_us": {
+          "cpu": {
+            "full": 0,
+            "some": 2152005
+          },
+          "io": {
+            "full": 74567,
+            "some": 133093
+          },
+          "memory": {
+            "full": 1453,
+            "some": 1453
+          }
+        },
+        "steal_percent": 0.4032258064516129,
+        "vmstat_delta": {
+          "oom_kill": 0,
+          "pgmajfault": 0,
+          "pswpin": 0,
+          "pswpout": 0
+        }
+      },
+      "interval_seconds": 5.007535226,
+      "last_utc": "2026-12-02T22:09:09.582807+00:00"
+    },
+    "final_resource_interval": {
+      "containers": {
+        "api": {
+          "average_cpu_cores": 0.2130897383543209,
+          "io_per_device_delta": {
+            "259:0": {
+              "dbytes": 0,
+              "dios": 0,
+              "rbytes": 0,
+              "rios": 0,
+              "wbytes": 0,
+              "wios": 0
+            }
+          },
+          "memory_events_delta": {
+            "high": 0,
+            "low": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0,
+            "sock_throttled": 0
+          },
+          "memory_last_mib": 54.87109375,
+          "memory_limit_mib": 192.0,
+          "memory_stat_last_mib": {
+            "anon": 52.4453125,
+            "file": 0.00390625,
+            "inactive_file": 0.00390625,
+            "shmem": 0.0
+          },
+          "psi_delta_us": {
+            "cpu": {
+              "full": 633738,
+              "some": 692283
+            },
+            "io": {
+              "full": 0,
+              "some": 0
+            },
+            "memory": {
+              "full": 0,
+              "some": 0
+            }
+          },
+          "quota_cpu": 0.5,
+          "quota_utilization_percent": 42.61794767086418,
+          "reclaim_delta": {
+            "pgmajfault": 0,
+            "pgscan": 0,
+            "pgsteal": 0,
+            "workingset_refault_file": 0
+          },
+          "swap_current_first": 0,
+          "swap_current_last": 0,
+          "throttled_period_percent": 26.0,
+          "throttled_seconds": 0.636078
+        },
+        "operator": {
+          "average_cpu_cores": 0.2511636924954194,
+          "io_per_device_delta": {},
+          "memory_events_delta": {
+            "high": 0,
+            "low": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0,
+            "sock_throttled": 0
+          },
+          "memory_last_mib": 60.2421875,
+          "memory_limit_mib": 96.0,
+          "memory_stat_last_mib": {
+            "anon": 57.4609375,
+            "file": 0.0,
+            "inactive_file": 0.0,
+            "shmem": 0.0
+          },
+          "psi_delta_us": {
+            "cpu": {
+              "full": 1581944,
+              "some": 1682528
+            },
+            "io": {
+              "full": 0,
+              "some": 0
+            },
+            "memory": {
+              "full": 0,
+              "some": 0
+            }
+          },
+          "quota_cpu": 0.25,
+          "quota_utilization_percent": 100.46547699816779,
+          "reclaim_delta": {
+            "pgmajfault": 0,
+            "pgscan": 0,
+            "pgsteal": 0,
+            "workingset_refault_file": 0
+          },
+          "swap_current_first": 0,
+          "swap_current_last": 0,
+          "throttled_period_percent": 98.0,
+          "throttled_seconds": 2.467558
+        },
+        "postgres": {
+          "average_cpu_cores": 0.4401677274911392,
+          "io_per_device_delta": {
+            "259:0": {
+              "dbytes": 0,
+              "dios": 0,
+              "rbytes": 2633728,
+              "rios": 289,
+              "wbytes": 9527296,
+              "wios": 557
+            }
+          },
+          "memory_events_delta": {
+            "high": 0,
+            "low": 0,
+            "max": 28,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0,
+            "sock_throttled": 0
+          },
+          "memory_last_mib": 1018.3828125,
+          "memory_limit_mib": 1024.0,
+          "memory_stat_last_mib": {
+            "anon": 19.71875,
+            "file": 963.87890625,
+            "inactive_file": 824.33984375,
+            "shmem": 138.7578125
+          },
+          "psi_delta_us": {
+            "cpu": {
+              "full": 541801,
+              "some": 753212
+            },
+            "io": {
+              "full": 177752,
+              "some": 207479
+            },
+            "memory": {
+              "full": 1319,
+              "some": 1319
+            }
+          },
+          "quota_cpu": 1.0,
+          "quota_utilization_percent": 44.01677274911392,
+          "reclaim_delta": {
+            "pgmajfault": 0,
+            "pgscan": 1698,
+            "pgsteal": 1698,
+            "workingset_refault_file": 643
+          },
+          "swap_current_first": 0,
+          "swap_current_last": 0,
+          "throttled_period_percent": 2.0,
+          "throttled_seconds": 0.000618
+        }
+      },
+      "first_utc": "2026-12-02T23:21:41.649859+00:00",
+      "host": {
+        "cpu_executing_percent": 60.8257804632427,
+        "idle_percent": 36.15307150050352,
+        "iowait_percent": 2.8197381671701915,
+        "mem_available_kib_first": 2764924,
+        "mem_available_kib_last": 2773112,
+        "psi_delta_us": {
+          "cpu": {
+            "full": 0,
+            "some": 2855704
+          },
+          "io": {
+            "full": 130397,
+            "some": 209165
+          },
+          "memory": {
+            "full": 1341,
+            "some": 1341
+          }
+        },
+        "steal_percent": 0.2014098690835851,
+        "vmstat_delta": {
+          "oom_kill": 0,
+          "pgmajfault": 0,
+          "pswpin": 0,
+          "pswpout": 0
+        }
+      },
+      "interval_seconds": 5.004628605,
+      "last_utc": "2026-12-02T23:21:46.654376+00:00"
+    },
+    "paired_sizes": {
+      "database_interval_seconds": 2998.663011,
+      "filesystem": {
+        "available_bytes_first": 69930725376,
+        "available_bytes_last": 69574758400,
+        "available_delta_bytes": -355966976,
+        "available_gib_last": 64.79654312133789,
+        "free_delta_bytes": -355966976,
+        "illustrative_additional_72h_used_gib": 28.656046964859407,
+        "interval_seconds": 2998.669181,
+        "observed_used_growth_bytes_per_second": 118708.31842854091,
+        "path": "/var/lib/docker",
+        "total_bytes": 82086711296
+      },
+      "first_db_utc": "2026-12-02T22:32:24.567442+00:00",
+      "last_db_utc": "2026-12-02T23:22:23.230453+00:00",
+      "measurements": {
+        "core.protected_evidence": {
+          "bytes_per_second": 1103.6812032093992,
+          "delta_bytes": 3309568,
+          "delta_mib": 3.15625,
+          "first_bytes": 88506368,
+          "gib_per_hour": 0.0037003795910196726,
+          "illustrative_additional_72h_gib": 0.2664273305534164,
+          "last_bytes": 91815936
+        },
+        "database_bytes": {
+          "bytes_per_second": 117585.75828846278,
+          "delta_bytes": 352600064,
+          "delta_mib": 336.265625,
+          "first_bytes": 7189075635,
+          "gib_per_hour": 0.3942369761303682,
+          "illustrative_additional_72h_gib": 28.38506228138651,
+          "last_bytes": 7541675699
+        },
+        "ops.outbox": {
+          "bytes_per_second": 48042.91494960518,
+          "delta_bytes": 144064512,
+          "delta_mib": 137.390625,
+          "first_bytes": 3696115712,
+          "gib_per_hour": 0.16107642447443554,
+          "illustrative_additional_72h_gib": 11.59750256215936,
+          "last_bytes": 3840180224
+        },
+        "raw.events_g_524e0b645679424281f91a8551d6af6a": {
+          "bytes_per_second": 56585.51673781259,
+          "delta_bytes": 169680896,
+          "delta_mib": 161.8203125,
+          "first_bytes": 1542103040,
+          "gib_per_hour": 0.18971772888314475,
+          "illustrative_additional_72h_gib": 13.659676479586423,
+          "last_bytes": 1711783936
+        }
+      },
+      "projection_scope": "Illustrative constant-rate arithmetic from49.98min only, not a capacity/recovery/72h acceptance. Includes indexes/TOAST/freepages; shared retained relations/WAL/logs/otherfilesystem effects are not per-feed storage attribution."
+    },
+    "physical_identity_unchanged_between_resource_captures": true
+  },
+  "renewal_logs": {
+    "admission": false,
+    "controller_sha256": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4",
+    "diagnostic_only": true,
+    "docker": {
+      "ambiguous_timestamp_groups": 0,
+      "byte_limit": 524288,
+      "byte_truncated": false,
+      "captured_bytes": 345,
+      "chronological_events": true,
+      "counts": {
+        "writer_lock/db_lock_unavailable": 3
+      },
+      "coverage_complete": true,
+      "coverage_definition": "complete bounded command output only; historical retention/rotation not verified",
+      "events_first": [
+        {
+          "at_utc": "2026-12-02T22:42:05.760326+00:00",
+          "elapsed_ms": 1304,
+          "phase": "writer_lock",
+          "reason": "db_lock_unavailable"
+        },
+        {
+          "at_utc": "2026-12-02T23:09:54.348597+00:00",
+          "elapsed_ms": 1185,
+          "phase": "writer_lock",
+          "reason": "db_lock_unavailable"
+        },
+        {
+          "at_utc": "2026-12-02T23:25:03.080246+00:00",
+          "elapsed_ms": 1998,
+          "phase": "writer_lock",
+          "reason": "db_lock_unavailable"
+        }
+      ],
+      "events_last": [],
+      "exit_code": 0,
+      "filtered_output_truncated": false,
+      "first_timestamp": "2026-12-02T22:42:05.760326+00:00",
+      "historical_retention_verified": false,
+      "invalid_lines": 0,
+      "last_timestamp": "2026-12-02T23:25:03.080246+00:00",
+      "matching_events_count": 3,
+      "oversize_lines": 0,
+      "parsed_lines": 3,
+      "raw_input_bytes_observed": 3599569,
+      "raw_input_limit": 8388608,
+      "raw_input_truncated": false,
+      "raw_lines": 2267,
+      "raw_log_sources_unchanged": true,
+      "raw_tail_limit_reached": false,
+      "renew_refusal_warning_count": 3,
+      "renew_route_http409_count": 0,
+      "requested_since": "2026-12-02T22:02:00+00:00",
+      "requested_until": "2026-12-02T23:37:07.135471+00:00",
+      "source_first_timestamp": "2026-12-02T22:02:20.847325+00:00",
+      "source_last_timestamp": "2026-12-02T23:37:06.946688+00:00",
+      "state_reason_counts": {},
+      "state_transitions": {},
+      "tail_limit": 10000,
+      "tail_limit_reached": false,
+      "timed_out": false,
+      "transition_barrier_groups": 0,
+      "transition_basis": "chronological unambiguous timestamp groups only; no transition across unknown or conflicting ties",
+      "unknown_journal_reason_records": 0,
+      "unknown_journal_state_records": 0,
+      "unrecognized_warning_labels": 0
+    },
+    "journal": {
+      "ambiguous_timestamp_groups": 0,
+      "byte_limit": 524288,
+      "byte_truncated": false,
+      "captured_bytes": 190670,
+      "chronological_events": true,
+      "counts": {
+        "running": 327,
+        "unavailable": 22
+      },
+      "coverage_complete": true,
+      "coverage_definition": "complete bounded command output only; historical retention/rotation not verified",
+      "events_first": [
+        {
+          "at_utc": "2026-12-02T22:02:18.756160+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T22:02:35.011226+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T22:02:51.661182+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T22:03:08.066335+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T22:03:24.844007+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T22:03:41.238159+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T22:03:57.480468+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T22:04:13.168835+00:00",
+          "state": "running"
+        }
+      ],
+      "events_last": [
+        {
+          "at_utc": "2026-12-02T23:35:12.882574+00:00",
+          "reason": "TimeoutError",
+          "state": "unavailable"
+        },
+        {
+          "at_utc": "2026-12-02T23:35:29.137708+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T23:35:45.086035+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T23:36:01.186168+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T23:36:18.290850+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T23:36:34.080213+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T23:36:50.016808+00:00",
+          "state": "running"
+        },
+        {
+          "at_utc": "2026-12-02T23:37:06.168311+00:00",
+          "state": "running"
+        }
+      ],
+      "exit_code": 0,
+      "first_timestamp": "2026-12-02T22:02:18.756160+00:00",
+      "historical_retention_verified": false,
+      "invalid_lines": 0,
+      "last_timestamp": "2026-12-02T23:37:06.168311+00:00",
+      "matching_events_count": 349,
+      "parsed_lines": 349,
+      "raw_log_sources_unchanged": true,
+      "renew_refusal_warning_count": 0,
+      "renew_route_http409_count": 0,
+      "requested_since": "2026-12-02T22:02:00+00:00",
+      "requested_until": "2026-12-02T23:37:07.135471+00:00",
+      "state_reason_counts": {
+        "unavailable/TimeoutError": 20,
+        "unavailable/watch_renewal_unavailable": 2
+      },
+      "state_transitions": {
+        "running->running": 305,
+        "running->unavailable": 21,
+        "unavailable->running": 21,
+        "unavailable->unavailable": 1
+      },
+      "tail_limit": 10000,
+      "tail_limit_reached": false,
+      "timed_out": false,
+      "transition_barrier_groups": 0,
+      "transition_basis": "chronological unambiguous timestamp groups only; no transition across unknown or conflicting ties",
+      "unknown_journal_reason_records": 0,
+      "unknown_journal_state_records": 0,
+      "unrecognized_warning_labels": 0
+    },
+    "native_actor_queried": false,
+    "no_observed_refusal_is_not_proof_of_retry_path": true,
+    "operator_cid": "695212be6fe0513d681a241e9a1d354007ce4b877afc451368f9733dc78ebd5f",
+    "operator_pid": 329111,
+    "read_only": true,
+    "renew_refusal_path_observed": true,
+    "scope": "Focused bounded log observation: Docker8MiBraw/512KiBfiltered; journal state-grep512KiB. No rawlog export/automatic repair/rearm/authority.",
+    "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+    "nonce_sha256": "6f346609a41d56ec85ca67e97ced684fbbea6f8d7aa191e02d11c4996aa7b2a5"
+  },
+  "private_input_sha256": {
+    "post-cd20/sustained-20-20261202/summary.json": "58dd83eae6c471fac3f992f0981aa0a8f7fbe20beae5c9058e269993b149e7e7",
+    "post-cd20/sustained-20-20261202/samples.jsonl": "dce7b66b3aba508c0fa6ea5a7e66804ce88aafe857ef07a867d6638e83d9004b",
+    "resources-20-immediate/final-review.json": "74ab32c06af56d46a5a90f6604a991083a48b13ac89fffc72e196c8b4e7b8954",
+    "renew-20-logs-focused/operator-result.json": "fe7241f530c87aa4694022d65536ff4c9f1b464616085ec7847d0f65563d0739",
+    "post-cd20/exact-late-api-2315.result.json": "120f854c787ff7a16fd90782a1be84a6e8b61dc9d17dd9196b516d8966e61dd6",
+    "post-cd20/status-2338.json": "20cb2288c5f242fc70c58f4ca149b2b5d8ed0ea164ad2cd4b75e86d7f14c2cea"
+  },
+  "limitations": [
+    "Baseline to final spans78m6.962s;73 periodic samples span71m18.681s, with separate spot checks in initial408.282s gap. Sampling is not continuous observation.",
+    "Five market boundaries were covered: first two by browser observation, later three by API; not five first-quote browser latency traces.",
+    "Earlier .17 first failure occurred after approximately7h26, not77min. This run does not exceed that failure horizon.",
+    "Final periodic pending169, not zero; later spot12. ACK throughput counts structured archive records, not Polymarket quotes alone.",
+    "Post-threshold hosted readback matches anchored23:16 API records; it does not prove new receipts after23:21, quantities, browser visibility, or first-quote latency.",
+    "The separate newest512 acknowledged-ID probe returned no usable JSON and remains unverified. Native reproduction of a NULL aggregate gives the same parser error but does not uniquely diagnose the live probe.",
+    "Original512KiB prefix log reads were truncated; focused read completed available command output without truncation, but historical log retention is unverified.",
+    "Three typed writer-lock refusals and21 unavailable-to-running transitions are not per-request HTTP409-to-success pairings; earlier .17 internal cause remains unknown.",
+    "Two5s resource windows do not establish historical causation.98% throttled scheduling periods does not mean98% of CPU time lost.",
+    "Paired49.98min storage growth and72h arithmetic are illustrations, not retention/recovery capacity acceptance.",
+    "A, B and20 historical generations retained; no production, quota, restart, re-arm or raw retirement changes during observation."
+  ]
+}

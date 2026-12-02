@@ -64,6 +64,38 @@ class MetadataOrderTests(unittest.TestCase):
         exchange = fixture_exchange(db or self.db, relation or self.relation, self.comparisons, on_fetch)
         return metadata_digest(exchange, 'raw.events', IDENTITY, Budget(120), self.directory)
 
+    def test_million_raw_identities_fit_unchanged_native_sort_limits(self):
+        import psycopg
+        from psycopg.conninfo import make_conninfo
+        from psycopg.sql import Identifier, SQL
+
+        # A byte-order oracle for this C fixture only. Numeric ICU coverage
+        # below uses the independent native SQL oracle instead.
+        name = 'fingerprint_large_' + uuid.uuid4().hex
+        db_name = Identifier(name)
+        self.db.execute(SQL("CREATE DATABASE {} TEMPLATE template0 ENCODING 'UTF8' "
+                            "LOCALE_PROVIDER libc LC_COLLATE 'C' LC_CTYPE 'C'").format(db_name))
+        self.addCleanup(self.db.execute, SQL('DROP DATABASE {}').format(db_name))
+        with psycopg.connect(make_conninfo(ADMIN_DSN, dbname=name), autocommit=True) as db:
+            db.execute("SET work_mem='2MB'; SET temp_file_limit='64MB'; SET statement_timeout='19s'; "
+                       "SET max_parallel_workers_per_gather=0")
+            db.execute("""CREATE TEMP TABLE fingerprint_rows AS SELECT
+                'generated-qualification'::text AS generation_id, 'pp-live-generated-fixture'::text AS origin_id,
+                'fixture'::text AS source, n::text AS event_id, md5(n::text)||md5(('x'||n)::text) AS content_hash
+                FROM generate_series(1,1050000) n""")
+            declares = []
+            native = fixture_exchange(db, 'pg_temp.fingerprint_rows', [])
+            def exchange(q):
+                if q.startswith('DECLARE '):
+                    declares.append(q)
+                return native(q)
+            actual = metadata_digest(exchange, 'raw.events', IDENTITY, Budget(90), self.directory)
+            self.assertGreater(len(declares), 1)
+            self.assertEqual(actual, {
+                'count': 1050000,
+                'digest': '3b494717655259e384d989a606150732f693cfff40242c5ac6c57db4aa8bfd73',
+            })
+
     def test_original_digest_at_each_page_boundary_with_repeated_rows(self):
         for count in (0, 1, 1023, 1024, 1025, 2051):
             with self.subTest(count=count):
@@ -92,6 +124,25 @@ class MetadataOrderTests(unittest.TestCase):
         self.assertEqual(self.digest(), expected)
         self.assertEqual(list(self.directory.iterdir()), [])
 
+    def test_ranged_sort_preserves_duplicates_empty_ranges_and_page_carry(self):
+        # The sample is deliberately skewed: only the first 512 rows choose
+        # the pivots. Correctness must not depend on their distribution.
+        self.db.execute(f"""INSERT INTO {self.relation} SELECT 'g','o','s',
+            CASE WHEN n<420 THEN 'repeated' ELSE (n%3031)::text END,'digest'
+            FROM generate_series(1,12011) n""")
+        expected = self.db.execute(ORIGINAL_SQL.format(relation=self.relation)).fetchone()[0]
+        statements = []
+        native = fixture_exchange(self.db, self.relation, [])
+        def exchange(q):
+            statements.append(q)
+            return native(q)
+        with patch('metadata_inventory.ROWS_PER_SORT', 2500):
+            actual = metadata_digest(exchange, 'raw.events', IDENTITY, Budget(120), self.directory)
+        self.assertEqual(actual, expected)
+        self.assertGreater(sum(q.startswith('DECLARE ') for q in statements), 1)
+        self.assertFalse(any(len(q.encode()) > 4096 for q in statements))
+
+    @patch("metadata_inventory.ROWS_PER_SORT", 225)
     def test_cursor_sees_one_snapshot_and_next_scan_sees_changed_identity(self):
         import psycopg
         relation = 'public.fingerprint_test_' + uuid.uuid4().hex
@@ -115,6 +166,7 @@ class MetadataOrderTests(unittest.TestCase):
         self.assertEqual(self.digest(relation=relation), after)
         self.assertEqual(list(self.directory.iterdir()), [])
 
+    @patch("metadata_inventory.ROWS_PER_SORT", 55)
     def test_actual_icu_numeric_database_uses_native_order_without_byte_assumption(self):
         import psycopg
         from psycopg.conninfo import make_conninfo

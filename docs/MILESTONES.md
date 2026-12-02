@@ -2162,3 +2162,24 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   source46914815324 and integration46914832403 passed.
 - [ ] Final combined sourceCI, real CI report artifact and qualified adoption.
   Controller-only replacement cannot install operator-side diagnostics.
+
+
+### December 2 — Fix growth-sensitive raw inventory sorting
+
+- [x] Separate the lease-renewal live stop from deployment preflight failure.
+  #298 passed exactCI and published.19, which remains undeployed.
+- [x] Actual read-only trace: raw.events first metadataFETCH returned53400,
+  13.601s; earlier7 core-table checks passed. PostgreSQL logs independently
+  confirm temporary-file limit. No data, role or resource limit changed.
+- [x] NativePG17 reproduction1,050,000rows: old sort53400; bounded native
+  ranges10.395s, exact oracle digest/allrows.7 native+12 resource tests passed;
+  ICU numeric, duplicates, snapshot and page carry covered.
+- [ ] Exact repair CI, complete actual Benchmark inventory/recovery/restore,
+  qualified successor adoption, fresh3-feed local/hosted readback and live UI.
+- [ ] Fresh lease-headroom warnings and inventory last-success/growth preflight
+  signals; sustained failure-injection/growth acceptance before72-hour rollout.
+- [x] CI report repair#299 verified on real46915410079 artifact; server address
+  documentation redactions#300/#301 merged. Historical/operational bindings remain.
+
+[Current checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth)
+· [Evidence](PLAN/evidence/benchmark-raw-inventory-sort-2026-12-02.json).

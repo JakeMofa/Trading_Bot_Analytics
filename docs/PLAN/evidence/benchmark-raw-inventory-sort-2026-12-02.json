@@ -1,0 +1,180 @@
+{
+  "recorded_date": "2026-12-02",
+  "runtime": {
+    "collector_release": "v0.2.0-pp.benchmark.17",
+    "api_release": "v0.2.0-pp.benchmark.18",
+    "collector_enabled": false,
+    "current_epoch": 16,
+    "generation_id": "524e0b64-5679-4242-81f9-1a8551d6af6a"
+  },
+  "incident_distinction": {
+    "live_stop": "renewal HTTP409 held the supervisor until lease expiry; repair merged in PR298 but not deployed",
+    "deployment_blocker": "raw.events native metadata fingerprint sort exceeds unchanged temporary-file limit"
+  },
+  "observed_stock_diagnostic": {
+    "accepted": false,
+    "diagnostic": {
+      "exchange": "fetch_metadata",
+      "exchanges": {
+        "begin": {
+          "calls": 9,
+          "max_seconds": 0.352853,
+          "seconds": 0.675108
+        },
+        "catalog": {
+          "calls": 2,
+          "max_seconds": 18.094333,
+          "seconds": 18.4131
+        },
+        "close": {
+          "calls": 7,
+          "max_seconds": 0.002518,
+          "seconds": 0.007657
+        },
+        "count": {
+          "calls": 8,
+          "max_seconds": 2.402957,
+          "seconds": 2.607456
+        },
+        "declare_metadata": {
+          "calls": 8,
+          "max_seconds": 0.080952,
+          "seconds": 0.111264
+        },
+        "fetch_metadata": {
+          "calls": 143,
+          "max_seconds": 11.115674,
+          "seconds": 12.227986
+        },
+        "other": {
+          "calls": 2,
+          "max_seconds": 0.002959,
+          "seconds": 0.003943
+        }
+      },
+      "sqlstate": "53400",
+      "stderr_class": "known_sqlstate",
+      "table": "raw.events",
+      "tables": {
+        "core.candles": {
+          "complete": true,
+          "seconds": 0.046632
+        },
+        "core.current_prices": {
+          "complete": true,
+          "seconds": 0.012271
+        },
+        "core.feature_snapshots": {
+          "complete": true,
+          "seconds": 0.400812
+        },
+        "core.markets": {
+          "complete": true,
+          "seconds": 0.33215
+        },
+        "core.outcomes": {
+          "complete": true,
+          "seconds": 0.007078
+        },
+        "core.predictions": {
+          "complete": true,
+          "seconds": 0.450709
+        },
+        "core.protected_evidence": {
+          "complete": true,
+          "seconds": 0.531124
+        },
+        "raw.events": {
+          "complete": false,
+          "seconds": 13.600662
+        }
+      }
+    },
+    "phase": "inventory",
+    "reason_category": "DeploymentHold",
+    "reason_code": "outbox_psql_failed",
+    "transport_failure_category": "CalledProcessError"
+  },
+  "repair": {
+    "scope": "raw.events only above 400000 metadata rows",
+    "native_order": "Bounded sample chooses native-collation half-open sort ranges; the original 1024-row fold spans all ranges",
+    "unchanged": [
+      "all rows and duplicate multiplicities",
+      "one read-only repeatable-read snapshot",
+      "19-second statement ceiling",
+      "64 MiB temporary-file limit",
+      "2 MiB work_mem",
+      "64 KiB response limit",
+      "existing full eleven-table and full outbox payload/ACK inventory",
+      "archive readback and deletion authority"
+    ],
+    "limitations": [
+      "Highly skewed inputs may still fail safely",
+      "Current Benchmark inventory and recovery timing remain unverified",
+      "Existing 2097152-row metadata inventory bound remains; this is not 72-hour acceptance"
+    ]
+  },
+  "offline_native_evidence": {
+    "C_reference": {
+      "count": 1050000,
+      "digest": "3b494717655259e384d989a606150732f693cfff40242c5ac6c57db4aa8bfd73"
+    },
+    "icu_numeric_original": {
+      "declares": 1,
+      "fetches": 22,
+      "max_statement_seconds": 0.023987249995116144,
+      "result": {
+        "count": 10307,
+        "digest": "203cce8f62d35194c28d1e6606efe6f7324fa8c89247008447ec7d167a553180"
+      },
+      "seconds": 0.053919
+    },
+    "icu_numeric_ranged": {
+      "declares": 4,
+      "fetches": 26,
+      "max_statement_seconds": 0.023491374995501246,
+      "result": {
+        "count": 10307,
+        "digest": "203cce8f62d35194c28d1e6606efe6f7324fa8c89247008447ec7d167a553180"
+      },
+      "seconds": 0.120269
+    },
+    "native_module_tests": 7,
+    "offline_only": true,
+    "old": {
+      "declares": 1,
+      "fetches": 1,
+      "max_statement_seconds": 2.3498326249973616,
+      "seconds": 2.420379,
+      "sqlstate": "53400"
+    },
+    "parallel_sort_workers": 0,
+    "pg": "17.2 (Homebrew)",
+    "projected_fingerprint_fields": [
+      "generation_id",
+      "origin_id",
+      "source",
+      "event_id",
+      "content_hash"
+    ],
+    "ranged": {
+      "declares": 3,
+      "fetches": 2056,
+      "max_statement_seconds": 2.420702583003731,
+      "result": {
+        "count": 1050000,
+        "digest": "3b494717655259e384d989a606150732f693cfff40242c5ac6c57db4aa8bfd73"
+      },
+      "seconds": 10.394653
+    },
+    "statement_timeout": "19s",
+    "temp_file_limit": "64MB",
+    "work_mem": "2MB"
+  },
+  "existing_resource_tests": {
+    "run": 12,
+    "failures": 0,
+    "skips": 0
+  },
+  "host_changes": false
+}

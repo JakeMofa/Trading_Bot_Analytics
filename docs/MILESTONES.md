@@ -2288,3 +2288,8 @@ retained. No database, source-role, production or live-policy changes occurred.
  and restoration, controller adoption, accepted CD, then live3-feed acceptance.
 
 Collection remains OFF; retained A/B and all20 older generations remain intact.
+
+- [x] Publication-bound preservation passed19:50UTC: complete11 inventories
+ and22 catalog entries equal prior evidence,978936 outbox/0 pending, original
+ physical identities retained.208.081s transport /206.705s native. This is a
+ single read-only observation; actual recovery/restoration remain unproved.

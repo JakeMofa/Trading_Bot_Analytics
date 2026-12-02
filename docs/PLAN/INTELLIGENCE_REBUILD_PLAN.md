@@ -18,8 +18,10 @@ environment named in each note before applying its operational steps.
 #303 merged at92f27718, and fresh create-only publication46955449059 passed.
 Release`v0.2.0-pp.benchmark.20` binds source0d22323f and CI46936413149.
 Downloaded checksums, archive and all19 controller members match the tested
-20760890 bundle. The publication-bound read-only preservation check is now
-running; no host policy, application or data mutation has occurred. Actual
+20760890 bundle. The publication-bound read-only preservation check passed at19:50UTC in
+208.081s transport /206.705s native. All11 inventories and22 catalog entries
+match, including978936 watch outbox rows and zero pending. No host policy,
+application or data mutation occurred. Actual
 recovery/restoration qualification and accepted CD remain before collection ON.
 The18:28 hold below is historical, not the current publication state.
 

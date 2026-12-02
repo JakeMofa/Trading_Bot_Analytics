@@ -136,5 +136,9 @@ passed under main92f27718, publishing.20 source0d22323f. Archive SHA-256
 `1a1cade414eca683922c9b6ba1e4e5e8896d8e352e9bd6133d4e79748eda5ac0`
 and manifest`b3dd87aeba9679b5bb6cdd91d9bea000071cedb9b854331a33b3ce489387d13e`
 match downloaded assets. All19 controller members match the tested bundle.
-The exact publication-bound read-only capture is running. No leave, fence,
-restoration, controller install, CD or collector start has occurred.
+The exact publication-bound read-only capture passed at19:50:13UTC:
+208.081s transport /206.705s native, complete11/22 equality and zero pending
+for978936 watch outbox rows. Original physical identities match. Receipt
+SHA-256`e74c1c97fbfcc13ad9d2d7d3d7346cab0e573271eb06c8d42358a5fcfa1b50c1`.
+This is one preservation scan, not a two-pass recovery or restoration proof.
+No leave, fence, restoration, controller install, CD or collector start occurred.

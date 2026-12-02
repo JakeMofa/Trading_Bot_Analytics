@@ -162,8 +162,10 @@ async def run_bounded(store, client, stop: asyncio.Event, *, owner_check, disabl
         if renewable:
             from . import quote_session
             from .watch_sources import run_watch_sources
+            reference = quote_session.WatchReferenceFeed()
             readers = {'polymarket': ('polymarket', lambda event: quote_session.run(
-                           store, client, event, market_interval, clock, include_robinhood=False)),
+                           store, client, event, market_interval, clock, include_robinhood=False, watch_reference=reference)),
+                       'polymarket_reference': ('polymarket', lambda event: reference.run(store, client, event, clock)),
                        'coinbase_stream': ('coinbase', coinbase_stream),
                        'coinbase_candles': ('coinbase', candle_loop),
                        'robinhood': ('robinhood', lambda event: quote_session.run_robinhood(store,event))}

@@ -44,6 +44,7 @@ class QuotePipeline:
         self.received = self.saved = self.duplicates = 0
         self.started = utc()
         self.reference = None
+        self.reference_held = False
         self.previous_robinhood = None
         self.last_commit = None
         self.first_event_id = None
@@ -54,7 +55,7 @@ class QuotePipeline:
             terms = market['payload']
             self.display.send({'market': {'id': market['market_id'], 'origin': self.store.settings.origin_id,
                                 **{k: terms[k] for k in ('slug', 'start', 'end', 'target_usd', 'status')}},
-                               'reference': self.reference, 'quote': self.quote, 'received': self.received, 'saved': self.saved,
+                               'reference': self.reference, 'reference_held': self.reference_held, 'quote': self.quote, 'received': self.received, 'saved': self.saved,
                                'duplicates': self.duplicates, 'started_at': self.started, 'last_commit': self.last_commit,
                                'empty_book_at': self.empty_book_at})
 
@@ -248,6 +249,39 @@ async def stream_books(pipe, stop, keypair, *, refresh_key=None):
         delay = min(30, delay * 2)
 
 
+class WatchReferenceFeed:
+    """Share display updates within one watch session, independently of each writer."""
+    def __init__(self):
+        self.pipe = None
+        self.latest = None
+        self.held = False
+
+    def attach(self, pipe):
+        self.pipe = pipe
+        pipe.reference_held = self.held
+        if self.latest is not None:
+            pipe.publish_reference(self.latest)
+
+    def publish(self, event):
+        if self.latest and timestamp(event['source_time']) < timestamp(self.latest['source_time']):
+            return
+        self.held = False
+        self.latest = event
+        if self.pipe is not None:
+            self.pipe.reference_held = False
+            self.pipe.publish_reference(event)
+
+    async def run(self, store, client, stop, clock):
+        try:
+            await collect_reference(store, client, stop, clock, self.publish, cadence=1)
+        except Exception:
+            self.held = True
+            if self.pipe is not None:
+                self.pipe.reference_held = True
+                self.pipe.broadcast()
+            raise
+
+
 async def run_robinhood(store, stop):
     from .robinhood_history import collect
     sender = DisplaySender(store.settings.origin_id)
@@ -276,10 +310,12 @@ async def recover_books(pipe, client, stop, clock):
         await _pause_or_stop(stop, 1)
 
 
-async def run(store, client, stop, interval, clock, *, include_robinhood=True):
+async def run(store, client, stop, interval, clock, *, include_robinhood=True, watch_reference=None):
     sender = DisplaySender(store.settings.origin_id)
     pipe = QuotePipeline(store, sender)
     try:
+        if watch_reference is not None:
+            watch_reference.attach(pipe)
         from .quote_ack_counter import WATCH_ORIGIN, register
         if store.settings.origin_id == WATCH_ORIGIN:
             try:
@@ -299,8 +335,9 @@ async def run(store, client, stop, interval, clock, *, include_robinhood=True):
             if include_robinhood and os.getenv('TRADEBOT_PP_ROBINHOOD_REFERENCE') == '1':
                 from .robinhood_history import collect
                 tasks.create_task(collect(store, stop, pipe.publish_robinhood))
-            cadence = 1 if store.settings.origin_id in ONE_SECOND_ORIGINS else 5
-            tasks.create_task(collect_reference(store, client, stop, clock, pipe.publish_reference, cadence=cadence))
+            if watch_reference is None:
+                cadence = 1 if store.settings.origin_id in ONE_SECOND_ORIGINS else 5
+                tasks.create_task(collect_reference(store, client, stop, clock, pipe.publish_reference, cadence=cadence))
             discovery_retry = False
             while not stop.is_set():
                 if discovery_retry:
@@ -325,4 +362,6 @@ async def run(store, client, stop, interval, clock, *, include_robinhood=True):
             await pipe.queue.join()
             writer.cancel()
     finally:
+        if watch_reference is not None and watch_reference.pipe is pipe:
+            watch_reference.pipe = None
         sender.socket.close()

@@ -9,6 +9,7 @@ import logging
 import time
 
 import httpx
+from psycopg import Error as PostgresError
 
 from .cloud_origin_binding import DISPLAY_ORIGIN, LAST_DISPLAY_ORIGIN, PREVIOUS_DISPLAY_ORIGIN
 from . import benchmark_telemetry as metrics
@@ -16,6 +17,7 @@ from .contract import canonical_json, content_hash, exact_decimal
 from .feed_writer import feed_writer
 from .live_contract import PROVENANCE
 from .live_sources import POLYMARKET_REST
+from .store import IdentityConflict, StorageHold
 
 BUCKET = 'ASSET_PRICE_BUCKET_1S'
 
@@ -106,7 +108,13 @@ async def collect_reference(store, client, stop, clock, publish, *, cadence=5, p
                 event = await queue.get()
                 if event is None:
                     return
-                await asyncio.to_thread(store.ingest, event)
+                try:
+                    await asyncio.to_thread(store.ingest, event)
+                except (IdentityConflict, StorageHold, PostgresError) as error:
+                    metrics.issue('polymarket_reference', 'write')
+                    LOG.error('pp_btc_reference_write_failed event_id=%s error=%s sqlstate=%s',
+                              event['event_id'], type(error).__name__, getattr(error, 'sqlstate', None))
+                    raise
 
     backoff = 0
     retry = False

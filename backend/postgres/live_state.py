@@ -184,7 +184,8 @@ class LiveState:
             reference = deepcopy((packet or {}).get('reference'))
             if reference:
                 age = (now - timestamp(reference['source_time'])).total_seconds()
-                reference['status'] = 'fresh' if 0 <= age <= 10 else 'stale'
+                reference['status'] = ('held' if packet.get('reference_held') else
+                                       'fresh' if 0 <= age <= 10 else 'stale')
             counters = None
             if packet:
                 live = packet['market']

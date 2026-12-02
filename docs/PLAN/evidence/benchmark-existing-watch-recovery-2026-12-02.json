@@ -1,0 +1,63 @@
+{
+  "scope": "Recovery of existing approved .17 Benchmark watch; no deployment or retained deletion",
+  "on": {
+    "checked_at_utc": "2026-12-02T14:44:11.375256+00:00",
+    "arm_state": "armed",
+    "watch_state": "running",
+    "collector_enabled": true,
+    "process_running": true,
+    "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+    "epoch": 15,
+    "lease_expires_at": "2026-12-02T14:46:10.372164+00:00",
+    "source": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+    "production_off_at": "2026-12-02T14:44:05.323594+00:00",
+    "new_deployment": false
+  },
+  "postflight": {
+    "at": "2026-12-02T14:47:10.459334+00:00",
+    "collector": {
+      "collector_enabled": true,
+      "process_running": true,
+      "lease_expires_at": "2026-12-02T14:48:59.002234+00:00",
+      "generation_id": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "epoch": 15,
+      "session_failure_code": null
+    },
+    "market": "3140003",
+    "receipts_seconds": {
+      "coinbase": 1.566564,
+      "polymarket": 0.110565,
+      "robinhood_reference": 0.063807
+    },
+    "counts": {
+      "received": 1647,
+      "saved": 1646,
+      "duplicates": 0,
+      "started_at": "2026-12-02T14:44:10.477443+00:00",
+      "last_commit": {
+        "event_id": "ws-48fb0bd8f29c263f4bec34568d020c930a1af4ad22b021a93925ec0907120e7b",
+        "at": "2026-12-02T14:47:10.265762+00:00"
+      },
+      "archived": 1296
+    },
+    "live_estimate_status": "reference_price_not_fresh"
+  },
+  "gap": {
+    "stopped_at_utc": "2026-12-02T14:27:02.348720Z",
+    "restored_on_at_utc": "2026-12-02T14:44:11.375256+00:00",
+    "approximately_seconds": 1029,
+    "missing_coverage": "Real collection gap; no synthetic backfill claimed"
+  },
+  "receipts_sha256": {
+    "recovery-off-receipt.json": "7b3f02d11b406de5e670b0fb19bff29d5d5dfecf19eee9eed38c0671387aa5d8",
+    "recovery-production-off.json": "71676c08a83f813fc9e76b1ed8610d3c63ad8aaf27ab5eee5515b36668ce5d26",
+    "recovery-on-receipt.json": "4cc16cbbcf05a524d438aabc723a94193d27a0b27eb2268a189b3d87b8183c73",
+    "recovery-live-postflight.json": "38c550adb51ba39d495a91e475918f9558721725a48533a5f6c758a85f403565"
+  },
+  "limits": [
+    "Same collector source; renewal-retry and automated recovery changes not deployed",
+    "Cached archived quote count does not measure per-quote ACK latency",
+    "Coinbase provider freshness still needs investigation; live estimate correctly held when source time was stale",
+    "Postflight demonstrates renewed lease and fresh saved quote, not uninterrupted capture or indefinite rotation"
+  ]
+}

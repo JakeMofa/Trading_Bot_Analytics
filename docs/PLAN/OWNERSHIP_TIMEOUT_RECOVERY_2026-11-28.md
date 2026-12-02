@@ -352,3 +352,44 @@ Relevant documented semantics: Docker [CPU quotas](https://docs.docker.com/engin
 Psycopg [serialized connection access](https://www.psycopg.org/psycopg3/docs/advanced/async.html),
 Python [running-future cancellation](https://docs.python.org/3.12/library/concurrent.futures.html),
 and PostgreSQL [wait/statistics evidence](https://www.postgresql.org/docs/17/monitoring-stats.html).
+
+### Independent review and the next controlled experiment
+
+An independent reviewer reported **22/22 passing tests** in a disposable
+`preprod` export: 13 ownership tests and nine native shared-reader tests.
+The reviewer used an isolated copy and did not touch the Benchmark VM or the
+shared checkout. This is the reviewer's result. The four experiments below
+remain proposals.
+
+The `.14` incident's 759.531 ms `worker_complete` and 85.105 ms `query`
+are cumulative phase measurements across attempts. Neither identifies the
+final attempt's native return time, a slow final statement, or a relation
+lock. A null event-loop resumption measurement after cancellation means
+the observation is missing. It cannot be converted into a zero or a delay.
+
+Run the real supervisor and shared-reader broker against disposable Linux
+PostgreSQL 17. Fix the source revision, data, writer session and lease,
+sequence and schedule of ownership/status/preference requests, role limits,
+container limits and two-second ownership deadline. Start with a warm,
+unperturbed control. Replay the identical sequence with one change per run.
+Record the attempt count and results, including successful controls between
+scenarios. Use a fixed number of attempts, an outer watchdog and bounded
+cleanup for the lock holder and load generators.
+
+| Single change | Evidence required for attribution in the fixture |
+| --- | --- |
+| Hold a conflicting relation lock in a separate fixture transaction. | Sample the ownership backend PID, its actual wait event and blocker. Capture statement duration and SQLSTATE if canceled. Compare with the unlocked control. Release the lock and verify the next fresh read. [PostgreSQL activity and wait events](https://www.postgresql.org/docs/17/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW) · [Client timeouts](https://www.postgresql.org/docs/17/runtime-config-client.html) |
+| Delay event-loop delivery only. | Use a synchronization barrier to establish that the native ownership call has returned true, then hold loop delivery past the deadline. Record the native return, loop resumption if observed, and the rejected late result. No source may open or renew on that result. |
+| Introduce CPU competition only inside the operator cgroup. | Align attempt timings with deltas in `cpu.stat` and CPU pressure. Record database waits and native duration alongside the scheduling delay. Leave PostgreSQL's working set and limits fixed. [Linux cgroup v2 counters](https://docs.kernel.org/admin-guide/cgroup-v2.html) |
+| Apply a bounded PostgreSQL working-set load in a separate run. | Sample PostgreSQL's cgroup `memory.events.local`, `memory.stat` file refaults, memory/I/O pressure, fresh `pg_stat_io` deltas and OS device or cgroup I/O. PostgreSQL reads can be served by the operating-system cache. Device I/O corroborates physical reads. Keep operator load fixed. [PostgreSQL statistics and caching](https://www.postgresql.org/docs/17/monitoring-stats.html) · [Linux pressure-stall accounting](https://docs.kernel.org/accounting/psi.html) |
+
+Use one monotonic host timeline for each attempt's submission, database borrow,
+native query start/end, native result and async delivery or cancellation.
+Bracket the same intervals with cgroup counter and PSI total deltas. Read
+database statistics in fresh snapshots and record sampling gaps, resets and
+counter scope. Each completed borrow must return an idle read-only connection
+or discard a failed connection and release its physical ticket after cleanup.
+Verify the next control can obtain a fresh transaction within the unchanged
+role cap. Keep any overlapping or indistinct signatures labeled inconclusive.
+A reproducible fixture signature can guide a repair; attributing the historical
+timeout still requires corresponding incident evidence.

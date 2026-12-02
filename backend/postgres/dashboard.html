@@ -690,7 +690,7 @@
         }
         const [status,button]=row.children, current=data.feed_controls?.[feed];
         const actual=current?Object.entries(current.components).map(([k,v])=>k.replaceAll('_',' ')+' '+v).join(', '):'unknown';
-        status.textContent=name+' · '+(current ? (current.enabled?'enabled':'pause requested') : 'state unavailable')+' · '+actual;
+        status.textContent=name+' · '+(current ? (current.enabled?'enabled':'pause requested') : 'state unavailable')+' · last reported: '+actual;
         button.textContent=(current?.enabled===false?'Resume ':'Pause ')+name;
         button.disabled=!localControls || !feedGrant || !current || controlsPending.has(feed);
       }

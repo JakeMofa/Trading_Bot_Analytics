@@ -13,6 +13,7 @@ ISSUES = ('auth', 'rate_limit', 'http_4xx', 'http_5xx', 'transport', 'invalid', 
 _counts = {}
 _sender = None
 _session = None
+_unconfirmed_components = set()
 
 
 def classify_status(status):
@@ -28,13 +29,22 @@ def source_monitor(sender, session=None):
     global _sender, _session
     _session = session
     _counts.clear()
+    _unconfirmed_components.clear()
     _sender = sender if sender is not None and sender.origin == ORIGIN else None
     heartbeat()
 
 
 def heartbeat():
     if _sender is not None:
-        _sender.send({'type': 'source_health', 'session': _session, 'counts': dict(_counts)})
+        _sender.send({'type': 'source_health', 'session': _session, 'counts': dict(_counts),
+                      'unconfirmed_components': sorted(_unconfirmed_components)})
+
+
+def pending_effective(components):
+    if _sender is not None and _unconfirmed_components != components.keys():
+        _unconfirmed_components.clear()
+        _unconfirmed_components.update(components)
+        heartbeat()
 
 
 @contextmanager

@@ -180,6 +180,13 @@ class LiveState:
             market, price, quote, feature, saved = deepcopy((self._market, self._price, self._quote, self._snapshot, self._forecast))
             packet = self._display
             hydrated_quote_id = (quote or {}).get('event_id')
+            controls = deepcopy(self.feed_controls)
+            health = self.source_health
+            if controls and self.health_session and health and health['session'] == self.health_session:
+                for group in controls.values():
+                    for name in health.get('unconfirmed_components', ()):
+                        if name in group['components']:
+                            group['components'][name] = 'unconfirmed'
             confirmed_empty_at = None
             reference = deepcopy((packet or {}).get('reference'))
             if reference:
@@ -294,7 +301,7 @@ class LiveState:
                 latest_saved = None
             # Keep the diagnostic last price visible with its age; never expose it as a fresh estimate.
             return {**self.settings.public(), 'collector': deepcopy(self._collector),
-                    'feed_controls': deepcopy(self.feed_controls),
+                    'feed_controls': controls,
                     'robinhood_reference': deepcopy(self._robinhood),
                     'polymarket_reference': reference, 'rolling_window': deepcopy(self.benchmark_window), 'quote_counts': counters, 'database_quote_id': hydrated_quote_id, 'generated_at': now.isoformat(), 'updated_at': self._updated_at,
                     'revision': self._revision, 'storage_status': self._storage_status,

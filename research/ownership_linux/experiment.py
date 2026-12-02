@@ -71,9 +71,7 @@ def worker(case):
                 row['status_owned']=status['collector_enabled'];row['preferences']=prefs
             except Exception:row['auxiliary']='bounded_read_failure'
             rows.append(row);await asyncio.sleep(.25)
-        # A different exact UUID must still be false, never a cached True.
-        false=await submit_ownership(lambda:repo.owns_collector(ORIGIN,'22222222-2222-4222-8222-222222222222'),OwnershipProbe())
-        return {'case':case,'attempts':rows,'wrong_uuid_false':false is False}
+        return {'case':case,'attempts':rows}
     try:r=asyncio.run(run())
     finally:
         stop.set()
@@ -82,7 +80,18 @@ def worker(case):
             try:process.wait(3)
             except subprocess.TimeoutExpired:process.kill();process.wait(3)
         for t in stress:t.join(40)
-        reader.close()
+    async def wrong_uuid():
+        from postgres.live_diagnostics import OwnershipConnectionLimit
+        async with asyncio.timeout(2):
+            for delay in (.1,.3,None):
+                try:return await submit_ownership(lambda:repo.owns_collector(ORIGIN,'22222222-2222-4222-8222-222222222222'),OwnershipProbe())
+                except OwnershipConnectionLimit:
+                    if delay is None:raise
+                    await asyncio.sleep(delay)
+    try:
+        r['wrong_uuid_false']=asyncio.run(wrong_uuid()) is False
+    except Exception:r['wrong_uuid_false']=False;r['poststress_check']='bounded_unavailable'
+    finally:reader.close()
     r['self_before']=initial;r['self_after']=self_counters();r['scan']=scan;r['scope']='generated_linux_signature_not_historical_cause';print(json.dumps(r))
 
 def kernel(cid):
@@ -98,8 +107,8 @@ def orchestrate(output):
     token='owner-signature-'+uuid.uuid4().hex[:12];network=token+'-network';pg=token+'-pg';client=token+'-client';image=token+':generated'
     out={'scope':'generated_Linux_signatures_only','historical_cause_proved':False,'cases':[],'owned_prefix':token}
     try:
-        cmd(['docker','network','create','--internal',network]);cmd(['docker','pull',PG],120)
-        dockerfile=f'FROM {PYTHON}\nWORKDIR /app\nCOPY backend/requirements.txt /app/backend/requirements.txt\nRUN pip install --no-cache-dir -r backend/requirements.txt\nCOPY backend /app/backend\nCOPY research/ownership_linux /app/research/ownership_linux\n'
+        cmd(['docker','network','create','--internal','--label','generated.owner='+token,network]);cmd(['docker','pull',PG],120)
+        dockerfile=f'FROM {PYTHON}\nLABEL generated.owner={token}\nWORKDIR /app\nCOPY backend/requirements.txt /app/backend/requirements.txt\nRUN pip install --no-cache-dir -r backend/requirements.txt\nCOPY backend /app/backend\nCOPY research/ownership_linux /app/research/ownership_linux\n'
         with tempfile.TemporaryDirectory() as folder:
             d=Path(folder)/'Dockerfile';d.write_text(dockerfile)
             cmd(['docker','build','-t',image,'-f',str(d),str(REPO)],180)
@@ -128,7 +137,11 @@ INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1
             cmd(['docker','start',client]);thread=threading.Thread(target=monitor);thread.start()
             try:
                 status=cmd(['docker','wait',client],80).strip();raw=cmd(['docker','logs',client])
-                if status!=b'0':raise RuntimeError('generated client failure')
+                if status!=b'0':
+                    out['failed_case']=case;out['client_exit']=status.decode('ascii','replace')
+                    try:out['worker_failure']=json.loads(raw)
+                    except Exception:out['worker_failure']={'category':'missing_bounded_worker_report'}
+                    raise RuntimeError('generated client failure')
                 result=json.loads(raw)
             finally:done.set();thread.join(5)
             out['cases'].append({'result':result,'pg_before':pg_before,'pg_after':kernel(pg),'samples':samples,'postgres_same_pid':samples[0]['pg']['pid'] if samples and 'pg'in samples[0] else None})
@@ -141,10 +154,15 @@ INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1
         for name in (client,pg):
             observed=subprocess.run(['docker','inspect','--format','{{index .Config.Labels \"generated.owner\"}}',name],capture_output=True,text=True,timeout=5)
             if observed.returncode==0 and observed.stdout.strip()==token:subprocess.run(['docker','rm','-f','-v',name],capture_output=True,timeout=20)
-        subprocess.run(['docker','network','rm',network],capture_output=True,timeout=10)
-        subprocess.run(['docker','image','rm',image],capture_output=True,timeout=15)
+        for kind,name in (('network',network),('image',image)):
+            marker='{{index .Labels \"generated.owner\"}}' if kind=='network' else '{{index .Config.Labels \"generated.owner\"}}'
+            observed=subprocess.run(['docker',kind,'inspect','--format',marker,name],capture_output=True,text=True,timeout=5)
+            if observed.returncode==0 and observed.stdout.strip()==token:subprocess.run(['docker',kind,'rm',name],capture_output=True,timeout=15)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--worker');p.add_argument('--output',type=Path,default=Path('ownership-signatures.json'));a=p.parse_args()
-    if a.worker:worker(a.worker)
+    if a.worker:
+        try:worker(a.worker)
+        except BaseException as error:
+            print(json.dumps({'case':a.worker,'worker_failure':'timeout' if isinstance(error,TimeoutError) else 'generated_worker_error'}));raise
     else:orchestrate(a.output)

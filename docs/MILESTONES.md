@@ -1,3 +1,10 @@
+## December 2 — Renewal retry across ownership transfer
+
+- [x] Added one native regression using real PostgreSQL, authenticated ASGI requests and two actual watch ticks: first renewal returns 409, ownership moves to a successor UUID/epoch, then the displaced collector's retry is refused.
+- [x] Stale cleanup preserves the successor's enabled flag, UUID, epoch, generation and exact lease deadline; no new ON permit or session start occurs.
+- [x] Eight focused tests passed with zero skips in 3.647s in the integration worktree; independent exported-source run passed eight with zero skips in 3.704s.
+- [x] Test-only change; no runtime, live host, quota or deployment change.
+
 ## December 2 — Exact displayed-event archive proof
 
 - [x] Three DOM event IDs match indexed local immutable revisions and authenticated hosted readback.

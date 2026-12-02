@@ -54,6 +54,83 @@ class Native(unittest.TestCase):
         self.assertRegex(cap.records[0].getMessage(),fr'^pp_watch_renew_refused phase={phase} reason={reason} elapsed_ms=[0-9]{{1,5}}$')
         self.assertIsNone(cap.records[0].exc_info)
 
+    def test_owner_transfer_between_renew_conflict_and_next_heartbeat(self):
+        from pathlib import Path
+        import sys
+        from urllib.error import HTTPError
+
+        controls = Path(__file__).resolve().parents[2] / 'deploy/preprod'
+        self.enterContext(patch.object(sys, 'path', [str(controls/'tests'), str(controls), *sys.path]))
+        import test_watch_service as heartbeat
+        helper = heartbeat.WatchHeartbeats('test_armed_only_renewal_and_durable_explicit_off')
+        helper.setUp()
+        self.addCleanup(helper.doCleanups)
+        helper.running_intent()
+        intent = helper.intent.read_bytes()
+        seen = []
+
+        async def request(path):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app),
+                                         base_url='http://fixture',
+                                         headers={'Authorization': 'Bearer ' + self.token}) as client:
+                if path == '/collector/status':
+                    return await client.get(path)
+                self.assertEqual(path, '/collector/watch/renew')
+                return await client.post(path)
+
+        def operator(_, path):
+            response = asyncio.run(request(path))
+            seen.append((path, response.status_code, response.json().get('epoch')))
+            if response.status_code != 200:
+                raise HTTPError('in-process', response.status_code, 'refused', {}, None)
+            return response.json()
+
+        # Only the old process remains attached to the test operator. All durable
+        # status, UUID-scoped renew/release operations and HTTP responses are real.
+        def row():
+            with self.repo.transaction() as db:
+                return db.execute(
+                    'SELECT epoch, generation_id, collector_enabled, collector_session_id, collector_lease_expires_at '
+                    'FROM ops.writer_state WHERE origin_id=%s', (DISPLAY_ORIGIN,)
+                ).fetchone()
+
+        first = row()
+        refused = {'state': 'unavailable', 'reason': 'watch_renewal_unavailable'}
+        with (patch.object(self.session, 'state', return_value={'process_running': True}),
+              patch.object(heartbeat.watch, '_operator', side_effect=operator),
+              patch('install_controller.authorize_live_on') as mint,
+              patch.object(heartbeat.watch, 'session') as start):
+            self.sample.return_value = {'space_hold': 'pp_filesystem_reserve'}
+            with self.assertLogs(LOGGER, 'WARNING'):
+                self.assertEqual(heartbeat.watch.tick(), refused)
+            self.assertEqual(first, row())
+
+            self.sample.return_value = {'space_hold': None}
+            self.watch.release(self.owner)
+            successor = self.enable()
+            current = row()
+            self.assertGreater(current['epoch'], first['epoch'])
+            self.assertEqual(current['generation_id'], first['generation_id'])
+            self.assertTrue(current['collector_enabled'])
+            self.assertEqual(str(current['collector_session_id']), successor)
+            self.assertEqual(self.session.current_session_id, self.owner)
+            with self.assertLogs(LOGGER, 'WARNING') as logs:
+                self.assertEqual(heartbeat.watch.tick(), refused)
+            self.assertIn('reason=update_predicates_unmatched', logs.output[0])
+            self.assertEqual(current, row())
+
+            # The finally-block cleanup of the displaced process must also leave
+            # the successor's enabled flag, exact UUID, epoch and deadline alone.
+            self.assertTrue(asyncio.run(self.session._release(self.owner))['collector_enabled'])
+            self.assertEqual(current, row())
+            self.assertEqual(helper.intent.read_bytes(), intent)
+            mint.assert_not_called()
+            start.assert_not_called()
+        self.assertEqual(seen, [
+            ('/collector/status', 200, first['epoch']), ('/collector/watch/renew', 409, None),
+            ('/collector/status', 200, current['epoch']), ('/collector/watch/renew', 409, None),
+        ])
+
     def test_missing_session_wrong_uuid_expiry_explicit_off_cap_and_disk(self):
         async def run():
             self.session.current_session_id=None

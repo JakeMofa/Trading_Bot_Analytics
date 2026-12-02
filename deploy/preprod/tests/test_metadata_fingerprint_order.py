@@ -1,4 +1,5 @@
 """Check the production fingerprint stream against PostgreSQL's original digest."""
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -10,6 +11,7 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from controller import Budget, DeploymentHold
+import metadata_inventory as inventory
 from metadata_inventory import metadata_digest
 
 
@@ -90,7 +92,15 @@ class MetadataOrderTests(unittest.TestCase):
                     declares.append(q)
                 return native(q)
             actual = metadata_digest(exchange, 'raw.events', IDENTITY, Budget(90), self.directory)
+            self.assertEqual(len(declares), 1)
+            self.assertIn('lag(k) OVER (ORDER BY k)', declares[0])
+            self.assertIn('checked ORDER BY k', declares[0])
+            declares.clear()
+            with patch('metadata_inventory._compact', return_value=None):
+                ranged = metadata_digest(exchange, 'raw.events', IDENTITY, Budget(90), self.directory)
             self.assertGreater(len(declares), 1)
+            self.assertTrue(all('lag(k)' not in sql for sql in declares))
+            self.assertEqual(ranged, actual)
             self.assertEqual(actual, {
                 'count': 1050000,
                 'digest': '3b494717655259e384d989a606150732f693cfff40242c5ac6c57db4aa8bfd73',
@@ -136,14 +146,15 @@ class MetadataOrderTests(unittest.TestCase):
         def exchange(q):
             statements.append(q)
             return native(q)
-        with patch('metadata_inventory.ROWS_PER_SORT', 2500):
+        with patch('metadata_inventory.ROWS_PER_SORT', 2500), patch('metadata_inventory._compact', return_value=None):
             actual = metadata_digest(exchange, 'raw.events', IDENTITY, Budget(120), self.directory)
         self.assertEqual(actual, expected)
         self.assertGreater(sum(q.startswith('DECLARE ') for q in statements), 1)
         self.assertFalse(any(len(q.encode()) > 4096 for q in statements))
 
+    @patch("metadata_inventory._compact", return_value=None)
     @patch("metadata_inventory.ROWS_PER_SORT", 225)
-    def test_cursor_sees_one_snapshot_and_next_scan_sees_changed_identity(self):
+    def test_cursor_sees_one_snapshot_and_next_scan_sees_changed_identity(self, skipped_compact):
         import psycopg
         relation = 'public.fingerprint_test_' + uuid.uuid4().hex
         writer = self.enterContext(psycopg.connect(ADMIN_DSN, autocommit=True))
@@ -184,6 +195,91 @@ class MetadataOrderTests(unittest.TestCase):
                 f'SELECT {FINGERPRINT} AS fingerprint FROM {self.relation} ORDER BY fingerprint')]
             self.assertNotEqual(rows, sorted(rows), 'fixture must exercise real numeric collation')
             expected = numeric.execute(ORIGINAL_SQL.format(relation=self.relation)).fetchone()[0]
-            self.assertEqual(self.digest(db=numeric), expected)
-            self.assertEqual(self.comparisons, [])
+            statements = []
+            witnessed = []
+            native = fixture_exchange(numeric, self.relation, [])
+            def exchange(sql):
+                statements.append(sql)
+                batch = native(sql)
+                if sql.startswith('FETCH '):
+                    witnessed.extend(item[1] for item in batch if isinstance(item, list))
+                return batch
+            actual = metadata_digest(exchange, 'raw.events', IDENTITY, Budget(90), self.directory)
+            self.assertIn(False, witnessed)
+            self.assertTrue(any('lag(k)' in sql for sql in statements))
+            self.assertTrue(any('WHERE fingerprint' in sql for sql in statements))
+            self.assertEqual(sum(sql.startswith('BEGIN ') for sql in statements), 1)
+            self.assertEqual(sum('COMMIT' in sql for sql in statements), 1)
+            self.assertEqual(actual, expected)
             self.assertEqual(list(self.directory.iterdir()), [])
+
+
+class CompactFaultTests(unittest.TestCase):
+    def test_false_order_check_discards_partial_fold_and_reuses_snapshot(self):
+        hashes = [letter * 64 for letter in 'abc']
+        calls = []
+        cursors = 0
+        fetched = False
+
+        def exchange(sql):
+            nonlocal cursors, fetched
+            calls.append(sql)
+            if sql.startswith('SELECT to_json(count'):
+                return [3]
+            if sql.startswith('SELECT to_json(fingerprint)'):
+                return hashes
+            if sql.startswith('DECLARE '):
+                cursors += 1
+                fetched = False
+            if sql.startswith('FETCH ') and not fetched:
+                fetched = True
+                if cursors == 1:
+                    return [[hashes[0], True], [hashes[1], False], [hashes[2], True]]
+                return hashes[:1] if cursors == 2 else hashes[1:]
+            return []
+
+        with patch.object(inventory, 'ROWS_PER_SORT', 2):
+            result = inventory.metadata_digest(exchange, 'raw.events', 'identity', Budget(30), None)
+        inner = hashlib.sha256(''.join(hashes).encode()).hexdigest()
+        self.assertEqual(result, {'count': 3, 'digest': hashlib.sha256(inner.encode()).hexdigest()})
+        self.assertEqual(sum(sql.startswith('BEGIN ') for sql in calls), 1)
+        self.assertEqual(sum('COMMIT' in sql for sql in calls), 1)
+        self.assertEqual(cursors, 3)
+
+    def test_bad_batches_and_premature_eof_refuse_even_after_false_order_check(self):
+        good = ['a' * 64, True]
+        mismatch = ['b' * 64, False]
+        for batch in ([[good[0], 1]], [good], [mismatch, ['z' * 64, True]],
+                      [mismatch, good, good], [mismatch, [good[0], 1]]):
+            with self.subTest(batch=batch):
+                responses = iter([batch, []])
+                calls = []
+
+                def exchange(sql):
+                    calls.append(sql)
+                    return next(responses) if sql.startswith('FETCH ') else []
+
+                with self.assertRaisesRegex(DeploymentHold, 'metadata_snapshot_invalid'):
+                    inventory._compact(exchange, 'raw.events', 'identity', 2, Budget(30))
+                self.assertFalse(any(sql.startswith('CLOSE ') for sql in calls))
+
+    def test_database_error_never_selects_alternative_sort(self):
+        def fail(sql):
+            if sql.startswith('FETCH '):
+                raise DeploymentHold('outbox_psql_failed')
+            return []
+
+        with self.assertRaisesRegex(DeploymentHold, 'outbox_psql_failed'):
+            inventory._compact(fail, 'raw.events', 'identity', 2, Budget(30))
+
+    def test_other_tables_and_unqualified_cardinalities_use_existing_sort(self):
+        for table, count in [('raw.events', 1250001), ('raw.events', 400000), ('core.markets', 500000)]:
+            with self.subTest(table=table, count=count):
+                def exchange(sql):
+                    return [count] if sql.startswith('SELECT to_json(count') else []
+
+                with patch.object(inventory, '_compact') as compact, \
+                     patch.object(inventory, '_range_filters', side_effect=RuntimeError('native sort')):
+                    with self.assertRaisesRegex(RuntimeError, 'native sort'):
+                        inventory.metadata_digest(exchange, table, 'identity', Budget(30), None)
+                    compact.assert_not_called()

@@ -17,6 +17,8 @@ class ScriptedSnapshot:
 
     def __call__(self, sql):
         self.statements.append(sql)
+        if sql.startswith('SELECT json_build_array(jsonb_object_agg('):
+            return [['{}',False]]
         if sql.startswith('FETCH FORWARD 1 '):
             return [self.manifest]
         if sql.startswith('FETCH FORWARD 4 '):
@@ -50,7 +52,7 @@ class CursorProtocolTests(unittest.TestCase):
             b:dict(count=1,pending=1,digest=hashlib.sha256(('c'*64).encode()).hexdigest())})
         self.assertEqual(sum(s.startswith('BEGIN ') for s in channel.statements),1)
         self.assertEqual(sum(s.startswith('DECLARE ') for s in channel.statements),1)
-        self.assertTrue(all(s.startswith(('BEGIN ','DECLARE ','FETCH ','CLOSE ')) for s in channel.statements))
+        self.assertTrue(all(s.startswith(('BEGIN ','SELECT json_build_array(jsonb_object_agg(','DECLARE ','FETCH ','CLOSE ')) for s in channel.statements))
         self.assertEqual(channel.statements[-1],'CLOSE outbox_pages; COMMIT;')
 
     def test_empty_or_unapproved_catalog(self):

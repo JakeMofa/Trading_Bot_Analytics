@@ -2183,3 +2183,20 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
 
 [Current checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth)
 · [Evidence](PLAN/evidence/benchmark-raw-inventory-sort-2026-12-02.json).
+
+### December 2 — Measure recovery before another cutover
+
+- [x] Complete one real read-only eleven-table inventory and all22 generation
+  catalog entries:237.260s, raw54.696s and full outbox140.163s. Exact raw and
+  outbox digests retained in the checkpoint evidence. No installed code changed.
+- [x] Identify that two scans at this rate exceed the300s recovery gate; hold
+  cutover rather than extending limits or treating one scan as recovery proof.
+- [x] Test local byte-equivalent full outbox hashing and compact raw sorting
+  with native-order witnesses and same-snapshot fallback. Combined VM timing
+  remains unmeasured; local speed gains are not live acceptance. Corrected
+  candidate passed11 mandatory native tests, zero skips,14.176s; explicit output
+  order, whole-batch refusal, both million-row algorithms and ICU fallback pass.
+- [ ] Combined exact CI, actual two scans plus restoration/reserve, qualified
+  adoption, then fresh collection/three-feed/archive/dashboard acceptance.
+
+[Master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).

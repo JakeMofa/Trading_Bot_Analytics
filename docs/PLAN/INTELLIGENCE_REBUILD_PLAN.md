@@ -42,12 +42,21 @@ SSD, an OOM, or the cause of the earlier renewal409.
   digest in10.395s under the same19s/64MiB/2MiB limits. Numeric ICU collation,
   duplicates, one snapshot and the1024-row fold also passed:7 native tests and
   12 existing resource tests. Fixture timing is not a Benchmark performance claim.
-- [ ] Pass exact source CI for the sort repair, then publish a successor to.19.
-  Keep changes limited to large raw.events inventory sorts; other tables and
-  full outbox payload/ACK checks retain their qualified behavior.
-- [ ] Run the complete current-size Benchmark preservation inventory. Use the
-  supported OFF/generated transition, qualify the real300s recovery and restore
-  on its fresh generated frame, then adopt the exact accepted successor.
+- [x] Run one complete read-only ranged-candidate inventory on Benchmark:
+  all11 tables and22 generation catalog entries passed in237.260s. Raw metadata
+  took54.696s; full outbox payload/ACK hashing took140.163s. Two complete scans
+  cannot fit300s at that rate, so no cutover was attempted.
+- [x] Test byte-equivalent outbox serialization and compact raw hash sorting
+  locally. Outbox hashing improved29.6% on its fixture. Native1.25M-row raw
+  sorting improved20.708s to7.384s, preserving the exact digest; an incompatible
+  native collation fell back safely. Corrected candidate passed11 mandatory
+  native tests with zero skips, including both million-row algorithms and
+  malformed-result refusal. These are not combined VM timings.
+- [ ] Pass combined candidate source/integration CI, measure both complete
+  inventory scans and restoration with reserve under the unchanged300s limit,
+  then publish and adopt the exact accepted successor to.19. Preserve all
+  payload/ACK checks, duplicate counts, native ordering and original digests.
+  Use the supported OFF/generated transition on its fresh generated frame.
 - [ ] Refresh production OFF and archive-worker readiness before admission.
   Resume the same B with a fresh fenced writer; preserve A and every retained
   generation. Record actual collection gap and first new receipt.

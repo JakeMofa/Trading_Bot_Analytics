@@ -96,7 +96,7 @@
     "transport_failure_category": "CalledProcessError"
   },
   "repair": {
-    "scope": "raw.events only above 400000 metadata rows",
+    "scope": "raw.events native metadata sorting plus byte-equivalent full ops.outbox serialization; combined candidate qualification pending",
     "native_order": "Bounded sample chooses native-collation half-open sort ranges; the original 1024-row fold spans all ranges",
     "unchanged": [
       "all rows and duplicate multiplicities",
@@ -110,7 +110,7 @@
     ],
     "limitations": [
       "Highly skewed inputs may still fail safely",
-      "Current Benchmark inventory and recovery timing remain unverified",
+      "Ranged candidate single complete inventory passed in237.259611s; two-pass recovery remains unqualified. Combined optimization has only local evidence.",
       "Existing 2097152-row metadata inventory bound remains; this is not 72-hour acceptance"
     ]
   },
@@ -176,5 +176,267 @@
     "failures": 0,
     "skips": 0
   },
-  "host_changes": false
+  "host_changes": false,
+  "observed_ranged_candidate_inventory": {
+    "observed_at_utc": "2026-12-02T16:47:59.650167+00:00",
+    "elapsed_seconds": 237.259611,
+    "inventory_sha256": "777e1dab103543f6967dfddc3b943163901843eafdfc2f1b058a60ba3add7459",
+    "scope_kind": "complete-stock-inventory-and-22-generation-catalog-v4",
+    "diagnostic_only": true,
+    "accepted_single_inventory": true,
+    "tables": {
+      "archive.generated_outbox_storage": {
+        "complete": true,
+        "seconds": 1.508511
+      },
+      "core.candles": {
+        "complete": true,
+        "seconds": 0.046105
+      },
+      "core.current_prices": {
+        "complete": true,
+        "seconds": 0.012154
+      },
+      "core.feature_snapshots": {
+        "complete": true,
+        "seconds": 0.499185
+      },
+      "core.markets": {
+        "complete": true,
+        "seconds": 0.345885
+      },
+      "core.outcomes": {
+        "complete": true,
+        "seconds": 0.008049
+      },
+      "core.predictions": {
+        "complete": true,
+        "seconds": 0.358167
+      },
+      "core.protected_evidence": {
+        "complete": true,
+        "seconds": 0.553045
+      },
+      "core.snapshot_evidence": {
+        "complete": true,
+        "seconds": 0.547984
+      },
+      "ops.outbox": {
+        "complete": true,
+        "seconds": 140.162936
+      },
+      "raw.events": {
+        "complete": true,
+        "seconds": 54.695684
+      }
+    },
+    "raw_rows": 1143655,
+    "raw_digest": "6833bf70eaf031287fe5eca8428f80d67a9b900288b9e1a988d89bfb86161f42",
+    "watch_outbox_rows": 978936,
+    "watch_outbox_digest": "830b83ed6ea112d9516c5fa56242437f8d313b8e04111d528ed952e4e545ae1f",
+    "generation_catalog_entries": 22,
+    "two_pass_recovery_qualified": false,
+    "restoration_qualified": false
+  },
+  "offline_compact_sort_evidence": {
+    "at_utc": "2026-12-02T17:11:17.469881+00:00",
+    "scope": "owned_local_native_PG17_not_VM_forecast",
+    "guards": {
+      "statement_seconds": 19,
+      "temp_file_limit_mib": 64,
+      "work_mem_mib": 2
+    },
+    "cases": [
+      {
+        "database_provider": "postgres",
+        "rows": 1050000,
+        "collation": [
+          "en_US.UTF-8",
+          "c",
+          null
+        ],
+        "ranges": {
+          "result": {
+            "count": 1050000,
+            "digest": "b3adebf7ded639d7d5e5c15bd15d4a85bf7441379de7e52d7edccd7589855a94"
+          },
+          "seconds": 15.498375,
+          "fetches": 2055,
+          "declares": 3,
+          "wire_rows": 1050000,
+          "witness_false": 0,
+          "max_response_bytes": 34304
+        },
+        "compact": {
+          "result": {
+            "count": 1050000,
+            "digest": "b3adebf7ded639d7d5e5c15bd15d4a85bf7441379de7e52d7edccd7589855a94"
+          },
+          "seconds": 6.245432,
+          "fetches": 2052,
+          "declares": 1,
+          "wire_rows": 1050000,
+          "witness_false": 0,
+          "max_response_bytes": 38400
+        },
+        "identical": true
+      },
+      {
+        "database_provider": "postgres",
+        "rows": 1250000,
+        "collation": [
+          "en_US.UTF-8",
+          "c",
+          null
+        ],
+        "ranges": {
+          "result": {
+            "count": 1250000,
+            "digest": "e3c83e62fb9d4dd689253687949817e88ba2243fd74ec6e259a2db93d67bfd41"
+          },
+          "seconds": 20.707621,
+          "fetches": 2447,
+          "declares": 4,
+          "wire_rows": 1250000,
+          "witness_false": 0,
+          "max_response_bytes": 34304
+        },
+        "compact": {
+          "result": {
+            "count": 1250000,
+            "digest": "e3c83e62fb9d4dd689253687949817e88ba2243fd74ec6e259a2db93d67bfd41"
+          },
+          "seconds": 7.383732,
+          "fetches": 2443,
+          "declares": 1,
+          "wire_rows": 1250000,
+          "witness_false": 0,
+          "max_response_bytes": 38400
+        },
+        "identical": true
+      },
+      {
+        "database_provider": "generated_numeric",
+        "rows": 500000,
+        "collation": [
+          "en_US.UTF-8",
+          "i",
+          "en-u-kn"
+        ],
+        "ranges": {
+          "result": {
+            "count": 500000,
+            "digest": "7b889b11920aa0c6a7a52b5d32c7cb7335af4ed4604d4197081568091412cdaa"
+          },
+          "seconds": 3.33302,
+          "fetches": 980,
+          "declares": 2,
+          "wire_rows": 500000,
+          "witness_false": 0,
+          "max_response_bytes": 34304
+        },
+        "compact": {
+          "result": {
+            "count": 500000,
+            "digest": "7b889b11920aa0c6a7a52b5d32c7cb7335af4ed4604d4197081568091412cdaa"
+          },
+          "seconds": 4.200882,
+          "fetches": 981,
+          "declares": 3,
+          "wire_rows": 500512,
+          "witness_false": 162,
+          "max_response_bytes": 38562
+        },
+        "identical": true,
+        "fallback_proved": true
+      }
+    ],
+    "pass": true,
+    "fixture_destroyed": true
+  },
+  "offline_outbox_evidence": {
+    "local_hashing_improvement_percent": 29.6,
+    "rows": 18000,
+    "scope": "local full-row hashing fixture, not actual VM improvement",
+    "native_composite_bytes_unchanged": true,
+    "three_timezones_tested": true,
+    "future_column_falls_back_to_native_composite": true,
+    "combined_VM_qualification_pending": true,
+    "native_receipt": {
+      "pg": "17.2 (Homebrew)",
+      "records": 18000,
+      "key_order": [
+        "id",
+        "payload",
+        "entity_id",
+        "origin_id",
+        "created_at",
+        "entity_type",
+        "content_hash",
+        "generation_id",
+        "acknowledged_at"
+      ],
+      "identical_bytes_all_rows_each_timezone": [
+        "America/Chicago",
+        "Asia/Kathmandu",
+        "UTC"
+      ],
+      "duration_s": {
+        "reference": [
+          0.631122,
+          0.62659
+        ],
+        "candidate": [
+          0.442341,
+          0.443596
+        ]
+      },
+      "max_exchange_request_bytes": 2217,
+      "full_per_origin": {
+        "generated-pp": {
+          "count": 1636,
+          "pending": 16,
+          "digest": "d013d5674499cdc32be701ad7861b343e3f77f664419b0fa251a7938321559eb"
+        },
+        "pp-live-pp": {
+          "count": 16364,
+          "pending": 162,
+          "digest": "392fa0a9be6bca6d9169a1c2641d5d56446b8eb12cbba127b0fddd831d520058"
+        }
+      },
+      "mean_payload_bytes": 6004
+    }
+  },
+  "combined_candidate_native_qualification": {
+    "pg": "17.2 (Homebrew)",
+    "tests": 11,
+    "skips": 0,
+    "suite_seconds": 14.176,
+    "database": "disposable socket-only",
+    "metadata_sha256": "a1b0b4078938ccf5cc964943e013316b2c66091087c693a60be6883429e79cac",
+    "rows": 1250000,
+    "temp_limit": "64MB",
+    "work_mem": "2MB",
+    "statement_timeout": "19s",
+    "sorts": 1,
+    "sort_disk_kib": 48944,
+    "execution_ms": 3033.346,
+    "semantics": {
+      "explicit_outer_order": true,
+      "whole_batch_validated_before_fallback": true,
+      "million_rows_compact_and_original_ranges_match": true,
+      "numeric_ICU_fallback_same_snapshot": true,
+      "malformed_after_false_witness_refused": true
+    }
+  },
+  "CI_integration_fallback": {
+    "source_run": "46926256795",
+    "source_result": "success",
+    "merge_verifier_run": "46927123885",
+    "merge_verifier_result": "cancelled after source run list omitted exact push",
+    "repair": "Run full merged-tree integration suite when matching source run cannot be confirmed; require success",
+    "shell_regression_tests": 5,
+    "actionlint": "pass",
+    "not_yet_merged": true
+  }
 }

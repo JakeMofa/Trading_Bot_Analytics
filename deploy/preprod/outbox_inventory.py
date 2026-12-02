@@ -240,9 +240,41 @@ def _descriptors(exchange):
         yield from rows
 
 
+# Serialize an existing JSONB payload directly rather than rebuilding the entire
+# composite JSONB tree. Ask this backend for its canonical field order and null
+# object text. Other row shapes use the original complete composite serializer.
+OUTBOX_FIELDS = frozenset(('id','origin_id','generation_id','entity_type','entity_id',
+                           'content_hash','payload','created_at','acknowledged_at'))
+ROW_LAYOUT = """SELECT json_build_array(jsonb_object_agg(attname,NULL::text)::text,
+    bool_or(attname='payload' AND atttypid='jsonb'::regtype))
+    FROM pg_attribute WHERE attrelid='ops.outbox'::regclass AND attnum>0 AND NOT attisdropped;"""
+
+
+def _row_text(exchange):
+    rows=exchange(ROW_LAYOUT)
+    require(isinstance(rows,list) and len(rows)==1 and isinstance(rows[0],list) and len(rows[0])==2 and
+            type(rows[0][0]) is str and type(rows[0][1]) is bool,'outbox_snapshot_invalid')
+    null_record,payload_is_jsonb=rows[0]
+    fields=json.loads(null_record)
+    if not (payload_is_jsonb and isinstance(fields,dict) and set(fields)==OUTBOX_FIELDS
+            and all(value is None for value in fields.values()) and json.dumps(fields)==null_record):
+        return 'to_jsonb(o)::text'
+    parts=[]
+    for field in fields:
+        prefix='{' if not parts else ', '
+        parts.append("'" + prefix + json.dumps(field) + ": '")
+        # All names come from the fixed allowlist. Keep native conversions for
+        # scalar/domain values, particularly timestamps with the current zone.
+        value='o.payload::text' if field=='payload' else f'to_jsonb(o.{field})::text'
+        parts.append(f"coalesce({value},'null')")
+    return 'concat('+','.join([*parts,"'}'"])+')'
+
+
 def outbox_digests(exchange, allowed_origins):
-    require(exchange("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout='19s';") == [],
+    # Hold the table schema stable between layout discovery and cursor declaration.
+    require(exchange("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout='19s'; SELECT FROM ops.outbox LIMIT 0;") == [],
             'outbox_snapshot_invalid')
+    row_text=_row_text(exchange)
     # Compute narrow (origin, signed ID bucket) descriptors once for the
     # whole table. The bounded manifest is delivered and validated before any
     # full composite is hashed. Both describe the same physical RR snapshot.
@@ -256,7 +288,7 @@ def outbox_digests(exchange, allowed_origins):
         SELECT CASE WHEN kind=0 THEN manifest ELSE (
             WITH hashes AS MATERIALIZED (
                 SELECT o.id,o.acknowledged_at IS NULL AS pending,
-                    encode(sha256(convert_to(to_jsonb(o)::text,'UTF8')),'hex') AS hash
+                    encode(sha256(convert_to({row_text},'UTF8')),'hex') AS hash
                 FROM ops.outbox o WHERE o.origin_id=d.origin_id AND o.id BETWEEN d.lo AND d.hi
             )
             SELECT json_build_array(d.origin_id,d.page,d.lo,d.hi,d.n,count(*),

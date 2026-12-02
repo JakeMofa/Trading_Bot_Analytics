@@ -159,7 +159,14 @@ def tick():
         'watch_archive_worker_unavailable',
     )
     if status['process_running'] and status['collector_enabled']:
-        renewed = _operator(reader, '/collector/watch/renew')
+        try:
+            renewed = _operator(reader, '/collector/watch/renew')
+        except HTTPError as error:
+            if error.code != 409:
+                raise
+            # An opaque response is not proof of renewal. Retry fresh next tick;
+            # the database's existing lease and exact-owner guards still apply.
+            return {'state': 'unavailable', 'reason': 'watch_renewal_unavailable'}
         require(renewed['origin_id'] == DISPLAY_ORIGIN, 'watch_lease_mismatch')
         result = {'state': 'running', **renewed}
     else:

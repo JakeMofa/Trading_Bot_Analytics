@@ -1,0 +1,29 @@
+{
+  "observed_at_utc": "2026-12-02T15:11:12Z",
+  "collector_release": "v0.2.0-pp.benchmark.17",
+  "api_release": "v0.2.0-pp.benchmark.18",
+  "generation_id": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+  "epoch": 16,
+  "collector_enabled": false,
+  "process_running": false,
+  "failure": "ownership.lease_lost",
+  "explicit_off": false,
+  "watch_intent": {
+    "state": "held",
+    "reason": "HTTPError"
+  },
+  "renewal_response": 409,
+  "last_confirmed_lease_expires_at": "2026-12-02T15:09:47.838160+00:00",
+  "false_owner_at": "2026-12-02T15:09:48.078127977Z",
+  "ownership_check_elapsed_ms": 4.737,
+  "session_stop_at": "2026-12-02T15:09:57.982165858Z",
+  "attribution": "Renewal 409 held subsequent watch ticks; internal cause of 409 remains unknown. Fast false ownership follows expiry, not ownership deadline timeout.",
+  "changes": "No deployment, retained deletion or collector command caused the second stop.",
+  "fix_scope": "Retry a fresh renewal on a later tick after HTTP409 without claiming success, clearing failure/OFF, changing lease bounds or bypassing exact-owner guards.",
+  "validation": {
+    "tests": 21,
+    "skipped": 0,
+    "seconds": 1.846,
+    "environment": "disposable native PostgreSQL and watch unit tests; not live qualification"
+  }
+}

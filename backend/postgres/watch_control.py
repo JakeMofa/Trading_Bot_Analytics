@@ -15,6 +15,10 @@ _OPERATIONS = frozenset({'arm', 'admit', 'enable', 'renew', 'release', 'mark_off
 class ControlBusy(RuntimeError):
     """No mutation was admitted, or its completion has not been confirmed."""
 
+    def __init__(self, *args, renew_reason='unknown'):
+        super().__init__(*args)
+        self.renew_reason = renew_reason
+
 
 async def invoke_control(callback, *args, inline=False):
     if inspect.iscoroutinefunction(callback):
@@ -55,7 +59,7 @@ class ControlLane:
     def allow_start(self):
         with self._lock:
             if self._stopping or self._arm_unconfirmed or self._closed:
-                raise ControlBusy('watch is stopping')
+                raise ControlBusy('watch is stopping', renew_reason='lane_stopping')
 
     @contextmanager
     def explicit_off(self):
@@ -77,11 +81,11 @@ class ControlLane:
 
     def _eligible(self, kind):
         if self._closed or (self._shutting_down and kind != 'release'):
-            raise ControlBusy('watch control lane closed')
+            raise ControlBusy('watch control lane closed', renew_reason='lane_closed')
         if kind == 'arm' and (self._off_request or self._stopping and not self._off_confirmed):
             raise ControlBusy('watch OFF unproven')
         if kind in ('admit', 'enable', 'renew') and (self._stopping or self._arm_unconfirmed):
-            raise ControlBusy('watch is stopping')
+            raise ControlBusy('watch is stopping', renew_reason='lane_stopping')
 
     def guard_enable(self):
         # May run only inside the admitted native enable, including its COMMIT
@@ -106,7 +110,7 @@ class ControlLane:
             with self._lock:
                 self._eligible(kind)
                 if monotonic() >= deadline:
-                    raise ControlBusy('watch control admission expired')
+                    raise ControlBusy('watch control admission expired', renew_reason='admission_deadline')
             if kind == 'enable':
                 self._native.enable = deadline, abandoned
             try:
@@ -125,7 +129,7 @@ class ControlLane:
                 with self._lock:
                     self._eligible(kind)
                     if monotonic() >= deadline:
-                        raise ControlBusy('watch control admission expired')
+                        raise ControlBusy('watch control admission expired', renew_reason='admission_deadline')
                     if not self._busy and (not self._waiter or waiting):
                         self._busy = True
                         self._kind, self._since = kind, monotonic()
@@ -141,7 +145,7 @@ class ControlLane:
                             raise
                         break
                     if not priority or self._waiter and not waiting:
-                        raise ControlBusy('watch control lane occupied')
+                        raise ControlBusy('watch control lane occupied', renew_reason='lane_occupied')
                     self._waiter = waiting = True
                 await asyncio.sleep(min(.01, max(0, deadline - monotonic())))
         finally:
@@ -158,7 +162,7 @@ class ControlLane:
             abandoned.set()
             raise
         if monotonic() >= deadline:
-            raise ControlBusy('watch control confirmation expired')
+            raise ControlBusy('watch control confirmation expired', renew_reason='confirmation_deadline')
         if kind == 'arm':
             with self._lock:
                 if self._off_request or self._off_serial != off_serial:

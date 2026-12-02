@@ -160,10 +160,15 @@ the original database lease deadline unchanged and retries the entire proof
 on the next timer tick. No status snapshot is cached. A successful recovery
 still requires the exact release binding, fresh status, qualified archive
 worker and server-side renewal of the currently owned writer UUID. Expired
-or transferred leases cannot be re-enabled by this retry. Status 401/403/409,
-renewal errors (including 409/503), release/worker drift and explicit OFF keep
-their existing terminal or disarm behavior. Persistent unavailability can
-still expire the lease; this is not an indefinite-uptime guarantee.
+or transferred leases cannot be re-enabled by this retry. An HTTP409 specifically
+from POST /collector/watch/renew also leaves intent eligible for a fresh proof
+on the next tick. That opaque response is not confirmation of renewal, even if
+the server committed before responding. No deadline is extended locally.
+Status401/403/409, other renewal errors (including503), release/worker drift
+and explicit OFF retain their terminal or disarm behavior. Persistent
+unavailability still expires and fences the writer; this is not an
+indefinite-uptime or automatic-restart guarantee. See the December2 master
+checkpoint for the two observed renewal stops and the separate recovery work.
 
 ```sh
 PYTHONPATH=deploy/preprod python -m unittest discover -s deploy/preprod/tests -p test_watch_service.py

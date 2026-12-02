@@ -1,0 +1,23 @@
+{
+  "failed_run_id": 46910261254,
+  "control_source": "f8e2fdf7",
+  "failure_order": [
+    "Runner ready15:05:23UTC",
+    "Checkout canceled15:08:22UTC after179seconds at the three-minute whole-job timeout",
+    "Python setup and qualification report producer skipped",
+    "always uploader found no environment.json"
+  ],
+  "punycode_warning": "Incidental Node deprecation warning, not the missing-report cause.",
+  "repair": [
+    "Create honest BLOCKED/not_started fallback in RUNNER_TEMP before checkout",
+    "Bound checkout4min, Python setup1min, qualification2min within9min job; retain reporting headroom",
+    "Promote separate producer result only when environment/gate agree with process exit",
+    "Always upload trusted temporary report, retaining missing-file error policy"
+  ],
+  "local_checks": {
+    "environment_pipeline_tests": 31,
+    "workflow_shell_cases": 7,
+    "result": "PASS; zero skips"
+  },
+  "adoption": "workflow_run uses main controls; targeted main adoption is required in addition to preprod source. No host/runtime changes."
+}

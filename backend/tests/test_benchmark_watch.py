@@ -195,6 +195,45 @@ class BenchmarkLease(unittest.TestCase):
         with self.assertRaisesRegex(LifecycleHold, 'reserve'):
             self.watch.admit(WATCH_LEASE_SECONDS)
 
+    def test_renew_conflict_retries_fresh_native_lease_without_reentry(self):
+        # This adapter supplies real fresh PostgreSQL status/renew operations to
+        # the controller tick; no HTTP server, installed host or live feeds.
+        import sys
+        from urllib.error import HTTPError
+        root=Path(__file__).resolve().parents[2]
+        sys.path.insert(0,str(root/'deploy/preprod/tests'))
+        import test_watch_service as heartbeat_fixture
+        watch=heartbeat_fixture.watch
+        first=self.enable()
+        before=self.repo.collector_state(DISPLAY_ORIGIN)
+        helper=heartbeat_fixture.WatchHeartbeats('test_armed_only_renewal_and_durable_explicit_off')
+        helper.setUp()
+        self.addCleanup(helper.doCleanups)
+        helper.running_intent(); intent=helper.intent.read_bytes(); calls=[]
+        def operator(_token,path):
+            calls.append(path)
+            if path=='/collector/status':
+                actual=self.repo.collector_state(DISPLAY_ORIGIN,watch_anchor=self.anchor)
+                return dict(origin_id=DISPLAY_ORIGIN,collector_enabled=actual['collector_enabled'],
+                            process_running=True,initialized=True,lease_expired=bool(actual['stored_enabled'] and not actual['collector_enabled']),
+                            watch_explicit_off=actual['watch_explicit_off'])
+            self.assertEqual(path,'/collector/watch/renew')
+            if calls.count('/collector/watch/renew')==1:
+                raise HTTPError('private-generated',409,'opaque',{},None)
+            return self.watch.renew(first)
+        with patch.object(watch,'_operator',side_effect=operator),patch('install_controller.authorize_live_on') as mint,patch.object(watch,'session') as session:
+            self.assertEqual(helper.run_tick(),{'state':'unavailable','reason':'watch_renewal_unavailable'})
+            unchanged=self.repo.collector_state(DISPLAY_ORIGIN)
+            self.assertEqual(unchanged['collector_lease_expires_at'],before['collector_lease_expires_at'])
+            self.assertEqual(helper.intent.read_bytes(),intent)
+            renewed=helper.run_tick()
+            self.assertEqual((renewed['epoch'],renewed['generation_id']),(before['epoch'],str(before['generation_id'])))
+            self.assertTrue(self.repo.owns_collector(DISPLAY_ORIGIN,first))
+            after=self.repo.collector_state(DISPLAY_ORIGIN)
+            self.assertGreater(after['collector_lease_expires_at'],before['collector_lease_expires_at'])
+            self.assertEqual(calls,['/collector/status','/collector/watch/renew']*2)
+            mint.assert_not_called();session.assert_not_called()
+
 
 class FeedIsolation(unittest.IsolatedAsyncioTestCase):
     async def test_provider_error_and_early_return_retry_only_one_source(self):

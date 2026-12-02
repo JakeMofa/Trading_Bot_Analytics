@@ -2112,3 +2112,53 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   adoption separately; never turn intentional OFF or source pause back ON.
 
 [Recovery evidence](PLAN/evidence/benchmark-existing-watch-recovery-2026-12-02.json).
+
+
+### December 2 — Repeated renewal409 and fresh retry repair
+
+- [x] Preserve second-stop evidence: same B, epoch16, renewed through15:09:47.838,
+  then false_owner in4.737ms and session stop15:09:57.982UTC. No deployment caused
+  either stop. Internal409 cause remains unknown.
+- [x] Implement fresh next-tick retry for renewal HTTP409 only. Retain exact
+  UUID, expiry, explicit OFF, capacity and authenticated-status checks; never
+  treat an opaque response as confirmed renewal.
+- [x] Pass21 focused watch/native PostgreSQL tests, zero skips,1.846s, including
+  expiry, ownership transfer, OFF, capacity and server-committed opaque response.
+- [ ] Exact source CI, integration and qualified release adoption before another
+  live restart. Automatic recovery and no-stop component adoption remain separate.
+- [ ] Fix missing CI environment evidence in a parallel lane without concealing
+  the original qualification failure or manufacturing a passing report.
+
+[Current evidence](PLAN/evidence/benchmark-second-renewal-stop-2026-12-02.json).
+
+
+### December 2 — Preserve CI evidence when checkout fails
+
+- [x] Trace CI Preprod46910261254: checkout used179s and hit the3min job
+  timeout; Python/report producer never ran. The later punycode warning did not
+  cause the missing environment.json.
+- [x] Prepare honest BLOCKED/not_started report before checkout in RUNNER_TEMP,
+  preserve authoritative producer results, reject missing/malformed/exit-mismatched
+  reports and retain uploader missing-file errors. Explicit4/1/2min setup/check
+  bounds fit a9min CI-only job; runtime limits and release gates are unchanged.
+- [x] Pass31 environment qualification tests and7 actual workflow-shell cases.
+- [ ] Exact source CI/integration and targeted trusted-main workflow adoption;
+  preprod-only merge cannot change workflow_run controls. Observe real artifact.
+
+[Failure and repair evidence](PLAN/evidence/preprod-ci-missing-report-2026-12-02.json).
+
+
+### December2 — Observe renewal refusals without exposing secrets
+
+- [x] Add fixed allowlisted phase/reason and bounded elapsed-time logging to
+  the operator renewal path. Keep genericHTTP409 response, SQL predicates,
+  ownership deadlines, ControlBusy arguments and retry semantics unchanged.
+  Logs never include exception payload, arbitrary class/SQL text, credentials
+  or writer UUIDs. No new SQL or admission authority.
+- [x] Pass66 focused nativePG/control tests, zero skips,10.885s, including
+  real writer-lock timeout, occupied control lane, pending cap, disk, explicit
+  OFF, expired/transferred ownership and a caller timeout before later commit.
+- [x] Merge trusted-main CI report fix#299 normally atf38745bd after exact
+  source46914815324 and integration46914832403 passed.
+- [ ] Final combined sourceCI, real CI report artifact and qualified adoption.
+  Controller-only replacement cannot install operator-side diagnostics.

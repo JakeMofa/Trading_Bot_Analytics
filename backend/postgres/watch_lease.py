@@ -42,17 +42,25 @@ class WatchLease:
         return stopped_at_anchor(db, self.anchor)
 
     @staticmethod
-    def _lock_writer(db):
+    def _lock_writer(db, attempt=None):
         row = db.execute('SELECT 1 FROM ops.writer_state WHERE origin_id=%s FOR UPDATE',
                          (DISPLAY_ORIGIN,)).fetchone()
         if not row:
+            if attempt: attempt.mark('writer_lock','writer_missing')
             raise LifecycleHold('Benchmark writer unavailable')
 
-    def _capacity(self, db):
-        if pp_space.sample()['space_hold']:
+    def _capacity(self, db, attempt=None):
+        if attempt: attempt.mark('disk')
+        hold = pp_space.sample()['space_hold']
+        if hold:
+            if attempt:
+                attempt.mark('disk', {'pp_filesystem_reserve':'filesystem_reserve',
+                    'pp_filesystem_sample_unavailable':'filesystem_sample_unavailable'}.get(hold,'filesystem_guard_unknown'))
             raise LifecycleHold('Benchmark PostgreSQL filesystem reserve unavailable')
+        if attempt: attempt.mark('pending')
         cap = self.repository.pending_outbox_limit
         if cap != 10000:
+            if attempt: attempt.mark('pending','pending_cap_changed')
             raise LifecycleHold('Benchmark pending outbox guard changed')
         pending = db.execute(
             """SELECT count(*) AS n FROM (
@@ -61,6 +69,7 @@ class WatchLease:
             (DISPLAY_ORIGIN, cap),
         ).fetchone()['n']
         if pending >= cap:
+            if attempt: attempt.mark('pending','pending_cap_reached')
             raise LifecycleHold('Benchmark pending outbox reached its configured cap')
 
     def admit(self, seconds):
@@ -83,15 +92,21 @@ class WatchLease:
                 raise LifecycleHold('Benchmark writer generation unavailable')
             return str(row['generation_id'])
 
-    def renew(self, session=None):
+    def renew(self, session=None, attempt=None):
         session = self.session_id if session is None else session
         if not session:
+            if attempt: attempt.mark('operator','no_session')
             raise LifecycleHold('Benchmark process has no live writer')
+        if attempt: attempt.mark('transaction_open')
         with self.repository.transaction() as db:
-            self._lock_writer(db)
-            self._capacity(db)
+            if attempt: attempt.mark('writer_lock')
+            self._lock_writer(db, attempt)
+            self._capacity(db, attempt)
+            if attempt: attempt.mark('off_marker')
             if self._stopped(db):
+                if attempt: attempt.mark('off_marker','explicit_off')
                 raise LifecycleHold('Benchmark operator requested OFF')
+            if attempt: attempt.mark('guarded_update')
             row = db.execute(
                 """UPDATE ops.writer_state w SET
                     collector_lease_expires_at=clock_timestamp()+(%s * interval '1 second')
@@ -103,13 +118,18 @@ class WatchLease:
                 (WATCH_LEASE_SECONDS, DISPLAY_ORIGIN, session),
             ).fetchone()
             if not row:
+                if attempt: attempt.mark('guarded_update','update_predicates_unmatched')
                 raise LifecycleHold('Benchmark lease expired, held, or transferred')
-            return dict(
+            if attempt: attempt.mark('result')
+            result = dict(
                 origin_id=DISPLAY_ORIGIN,
                 generation_id=str(row['generation_id']),
                 epoch=row['epoch'],
                 lease_expires_at=row['collector_lease_expires_at'].isoformat(),
             )
+            if attempt: attempt.mark('transaction_exit')
+        if attempt: attempt.mark('native_complete')
+        return result
 
     def release(self, session):
         # An old process's finally block must never switch off its successor.

@@ -171,9 +171,9 @@ class WatchHeartbeats(unittest.TestCase):
             operator.assert_called_once_with('private-generated-test', '/collector/status')
         self.assertFalse(self.intent.exists())
 
-    def test_auth_and_renew_refusals_remain_terminal(self):
+    def test_auth_and_non_conflict_renew_refusals_remain_terminal(self):
         for stage, code in (('status', 401), ('status', 403), ('status', 409),
-                            ('renew', 409), ('renew', 503)):
+                            ('renew', 401), ('renew', 403), ('renew', 503)):
             with self.subTest(stage=stage, code=code):
                 self.running_intent()
 
@@ -204,7 +204,9 @@ class WatchHeartbeats(unittest.TestCase):
         with (patch.object(watch, '_operator', side_effect=operator),
               patch('install_controller.authorize_live_on') as mint,
               patch.object(watch, 'session') as session):
-            with self.assertRaises(HTTPError):
+            self.assertEqual(self.run_tick(), {'state':'unavailable','reason':'watch_renewal_unavailable'})
+            self.status.update(session_failure_code='ownership.lease_lost',session_failure_acknowledged=False,collector_enabled=False,process_running=False)
+            with self.assertRaisesRegex(watch.DeploymentHold,'watch_collector_failure'):
                 self.run_tick()
             mint.assert_not_called()
             session.assert_not_called()
@@ -230,3 +232,91 @@ class WatchHeartbeats(unittest.TestCase):
                 self.assertEqual(json.loads(self.intent.read_text())['state'], 'held')
                 self.worker.return_value = dict(status='running', source_sha='a' * 40)
                 self.status['origin_id'] = watch.DISPLAY_ORIGIN
+
+
+class RenewConflictRetry(unittest.TestCase):
+    setUp=WatchHeartbeats.setUp
+    run_tick=WatchHeartbeats.run_tick
+    running_intent=WatchHeartbeats.running_intent
+
+    def test_renew_409_retries_fresh_same_owned_proofs_without_authority_changes(self):
+        self.running_intent(); original=self.intent.read_bytes(); calls=[]
+        def operator(_token,path):
+            calls.append(path)
+            if path=='/collector/status':return dict(self.status)
+            if calls.count('/collector/watch/renew')==1:raise HTTPError('private',409,'opaque',{},None)
+            return dict(origin_id=watch.DISPLAY_ORIGIN,epoch=6,owner='exact-session')
+        with patch.object(watch,'_operator',side_effect=operator),patch('install_controller.authorize_live_on') as mint,patch.object(watch,'session') as session:
+            self.assertEqual(self.run_tick(),{'state':'unavailable','reason':'watch_renewal_unavailable'})
+            self.assertEqual(self.intent.read_bytes(),original)
+            self.assertEqual(self.run_tick()['owner'],'exact-session')
+            self.assertEqual(calls,['/collector/status','/collector/watch/renew']*2)
+            self.assertEqual(self.worker.call_count,2);mint.assert_not_called();session.assert_not_called()
+
+    def test_prolonged_renew_conflicts_expire_and_never_restart(self):
+        self.running_intent(); original=self.intent.read_bytes()
+        def operator(_token,path):
+            if path=='/collector/status':return dict(self.status)
+            raise HTTPError('private',409,'opaque',{},None)
+        with patch.object(watch,'_operator',side_effect=operator),patch('install_controller.authorize_live_on') as mint,patch.object(watch,'session') as session:
+            for _ in range(5):self.assertEqual(self.run_tick()['state'],'unavailable')
+            self.assertEqual(self.intent.read_bytes(),original)
+            self.status.update(collector_enabled=False,lease_expired=True)
+            with self.assertRaisesRegex(watch.DeploymentHold,'watch_inconsistent_writer'):self.run_tick()
+            self.assertEqual(json.loads(self.intent.read_text())['state'],'held')
+            self.status.update(collector_enabled=False,process_running=False,lease_expired=False)
+            self.assertEqual(self.run_tick()['state'],'held');mint.assert_not_called();session.assert_not_called()
+
+    def test_explicit_off_after_renew_conflict_disarms_without_new_renewal(self):
+        self.running_intent()
+        def operator(_token,path):
+            if path=='/collector/status':return dict(self.status)
+            raise HTTPError('private',409,'opaque',{},None)
+        with patch.object(watch,'_operator',side_effect=operator) as call:
+            self.assertEqual(self.run_tick()['state'],'unavailable')
+            self.status['watch_explicit_off']=True
+            self.assertEqual(self.run_tick(),{'state':'off'})
+            self.assertEqual(call.call_count,3);self.assertFalse(self.intent.exists())
+
+    def test_fresh_drift_after_renew_conflict_is_not_ignored(self):
+        for kind in ('source','worker','origin','failure'):
+            with self.subTest(kind=kind):
+                self.worker.return_value={'status':'running','source_sha':'a'*40};self.status.update(origin_id=watch.DISPLAY_ORIGIN,session_failure_code=None)
+                self.running_intent()
+                def operator(_token,path):
+                    if path=='/collector/status':return dict(self.status)
+                    raise HTTPError('private',409,'opaque',{},None)
+                with patch.object(watch,'_operator',side_effect=operator):
+                    self.assertEqual(self.run_tick()['state'],'unavailable')
+                    if kind=='source':
+                        doc=json.loads(self.intent.read_text());doc['binding']['source_sha']='b'*40;self.intent.write_text(json.dumps(doc))
+                    elif kind=='worker':self.worker.return_value={'status':'running','source_sha':'b'*40}
+                    elif kind=='origin':self.status['origin_id']='foreign'
+                    else:self.status['session_failure_code']='ownership.lease_lost'
+                    with self.assertRaises(watch.DeploymentHold):self.run_tick()
+                    self.assertEqual(json.loads(self.intent.read_text())['state'],'held')
+
+    def test_successful_renew_reply_still_requires_matching_origin(self):
+        self.running_intent()
+        with patch.object(watch,'_operator',side_effect=[dict(self.status),{'origin_id':'foreign'}]):
+            with self.assertRaisesRegex(watch.DeploymentHold,'watch_lease_mismatch'):self.run_tick()
+        self.assertEqual(json.loads(self.intent.read_text())['state'],'held')
+
+
+    def test_ambiguous_server_commit_is_not_reported_as_confirmed_renewal(self):
+        self.running_intent(); original=self.intent.read_bytes(); calls=[]
+        self.status['lease_expires_at']='generated-old-deadline'
+        def operator(_token,path):
+            calls.append(path)
+            if path=='/collector/status':return dict(self.status)
+            if calls.count('/collector/watch/renew')==1:
+                # The client cannot conclude that the server did not commit.
+                self.status['lease_expires_at']='generated-server-committed-deadline'
+                raise HTTPError('private',409,'opaque',{},None)
+            return dict(origin_id=watch.DISPLAY_ORIGIN,epoch=6)
+        with patch.object(watch,'_operator',side_effect=operator),patch('install_controller.authorize_live_on') as mint,patch.object(watch,'session') as session:
+            self.assertEqual(self.run_tick(),{'state':'unavailable','reason':'watch_renewal_unavailable'})
+            self.assertEqual(self.intent.read_bytes(),original)
+            self.assertEqual(self.run_tick()['state'],'running')
+            self.assertEqual(calls,['/collector/status','/collector/watch/renew']*2)
+            mint.assert_not_called();session.assert_not_called()

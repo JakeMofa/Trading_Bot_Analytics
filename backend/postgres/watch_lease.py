@@ -6,6 +6,16 @@ from .lifecycle import LifecycleHold
 from .rehearsal_profile import WATCH_LEASE_SECONDS
 
 
+def stopped_at_anchor(db, anchor):
+    row = db.execute(
+        """SELECT cursor IS DISTINCT FROM '{"stopped":false}'::jsonb AS stopped
+        FROM archive.checkpoints WHERE origin_id=%s AND generation_id=%s
+        AND consumer='watch:operator-off' FOR SHARE""",
+        (DISPLAY_ORIGIN, anchor),
+    ).fetchone()
+    return row is not None and row['stopped']
+
+
 class WatchLease:
     def __init__(self, repository, anchor):
         if repository.environment != 'preprod' or not anchor:
@@ -16,6 +26,7 @@ class WatchLease:
 
     def set_explicit_off(self, stopped):
         with self.repository.transaction() as db:
+            self._lock_writer(db)
             self.repository._checkpoint(
                 db,
                 {'origin_id': DISPLAY_ORIGIN, 'generation_id': self.anchor},
@@ -28,13 +39,14 @@ class WatchLease:
             return self._stopped(db)
 
     def _stopped(self, db):
-        row = db.execute(
-            """SELECT cursor FROM archive.checkpoints
-            WHERE origin_id=%s AND generation_id=%s AND consumer='watch:operator-off'
-            FOR SHARE""",
-            (DISPLAY_ORIGIN, self.anchor),
-        ).fetchone()
-        return row is not None and row['cursor'] != {'stopped': False}
+        return stopped_at_anchor(db, self.anchor)
+
+    @staticmethod
+    def _lock_writer(db):
+        row = db.execute('SELECT 1 FROM ops.writer_state WHERE origin_id=%s FOR UPDATE',
+                         (DISPLAY_ORIGIN,)).fetchone()
+        if not row:
+            raise LifecycleHold('Benchmark writer unavailable')
 
     def _capacity(self, db):
         if pp_space.sample()['space_hold']:
@@ -71,11 +83,12 @@ class WatchLease:
                 raise LifecycleHold('Benchmark writer generation unavailable')
             return str(row['generation_id'])
 
-    def renew(self):
-        session = self.session_id
+    def renew(self, session=None):
+        session = self.session_id if session is None else session
         if not session:
             raise LifecycleHold('Benchmark process has no live writer')
         with self.repository.transaction() as db:
+            self._lock_writer(db)
             self._capacity(db)
             if self._stopped(db):
                 raise LifecycleHold('Benchmark operator requested OFF')
@@ -100,14 +113,19 @@ class WatchLease:
 
     def release(self, session):
         # An old process's finally block must never switch off its successor.
-        if session:
-            with self.repository.transaction() as db:
-                db.execute(
+        with self.repository.transaction() as db:
+            if session:
+                row = db.execute(
                     """UPDATE ops.writer_state SET collector_enabled=false,collector_session_id=NULL,
                     collector_lease_expires_at=NULL,epoch=epoch+1,updated_at=clock_timestamp()
-                    WHERE origin_id=%s AND collector_session_id=%s""",
+                    WHERE origin_id=%s AND collector_session_id=%s RETURNING collector_enabled""",
                     (DISPLAY_ORIGIN, session),
-                )
-            if self.session_id == session:
-                self.session_id = None
-        return {'collector_enabled': False}
+                ).fetchone()
+            else:
+                row = None
+            if row is None:
+                row = db.execute('SELECT collector_enabled FROM ops.writer_state '
+                                 'WHERE origin_id=%s FOR SHARE', (DISPLAY_ORIGIN,)).fetchone()
+        if self.session_id == session:
+            self.session_id = None
+        return {'collector_enabled': bool(row and row['collector_enabled'])}

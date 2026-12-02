@@ -56,12 +56,15 @@ def build_live_session(repository, origin, app_dsn, *, rehearsal_anchor=None, re
 
     watch = WatchLease(repository, diagnostic_anchor) if origin == DISPLAY_ORIGIN else None
 
-    async def run(stop, max_seconds):
-        if origin in BOUNDARY_ORIGINS:
+    from .watch_control import ControlLane
+    controls = ControlLane() if watch else None
+
+    async def run(stop, max_seconds, *, session_id=None):
+        if watch is not None:
+            generation_id = await controls.call('admit', watch.admit, max_seconds)
+        elif origin in BOUNDARY_ORIGINS:
             state = await asyncio.to_thread(repository.collector_state, origin)
-            if watch is not None:
-                generation_id = await asyncio.to_thread(watch.admit, max_seconds)
-            elif (not diagnostic_anchor or state['generation_id'] != diagnostic_anchor
+            if (not diagnostic_anchor or state['generation_id'] != diagnostic_anchor
                     or state['epoch'] != 1 or state['stored_enabled'] or max_seconds != boundary_lease_seconds(origin)):
                 raise ValueError('exact unused diagnostic generation required')
             else:
@@ -71,45 +74,74 @@ def build_live_session(repository, origin, app_dsn, *, rehearsal_anchor=None, re
             generation_id = str(generation['generation_id'])
         if rehearsal_anchor is not None and generation_id != rehearsal_anchor:
             raise ValueError('two-leg initial A differs from configured generation')
-        session_id = str(uuid.uuid4())
+        session_id = session_id or str(uuid.uuid4())
         enabled = False
 
         def owner_check():
             return (owner_reader.owns_collector(origin, session_id) if enabled
                     else not owner_reader.collector_state(origin)['collector_enabled'])
 
+        def enable_guard():
+            controls.guard_enable()
+            if stop.is_set():
+                raise ValueError('Benchmark collector stop requested')
+
         def enable():
             nonlocal enabled
-            if watch is not None:
-                watch.session_id = session_id
             result = repository.enable_collector(origin, session_id=session_id,
                          expected_generation_id=generation_id, max_seconds=max_seconds,
+                         **({'watch_anchor': watch.anchor, 'watch_guard': enable_guard} if watch else {}),
                          **({'rehearsal_anchor': rehearsal_anchor} if rehearsal_anchor else {}),
                          **({'rehearsal_window_seconds': rehearsal_window_seconds}
                             if rehearsal_window_seconds is not None else {}))
             enabled = True
             return result
 
+        def guarded_enable():
+            try:
+                result = enable()
+                enable_guard()
+                return result
+            except BaseException:
+                # COMMIT may have finished after the caller abandoned the
+                # request. Resolve only this UUID before freeing its native slot.
+                watch.release(session_id)
+                raise
+
+        async def watch_enable():
+            return await controls.call('enable', guarded_enable)
+
+        async def watch_release():
+            return await controls.call('release', watch.release, session_id)
+
         def disable():
-            if watch is not None:
-                return watch.release(session_id)
             return repository.disable_collector(origin)
 
         async with httpx.AsyncClient(timeout=4, follow_redirects=False) as client:
             # Never change an object another source thread may retain after stop.
             source_store = watch_store.for_producer(session_id) if watch_store else store
             return await run_session(source_store, client, stop, owner_check=owner_check,
-                         enable_collector=enable,
-                         disable_collector=disable,
+                         enable_collector=watch_enable if watch else enable,
+                         disable_collector=watch_release if watch else disable,
                          max_seconds=max_seconds,
+                         **({'watch_control': True} if watch else {}),
                          **({'rehearsal_anchor': rehearsal_anchor} if rehearsal_anchor else {}))
 
-    result = OperatorSession(run, lambda: watch.release(watch.session_id) if watch else repository.disable_collector(origin),
-                             rehearsal_anchor=rehearsal_anchor)
+    result = OperatorSession(run, lambda: repository.disable_collector(origin),
+                             rehearsal_anchor=rehearsal_anchor, watch=watch, controls=controls)
     if watch:
-        result.renew_watch = watch.renew
+        async def renew():
+            session_id = result.current_session_id
+            if session_id is None:
+                raise ValueError('Benchmark process has no live session')
+            return await controls.call('renew', watch.renew, session_id)
+
+        async def mark_off(stopped):
+            return await controls.call('mark_off' if stopped else 'arm', watch.set_explicit_off, stopped)
+
+        result.renew_watch = renew
         result.watch_explicit_off = watch.explicit_off
-        result.set_watch_off = watch.set_explicit_off
+        result.set_watch_off = mark_off
     return result
 
 
@@ -206,6 +238,8 @@ def create_runtime(environ=None, *, secret_dir=Path('/run/secrets'), expected_ui
             reader_dsn = _secret(root, 'watch_api_reader_dsn', expected_uid=expected_uid)
             reads = SessionBudget(reader_dsn, 'tradebot_reader', 1)
             writes = SessionBudget(app_dsn, 'tradebot_app', 6)
+            mutations = SessionBudget(dsn, 'tradebot_lifecycle', 1)
+            repository = LifecycleRepository(lambda: mutations.open(readonly=False, wait=0))
             settings = Settings(environment='preprod', data_mode='pp_live', origin_id=origin, dsn=app_dsn)
             feed_store = WatchOperatorStore(settings, writes, reads)
             with reads.open(readonly=True) as connection:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import uuid
 
 from .live_diagnostics import LiveDiagnostic
 from .rehearsal_profile import lease_cap
@@ -17,11 +18,16 @@ class SessionStopUnproven(RuntimeError):
 
 
 class OperatorSession:
-    def __init__(self, run, durable_off, *, rehearsal_anchor=None):
+    def __init__(self, run, durable_off, *, rehearsal_anchor=None, watch=None, controls=None):
         if not callable(run) or not callable(durable_off):
             raise ValueError('runner and durable OFF callback required')
         self.max_session_seconds = lease_cap(rehearsal_anchor)
         self._rehearsal = rehearsal_anchor is not None
+        if (watch is None) != (controls is None):
+            raise ValueError('watch lease and native controls must be bound together')
+        self.watch_controls = controls
+        self._watch = watch
+        self.current_session_id = None
         self._run = run
         self._durable_off = durable_off
         self._lock = asyncio.Lock()
@@ -41,6 +47,10 @@ class OperatorSession:
             raise ValueError('session deadline outside configured finite window')
         if self._rehearsal and max_seconds != self.max_session_seconds:
             raise ValueError('two-leg rehearsal requires its explicit complete finite budget')
+        if self.watch_controls is not None:
+            self.watch_controls.allow_start()
+            if self._lock.locked():
+                raise SessionBusy('watch control transition in progress')
         async with self._lock:
             if self._task is not None and not self._task.done():
                 raise SessionBusy('PP collector session already running')
@@ -48,15 +58,23 @@ class OperatorSession:
             # Recovery requires an explicit OFF acknowledgement before re-entry.
             if self._last_error is not None:
                 raise SessionStopUnproven('previous session requires explicit OFF')
+            if self.watch_controls is not None:
+                self.watch_controls.allow_start()
+                self.current_session_id = str(uuid.uuid4())
             self._last_failure_code = None
             self._failure_acknowledged = False
             self._stop = asyncio.Event()
-            self._task = asyncio.create_task(self._execute(self._stop, max_seconds))
+            self._task = asyncio.create_task(self._execute(self._stop, max_seconds, self.current_session_id))
             return self.state()
 
-    async def _execute(self, stop, max_seconds):
+    async def _release(self, session_id):
+        if self.watch_controls is not None:
+            return await self.watch_controls.call('release', self._watch.release, session_id)
+        return await asyncio.to_thread(self._durable_off)
+
+    async def _execute(self, stop, max_seconds, session_id):
         try:
-            await self._run(stop, max_seconds)
+            await self._run(stop, max_seconds, **({'session_id': session_id} if self._watch else {}))
         except BaseException as error:
             self._last_error = 'session_failed_or_cancelled'
             self._last_failure_code = (error.code if isinstance(error, LiveDiagnostic)
@@ -64,7 +82,7 @@ class OperatorSession:
                                        else 'session.unclassified')
         finally:
             try:
-                result = await asyncio.to_thread(self._durable_off)
+                result = await self._release(session_id)
                 if not isinstance(result, dict) or result.get('collector_enabled') is not False:
                     self._last_error = 'durable_off_unproven'
                     self._last_failure_code = 'session.durable_off_unproven'
@@ -75,13 +93,17 @@ class OperatorSession:
                 logging.getLogger(__name__).warning(
                     'pp_collector_session_stopped reason=%s', self._last_failure_code)
 
+    def request_stop(self):
+        if self._stop is not None:
+            self._stop.set()
+
     async def stop(self, *, timeout_seconds: float = 5):
         if not 0 < timeout_seconds <= 5:
             raise ValueError('bounded stop required')
         async with self._lock:
+            session_id = self.current_session_id
             self._failure_acknowledged = False
-            if self._stop is not None:
-                self._stop.set()
+            self.request_stop()
             task = self._task
             if task is not None and not task.done():
                 try:
@@ -93,7 +115,7 @@ class OperatorSession:
                     self._last_error = 'session_stop_timed_out'
                     self._last_failure_code = 'session.stop_timed_out'
             try:
-                result = await asyncio.to_thread(self._durable_off)
+                result = await self._release(session_id)
             except Exception:
                 result = None
             if not isinstance(result, dict) or result.get('collector_enabled') is not False:

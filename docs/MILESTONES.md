@@ -1820,3 +1820,18 @@ can obtain a fresh status on its next tick. Native PostgreSQL tests cover
 reader saturation and recovery, an unavailable lifecycle login, and an OFF
 marker that persists when the writer is absent. Benchmark adoption is pending.
 [Operator status tests](../backend/tests/test_postgres_shared_operator_runtime.py).
+
+
+### Benchmark watch lifecycle controls | December 1, 2026
+
+Benchmark watch mutations now share one native worker and one physical
+lifecycle-role connection budget. An authenticated OFF request commits its marker and the writer fence together,
+then reads both back. A slow source can still be stopping when the endpoint
+reports durable OFF. The response reports its process state separately. Finalizers may release
+only their original session UUID. A delayed enable rechecks the initial-A OFF
+marker under the writer lock. If the caller abandons an enable during commit,
+the native worker attempts to clear that UUID and reports an unconfirmed result
+on failure. An authenticated retry can reconcile an interrupted OFF request.
+The PostgreSQL regressions reproduce both earlier races and exercise cancelled
+requests, a waiting old finalizer, physical close failure and actor transfer.
+Benchmark adoption is pending. [Native watch control tests](../backend/tests/test_postgres_watch_control_lane.py).

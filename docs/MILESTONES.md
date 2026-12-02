@@ -2054,3 +2054,25 @@ Identical PR trees require the exact branch push to pass. Changed merge trees re
 [AWS follow-up](PLAN/evidence/benchmark-aws-cpu-followup-2026-12-02.json) shows
 credits 91.034→86.226% 08:45–09:45UTC, not exhaustion. Continue measuring sustained
 CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-2026-12-02.json).
+
+
+### December 2 — Preserve Market layout and research readouts
+
+- [x] Inspect legacy source and real deployed .18 dashboard. Confirm research
+  decisions currently appear under Models; preserve the existing Benchmark
+  layout while moving that exact block back into Market's forecast card.
+- [x] Preserve unsupported ensemble / disabled paid AI, saved-vs-live separation,
+  feed controls, hidden-tab scheduling and all other cards/styles.
+- [x] Reject stale/missing/future/wrong-market model evidence; missing ensemble
+  probability no longer implies HOLD_DOWN. Three Node contract tests pass.
+- [x] Required Chromium tests 3/3, zero skips, 12.625 s: placement, mobile 390 px,
+  paired live50/50 update within 5 s without replacing saved abstention, rollover,
+  stale inputs, hidden subscription release and independent feed controls.
+- [ ] Exact CI/integration and qualified API-only deployment; prove upstream
+  collection and archive continuity. Full backend/collector replacement still
+  follows its separately qualified route.
+- [ ] Measure delayed baseline input phases. Current baseline uses DB-hydrated
+  Coinbase reference plus target/volatility/time; venue book prices and model
+  probabilities are distinct. Do not manufacture values to mimic the venue.
+
+[Current plan](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--market-layout-and-collection-preserving-updates).

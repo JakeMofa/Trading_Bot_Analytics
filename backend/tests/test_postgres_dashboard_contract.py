@@ -9,6 +9,32 @@ import unittest
 
 @unittest.skipUnless(shutil.which('node'), 'requires Node.js for dashboard JavaScript')
 class ChartSummaryContractTests(unittest.TestCase):
+    def test_market_decisions_require_current_evidence(self):
+        source = (Path(__file__).resolve().parents[1] / 'postgres/dashboard.html').read_text()
+        functions = '\n'.join(re.search(r'    function '+name+r'\(.*?\n    \}', source, re.S).group()
+                              for name in ('currentEnsemble','researchHoldDirection'))
+        script = """
+const assert = require('node:assert/strict');
+const serverNowMs=()=>Date.parse('2026-12-02T12:00:00Z');
+""" + functions + """
+const market={id:'current'};
+const fresh={market_id:'current',as_of:'2026-12-02T11:59:59Z'};
+assert.equal(currentEnsemble(fresh,market),fresh);
+for (const change of [{as_of:null},{as_of:undefined},{as_of:'invalid'},
+                      {as_of:'2026-12-02T12:00:01Z'},
+                      {as_of:'2026-12-02T11:58:29Z'},{market_id:'previous'}]) {
+  assert.equal(currentEnsemble({...fresh,...change},market),null);
+}
+for (const p of [null,undefined,'invalid',-0.1,1.1]) {
+  assert.equal(researchHoldDirection({decision_action:'HOLD',ensemble_probability_up:p}),'');
+}
+assert.equal(researchHoldDirection({decision_action:'HOLD',ensemble_probability_up:0}),'HOLD_DOWN');
+assert.equal(researchHoldDirection({decision_action:'HOLD',ensemble_probability_up:0.5}),'HOLD_UP');
+assert.equal(researchHoldDirection({decision_action:'BUY_UP',ensemble_probability_up:0.8}),'');
+assert.equal(researchHoldDirection({decision_hold_direction:'HOLD_UP'}),'HOLD_UP');
+"""
+        subprocess.run([shutil.which('node'), '-e', script], check=True, timeout=10)
+
     def test_truncated_history_warns_and_complete_history_does_not(self):
         source = (Path(__file__).resolve().parents[1] / 'postgres/dashboard.html').read_text()
         function = re.search(r'    function updateChartSummary\(\) \{.*?\n    \}', source, re.S).group()

@@ -137,6 +137,7 @@
         <div><span class="label">DOWN probability</span><div id="forecast-down" class="hero">—</div></div>
       </div>
       <div id="forecast-state" class="small muted">Waiting for baseline inputs.</div>
+      <p class="small muted">Our BTC-based estimate is independent of Polymarket bid and ask prices. It follows fresh Coinbase ticks; the last saved prediction is recorded separately.</p>
       <div class="saved-prediction">
         <h3>Last saved prediction</h3>
         <div class="small muted">Recorded about every 5 seconds, plus calculation time.</div>
@@ -151,6 +152,19 @@
           </div>
         </details>
       </div>
+      <h3>Ensemble and AI</h3>
+      <div class="row">
+        <div class="metric"><span class="label">Decision</span><strong id="decision-summary">—</strong><div id="decision-label" class="small muted">—</div></div>
+        <div class="metric"><span class="label">Decision to buy</span><strong id="decision-buy">—</strong><div id="decision-confidence" class="small muted">—</div></div>
+        <div class="metric"><span class="label">Suggested lean</span><strong id="suggested-action">—</strong><div id="suggested-confidence" class="small muted">—</div></div>
+        <div class="metric"><span class="label">Research hold state</span><strong id="decision-sell">—</strong><div id="decision-hold" class="small muted">—</div></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="metric"><span class="label">Experimental ensemble next 15m</span><strong id="forecast-15m">—</strong><div id="forecast-15m-confidence" class="small muted"></div></div>
+        <div class="metric"><span class="label">AI suggested lean</span><strong id="suggested-lean-ai">—</strong><div id="suggested-lean-ai-confidence" class="small muted"></div></div>
+        <div class="metric"><span class="label">AI decision to buy</span><strong id="ai-decision-buy">—</strong><div id="ai-explanation" class="small muted"></div><div id="ai-hold-duration" class="small muted"></div><div id="ai-hold-countdown" class="small muted" aria-live="polite"></div></div>
+      </div>
+      <div id="decision-reasons" class="small muted" style="margin-top:8px">—</div>
     </section>
     <section class="card reference-prices" aria-labelledby="reference-heading">
       <h2 id="reference-heading">BTC/USD reference prices</h2>
@@ -176,20 +190,8 @@
       <div id="feed-controls-list"></div>
     </section>
   </main>
-  <section data-page="models" hidden class="card"><h2>Models &amp; decisions</h2><p class="small muted">Baseline from RAM; ensemble migration is unavailable in this milestone. Experimental outputs are unvalidated. No orders are placed.</p><div id="models-list">Waiting for models…</div>
-      <h3>Ensemble and AI</h3>
-      <div class="row">
-        <div class="metric"><span class="label">Decision</span><strong id="decision-summary">—</strong><div id="decision-label" class="small muted">—</div></div>
-        <div class="metric"><span class="label">Decision to buy</span><strong id="decision-buy">—</strong><div id="decision-confidence" class="small muted">—</div></div>
-        <div class="metric"><span class="label">Suggested lean</span><strong id="suggested-action">—</strong><div id="suggested-confidence" class="small muted">—</div></div>
-        <div class="metric"><span class="label">Research hold state</span><strong id="decision-sell">—</strong><div id="decision-hold" class="small muted">—</div></div>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <div class="metric"><span class="label">Experimental ensemble next 15m</span><strong id="forecast-15m">—</strong><div id="forecast-15m-confidence" class="small muted"></div></div>
-        <div class="metric"><span class="label">AI suggested lean</span><strong id="suggested-lean-ai">—</strong><div id="suggested-lean-ai-confidence" class="small muted"></div></div>
-        <div class="metric"><span class="label">AI decision to buy</span><strong id="ai-decision-buy">—</strong><div id="ai-explanation" class="small muted"></div><div id="ai-hold-duration" class="small muted"></div><div id="ai-hold-countdown" class="small muted" aria-live="polite"></div></div>
-      </div>
-      <div id="decision-reasons" class="small muted" style="margin-top:8px">—</div>
+  <section data-page="models" hidden class="card"><h2>Models</h2><p class="small muted">Baseline from RAM; ensemble migration is unavailable in this milestone. Experimental outputs are unvalidated. No orders are placed.</p><div id="models-list">Waiting for models…</div>
+
   </section>
   <section data-page="history" hidden>
     <div class="card" style="overflow:auto;margin-bottom:16px">
@@ -449,12 +451,25 @@
     }
     const serverNowMs = () => serverEpochMs == null ? null : serverEpochMs + performance.now() - syncAt;
     const ageOf = value => value ? Math.max(0, (serverNowMs() - Date.parse(value)) / 1000) : null;
+    function currentEnsemble(candidate, market) {
+      const now = serverNowMs(), asOf = Date.parse(candidate?.as_of);
+      return candidate && market && candidate.market_id === market.id &&
+        Number.isFinite(now) && Number.isFinite(asOf) && now >= asOf && now - asOf <= 90000
+        ? candidate : null;
+    }
+    function researchHoldDirection(forecast) {
+      if (forecast?.decision_hold_direction) return forecast.decision_hold_direction;
+      const value = forecast?.ensemble_probability_up;
+      if (forecast?.decision_action !== 'HOLD' || value == null ||
+          !Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 1) return '';
+      return Number(value) >= 0.5 ? 'HOLD_UP' : 'HOLD_DOWN';
+    }
     function tick() {
       if (!latest || serverNowMs() == null) return;
       const now = serverNowMs();
       set('server-clock', 'UTC ' + new Date(now).toLocaleTimeString('en-GB', {timeZone:'UTC',hour12:false}));
       const candidate = latest.forecast?.model_version === 'ensemble_v1' ? latest.forecast : savedModels.ensemble_v1;
-      const f = candidate && candidate.market_id === latest.market?.id && ageOf(candidate.as_of) <= 90 ? candidate : latest.baseline_forecast;
+      const f = currentEnsemble(candidate, latest.market) || latest.baseline_forecast;
       const m = latest.market, s = latest.snapshot, q = latest.market_quote, t = latest.latest_coinbase_tick, e = latest.live_estimate;
       const remaining = m ? Math.max(0, Math.ceil((Date.parse(m.end) - now) / 1000)) : null;
       if (m && remaining === 0) set('market-state', 'Market ended · awaiting next saved market');
@@ -569,7 +584,6 @@
       const decisionAction = f?.decision_action || null;
       const decisionSummary = f?.decision_summary || null;
       const decisionLabel = f?.decision_label || null;
-      const decisionHold = f?.decision_hold_direction || null;
       const decisionConf = f?.decision_confidence ? Number(f.decision_confidence) : null;
       // Suggested lean (fast low-latency signal)
       const suggestedAction = f?.suggested_action || null;
@@ -585,7 +599,7 @@
       // No execution/position state exists in V1; do not infer SELL actions.
       set('decision-sell', decisionAction === 'HOLD' ? 'NO EDGE / HOLD' : '—');
       // Hold direction display
-      set('decision-hold', decisionHold || (decisionAction === 'HOLD' ? (f?.ensemble_probability_up >= 0.5 ? 'HOLD_UP' : 'HOLD_DOWN') : ''));
+      set('decision-hold', researchHoldDirection(f));
       set('decision-label', decisionLabel || '');
       set('decision-confidence', decisionConf ? ('Confidence: ' + (Math.round(decisionConf*1000)/10) + '%') : '');
       // Build reasons from component scores
@@ -853,7 +867,7 @@
       const feature = state.feature_snapshot;
       const quote = state.polymarket;
       const candidate = state.models?.ensemble_v1 || savedModels.ensemble_v1;
-      const ensemble = candidate && candidate.market_id === state.market?.id && ageOf(candidate.as_of) <= 90 ? candidate : null;
+      const ensemble = currentEnsemble(candidate, state.market);
       latest = {...savedContext, market:state.market, generated_at:state.generated_at,
         polymarket_empty_book_at:state.polymarket_empty_book_at,
         data_mode:state.data_mode, collector:state.collector, origin_id:state.origin_id, feed_controls:state.feed_controls,

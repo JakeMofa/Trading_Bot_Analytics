@@ -2,7 +2,7 @@ name: CI — Tradebot checks
 on:
   push:
     branches: [main, preprod, "codex/**"]
-  pull_request:
+  workflow_call:
   merge_group:
 permissions:
   contents: read

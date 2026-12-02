@@ -3,6 +3,7 @@ on:
   pull_request:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: pr-integration-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -31,3 +32,37 @@ jobs:
     needs: compare
     if: needs.compare.outputs.required == 'true'
     uses: ./.github/workflows/python-tests.yml
+
+  verified:
+    name: Verified merge candidate
+    if: always()
+    needs: [compare, integration]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPARED: ${{ needs.compare.result }}
+      REQUIRED: ${{ needs.compare.outputs.required }}
+      INTEGRATION: ${{ needs.integration.result }}
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: Require successful integration or exact branch push
+        run: |
+          set -euo pipefail
+          [[ "$COMPARED" == success ]]
+          if [[ "$REQUIRED" == true ]]; then
+            [[ "$INTEGRATION" == success ]]
+            exit
+          fi
+          [[ "$REQUIRED" == false && "$INTEGRATION" == skipped ]]
+          while true; do
+            run=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/python-tests.yml/runs" \
+              -f event=push -f head_sha="$SHA" -f branch="$BRANCH" \
+              --jq '.workflow_runs | max_by(.id) | [.status, .conclusion] | @tsv')
+            if [[ "$run" == completed$'\t'* ]]; then
+              [[ "$run" == completed$'\t'success ]]
+              exit
+            fi
+            sleep 15
+          done

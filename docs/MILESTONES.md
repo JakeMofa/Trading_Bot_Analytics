@@ -2310,3 +2310,9 @@ No OFF/leave, restart, controller installation or data mutation has occurred.
  identity/1GiB/1CPU and all other bindings unchanged; no container restart.
 - [ ] Post-fix full preservation capture (running), separate successor attempt
  chain, actual recovery/restoration, controller adoption/CD and live acceptance.
+
+- [x] Actual old-controller OFF/worker drain/leave passed. Generated.17
+ application services restored, collector disabled, no PostgreSQL recreation,
+ cloud or retirement enabled. Dashboard is temporarily generated test mode.
+- [ ] Fresh generated custody capture (running), real recovery/restoration,
+ candidate controller install/CD and live acceptance remain before ON.

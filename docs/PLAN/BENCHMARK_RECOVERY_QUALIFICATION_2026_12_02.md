@@ -170,3 +170,14 @@ The source programme and seven offline tests were independently reviewed.
 The original failed OFF receipt is retained. A new full publication-bound
 capture started after successful reconciliation; new maintenance chain and
 actual recovery/restoration are still required before controller installation.
+
+## Old-controller transition completed
+
+Successor chain bound to actual reconciliation and post-fix capture3082e22e
+completed each fixed phase: OFF, worker-before, worker-stop, worker-after,
+sealed-status and leave. Actual leave gate PP_GENERATED_RESTORED returned
+collector disabled, postgres_recreated=false, cloud_enabled=false and
+retirement_enabled=false, with original600/300/930 policy. Four application
+services returned to generated.17 mode. Exact leave result SHA-256
+`8adf28e4d238530353173b61f706f689741ab751a0ab135f46b32ca4ef998cef`.
+Generated full-preservation capture is running before real recovery rehearsal.

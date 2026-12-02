@@ -14,6 +14,14 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Maintenance transition: PASS.** Installed old controller completed normal
+OFF, structured-worker stop/status, sealed-archive OFF status and exact old
+leave. Generated.17 application services are restored; PostgreSQL was not
+recreated. Collection remains OFF and the dashboard is in generated test mode,
+not a live-feed acceptance. Fresh generated full-preservation capture is running.
+Actual recovery/restoration qualification and new controller installation/CD
+remain pending. The original failed preflight and quota correction are retained.
+
 **Quota reconciliation20:07UTC: PASS.** One reviewed same-value Docker
 update restored actual kernel swap allowance0 on original PostgreSQL PID8976
 and cgroup. RAM remains1GiB and CPU1; all application/worker identities,

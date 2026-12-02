@@ -1345,6 +1345,7 @@ change to the active checkpoint above.
 - [Capability-confined runtime updates — proposed qualification](CAPABILITY_CONFINED_RUNTIME_UPDATES.md)
 
 - [Ownership timeout repair and sustained acceptance](OWNERSHIP_TIMEOUT_RECOVERY_2026-11-28.md)
+  - [December 1 failure-path audit and offline regression tests](OWNERSHIP_TIMEOUT_RECOVERY_2026-11-28.md#december-1--broader-failure-path-audit)
 
 - [Quiet Polymarket quote recovery](../MILESTONES.md#november-27--recover-quiet-polymarket-quote-sessions)
 

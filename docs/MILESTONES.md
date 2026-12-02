@@ -2015,3 +2015,24 @@ Identical PR trees require the exact branch push to pass. Changed merge trees re
   concurrent work next. [Results](PLAN/evidence/benchmark-linux-cpu-comparison-2026-12-02.json).
 
 [Experiment scope and limits](../deploy/preprod/cpu_burst/README.md).
+
+
+### December 2 — Background dashboard update without collector restart
+
+- [x] Publish API candidate .18 from `6d06bf5`: exact merged CI `46852098838`
+  and publication `46853490867` passed. Verify manifest, tag, archive Git identity,
+  checksums and requirements; install its reviewed API helper via the documented
+  root-owned procedure. This is API .18 on collector .17, not a full release swap.
+- [x] API-only update PASS at 09:43:22–44 UTC: same PostgreSQL, operator,
+  calculation, lifecycle, writer session/epoch13/B and schema. ACKs advanced
+  210424→210948; outbox advanced871793→872282. No collector OFF or restart.
+- [x] Real Chrome dashboard at09:44:25 showed all3 BTC references, current
+  WebSocket book, official target, live estimate and independent saved result.
+- [x] Independent postflight09:46:32 matched the original archive-worker ID,
+  image and zero restarts plus all protected process identities. Same B remained
+  ON,214150verifiedACKs/26pending/1.700s oldest; all3 feed ages under2s.
+- [ ] Measure live CPU savings after background tabs have loaded the new page;
+  do not infer savings from deployed code alone. Keep old A/B and raw retirement
+  settings unchanged. Current 100-row option remains inactive.
+
+[API-only evidence](PLAN/evidence/benchmark-api18-background-stream-adoption-2026-12-02.json).

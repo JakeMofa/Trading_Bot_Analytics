@@ -146,11 +146,23 @@ or skipped cases fail that job.
 Generated four-second Uvicorn samples averaged **0.01576 cores** for one visible
 stream versus **0.03055** for three. Closing two unused streams therefore models
 about **0.01479 cores** of savings here, not the whole observed live API cost.
-Live savings and an API-only adoption preserving the collector remain pending.
+Live CPU savings remain unmeasured. The API-only adoption passed below.
 [Evidence](evidence/benchmark-dashboard-background-stream-2026-12-02.json).
 
-PR #293 merged at `6d06bf5` after exact source CI `46850829437` and
-Verified merge candidate passed. This is merged code, not deployed acceptance.
+PR #293 merged at `6d06bf5` after source CI `46850829437` and the
+Verified merge candidate passed. Merged-source CI `46852098838` and publication
+`46853490867` passed for **v0.2.0-pp.benchmark.18**. Its API-only update
+passed at **09:43:22–09:43:44 UTC**: the collector remains **.17**, same
+operator/PostgreSQL/calculation/lifecycle containers, writer UUID, epoch 13,
+B generation and migration ledger. Only API changed to image `e5add5c2…`.
+Verified ACKs advanced **210,424 → 210,948** and latest outbox ID advanced
+**871,793 → 872,282** during the operation. No collector OFF or full CD ran.
+The separate helper was installed from the verified published candidate as
+required by the existing API-only procedure; its imports remain bound to the
+accepted .17 controller. Browser reconnect time and live CPU savings are not
+quantified. At 09:44:25 UTC the real Chrome page showed lease ON, current
+WebSocket book (one-sided bid correctly missing), official target, live estimate,
+saved prediction and all three BTC references. [Adoption evidence](evidence/benchmark-api18-background-stream-adoption-2026-12-02.json).
 
 ### Disposable CPU allowance comparison
 
@@ -174,8 +186,12 @@ existing application CI and recovery budgets stay unchanged.
 - [ ] Combine the isolated result with live full-feed load and Lightsail credit
   trend before qualifying any collector quota change. No live quota change is
   authorized by an offline result alone; retain the normal deployment gates.
-- [ ] Adopt the merged dashboard change through the API-only path, preserving
-  the collector, PostgreSQL, generation and archive worker; verify progress.
+- [x] Adopt the merged dashboard change through the API-only path; the
+  protected service/writer/schema identity gate and progress checks passed.
+  Independent postflight at **09:46:32 UTC** also matched the original .17
+  archive worker ID/image, running with zero restarts. Same writer/B remained
+  ON with **214,150 verified ACKs / 26 pending / oldest 1.700 s**. All three
+  provider and receipt ages were below two seconds; sealed A had zero pending.
 
 The fixture excludes vendor parsing/network, archive ACKs, dashboard and model
 concurrency. It measures a bounded persistence path, not 72-hour capacity or

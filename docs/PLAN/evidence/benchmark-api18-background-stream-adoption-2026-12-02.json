@@ -1,0 +1,76 @@
+{
+  "scope": "Benchmark API-only background stream containment adoption; collector remains .17",
+  "source_ci": 46852098838,
+  "publication": 46853490867,
+  "api_release": "v0.2.0-pp.benchmark.18",
+  "api_source": "6d06bf5069f75aee9e06f1d3cb3782e3043eebcd",
+  "api_artifact_sha256": "978fcea4ffa3833dbce7f7b16ea33743afc2db7bfdfeac3ab6d22d603acf303a",
+  "api_image": "sha256:e5add5c2c7a9e04ae393034e27a13580816720f75c1e931d345dff535c15b618",
+  "collector_source": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+  "collector_image": "sha256:89223427644eeb5579ac517def37720020a403b675c8415c799a4ede3602cee5",
+  "collector_generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+  "collector_epoch": 13,
+  "collector_session_unchanged": true,
+  "protected_services_unchanged": true,
+  "schema_unchanged": true,
+  "before_progress": {
+    "latest_outbox_id": 871793,
+    "utc": "2026-12-02T09:43:22.669288+00:00",
+    "verified_rows": 210424
+  },
+  "after_progress": {
+    "latest_outbox_id": 872282,
+    "utc": "2026-12-02T09:43:44.65154+00:00",
+    "verified_rows": 210948
+  },
+  "api_only_restart": {
+    "before_id": "dc37296871bcd654eab22d2033c79ac4615a6bf29efb3a5f00df25ed68670458",
+    "after_id": "7f1308d2cf8f7de44e836779bc29e8c30363aa777a057ed76c552a41d23645be",
+    "started_at": "2026-12-02T09:43:33.857343474Z"
+  },
+  "helper_sha256": "81a772c74e5811dbec2540f3aef0c0b77832f5b094902cc0ae7011b35b2b8300",
+  "raw_receipt_sha256": "0ded90cf838badf2c7be88cc5e2a04aeabf2ec77dc6adc9d8d1904fd01739d95",
+  "browser_observed_at_utc": "2026-12-02T09:44:25Z",
+  "browser_observation": {
+    "collector_lease": "ON",
+    "market": "cpc-btc-updown-15m-2026-12-02-0930z",
+    "book": "one-sided ask1cent, absent bid explicitly missing",
+    "target_usd": "59778.36",
+    "coinbase_tick_age_seconds": 0,
+    "robinhood_receipt_age_seconds": 0,
+    "polymarket_reference_age_seconds": 2,
+    "prediction": "live estimate and last saved shown separately"
+  },
+  "limits": [
+    "API restarted; no promise of zero dashboard reconnect time",
+    "Collection and ACK progress at endpoints plus protected identity gate; not exhaustive tick-loss proof",
+    "No live CPU savings measurement or quota change; no 100-row activation",
+    "No raw retirement or old A/B deletion"
+  ],
+  "postflight": {
+    "observed_at_utc": "2026-12-02T09:46:32.019Z",
+    "collector_same_owner_generation": true,
+    "collector_enabled_running": true,
+    "archive_worker_same_id_image_running_restart_zero": true,
+    "all_protected_containers_pids_started_at_unchanged": true,
+    "verified_ack_rows": 214150,
+    "pending": 26,
+    "oldest_pending_seconds": 1.7,
+    "sealed_A_pending": 0,
+    "receipt_sha256": "824776cdb697fee2c751fe0b0091328aab7402eb309457d7cef7801dafeb0b00",
+    "provider_receipt_age_seconds": {
+      "coinbase": [
+        0.967,
+        0.942
+      ],
+      "polymarket": [
+        1.815,
+        0.467
+      ],
+      "robinhood": [
+        0.195,
+        0.171
+      ]
+    }
+  }
+}

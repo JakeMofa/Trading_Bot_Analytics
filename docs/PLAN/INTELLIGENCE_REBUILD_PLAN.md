@@ -6,11 +6,99 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#december-2-2026--market-layout-and-collection-preserving-updates)
+- [Current PP checkpoint](#december-2-2026--collection-recovery-and-inventory-growth)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## December 2, 2026 — Collection recovery and inventory growth
+
+**Current state: collection OFF; no new deployment or deletion.** The existing
+.17 collector stopped at15:09:57UTC after a renewal409 held its supervisor and
+the lease expired. The separate .18 dashboard API and PostgreSQL stayed running.
+Successful collection for hours did not qualify deployment recovery at the larger
+retained-data size. Earlier claims that all bugs were fixed were too broad.
+
+The renewal retry and private fixed-label diagnostics merged in#298, source
+1c0e1dea, with exact CI46917359539 PASS. Candidate.19 published in46918773610
+but is **not deployed**. Its current-size preservation preflight found a second
+issue: the stock raw.events fingerprint sort returned SQLSTATE53400 at its first
+FETCH (13.601s), exceeding the unchanged64MiB temporary-file guard. Seven earlier
+core-table checks passed. This is a query workspace limit, not proof of a full
+SSD, an OOM, or the cause of the earlier renewal409.
+
+[Measured failure and offline repair](evidence/benchmark-raw-inventory-sort-2026-12-02.json).
+
+**Measured combined result,17:30UTC: HOLD.** The first complete eleven-table
+inventory matched the previous exact digest in166.452s (raw25.994s, full
+outbox136.225s). The second raw scan completed26.692s, but its outbox scan
+reached the existing deadline. The22-generation post-catalog and restoration
+were not reached. Local outbox fixture gains did not carry over: the real
+outbox phase was only2.81% shorter across single passes; this is not a causal
+speedup proof. Do not deploy from this partial result.
+A bounded3-page actual profile then showed the proposed outbox serializer
+slower on all three sampled pages, with identical hashes. It is excluded from
+the release; retain the original native full-row serializer. The raw-sort fix
+and coordinated budget candidate remain.
+[Outbox profile](evidence/benchmark-outbox-page-profile-2026-12-02.json).
+Exact combined sourceCI46933213944 passed all7jobs for0bf543a1. GitHub still
+has not reported the required merge-candidate integration check after one
+normal reopen; the check remains required. Current work is a bounded outbox
+profile and a coherent recovery-budget proposal, with no live limit change.
+[Detailed plan and ownership](BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).
+[GitHub’s active Actions/Webhooks incident](https://www.githubstatus.com/incidents/121bhnw0ptrb),
+reported16:26UTC and updated17:02UTC, says workflows may be delayed or fail
+to start. This is consistent with the missing integration event; it does not
+prove the cause of this specific run. Preserve checks while GitHub mitigates.
+
+- [x] Preserve old A/B, all20 historical generations, failure evidence and the
+  existing ownership, readback and resource guards. No new authority to delete.
+- [x] Fix CI evidence creation before checkout;#299 merged to trusted main.
+  Real CI Preprod46915410079 uploaded a valid PASS report whose artifact digest
+  was independently verified. The Node punycode warning did not cause failure.
+- [x] Remove displayed server IPs from main and preprod documentation in#300
+  and#301. Deployment bindings, AWS access rules and history were not rewritten.
+- [x] Reproduce the raw sort failure with1,050,000 generated rows on actualPG17.
+  The bounded native-range candidate returned every row and the exact reference
+  digest in10.395s under the same19s/64MiB/2MiB limits. Numeric ICU collation,
+  duplicates, one snapshot and the1024-row fold also passed:7 native tests and
+  12 existing resource tests. Fixture timing is not a Benchmark performance claim.
+- [x] Run one complete read-only ranged-candidate inventory on Benchmark:
+  all11 tables and22 generation catalog entries passed in237.260s. Raw metadata
+  took54.696s; full outbox payload/ACK hashing took140.163s. Two complete scans
+  cannot fit300s at that rate, so no cutover was attempted.
+- [x] Test byte-equivalent outbox serialization and compact raw hash sorting
+  locally. Outbox hashing improved29.6% on its fixture. Native1.25M-row raw
+  sorting improved20.708s to7.384s, preserving the exact digest; an incompatible
+  native collation fell back safely. Corrected candidate passed11 mandatory
+  native tests with zero skips, including both million-row algorithms and
+  malformed-result refusal. These are not combined VM timings.
+- [ ] Pass combined candidate source/integration CI, measure both complete
+  inventory scans and restoration with reserve under the unchanged300s limit,
+  then publish and adopt the exact accepted successor to.19. Preserve all
+  payload/ACK checks, duplicate counts, native ordering and original digests.
+  Use the supported OFF/generated transition on its fresh generated frame.
+- [ ] Refresh production OFF and archive-worker readiness before admission.
+  Resume the same B with a fresh fenced writer; preserve A and every retained
+  generation. Record actual collection gap and first new receipt.
+- [ ] Verify Polymarket, Coinbase and Robinhood freshness, PostgreSQL persistence
+  and authenticated Supabase readback; inspect the Market decision fields and
+  dashboard API/browser timing. Report ON only from fresh accepted evidence.
+
+**Prevent recurrence:** keep the million-row regression in mandatory native CI;
+warn on fresh observed lease headroom before expiry; distinguish stale telemetry
+from a real renewal confirmation. Surface inventory last-success age, duration
+and table-size headroom using preflight receipts, not periodic heavy sorts.
+Test transient409 recovery, persistent refusal, explicit OFF and source pauses.
+Run representative-size read-only deployment preflight before a cutover, then
+sustained collection while measuring feed ages, ACKs, backlog and CPU/memory.
+The alarm is notification; it does not authorize ON or override an integrity hold.
+
+The existing2,097,152-row metadata admission bound remains. This repair does not
+qualify72-hour rotation or indefinite retirement. Scalable custody/retention and
+representative growth tests remain later checkpoints; do not infer them from a
+short run or a single successful release.
 
 ## December 2, 2026 — Market layout and collection-preserving updates
 
@@ -1865,6 +1953,9 @@ outbox samples, then verify ACK rate during an archive workload.
    [Supabase query optimization](https://supabase.com/docs/guides/database/query-optimization)
 
 ## Plan map by workstream
+
+- [Benchmark collection recovery and growth checks](#december-2-2026--collection-recovery-and-inventory-growth).
+- [Measured Benchmark recovery policy and parallel acceptance plan](BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).
 
 Each smaller plan has a direct link here. When adding a plan or handoff under
 `docs/PLAN/`, add its link to the corresponding workstream and record any

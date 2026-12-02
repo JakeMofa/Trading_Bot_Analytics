@@ -1,0 +1,707 @@
+{
+  "recorded_date": "2026-12-02",
+  "runtime": {
+    "collector_release": "v0.2.0-pp.benchmark.17",
+    "api_release": "v0.2.0-pp.benchmark.18",
+    "collector_enabled": false,
+    "current_epoch": 16,
+    "generation_id": "524e0b64-5679-4242-81f9-1a8551d6af6a"
+  },
+  "incident_distinction": {
+    "live_stop": "renewal HTTP409 held the supervisor until lease expiry; repair merged in PR298 but not deployed",
+    "deployment_blocker": "raw.events native metadata fingerprint sort exceeds unchanged temporary-file limit"
+  },
+  "observed_stock_diagnostic": {
+    "accepted": false,
+    "diagnostic": {
+      "exchange": "fetch_metadata",
+      "exchanges": {
+        "begin": {
+          "calls": 9,
+          "max_seconds": 0.352853,
+          "seconds": 0.675108
+        },
+        "catalog": {
+          "calls": 2,
+          "max_seconds": 18.094333,
+          "seconds": 18.4131
+        },
+        "close": {
+          "calls": 7,
+          "max_seconds": 0.002518,
+          "seconds": 0.007657
+        },
+        "count": {
+          "calls": 8,
+          "max_seconds": 2.402957,
+          "seconds": 2.607456
+        },
+        "declare_metadata": {
+          "calls": 8,
+          "max_seconds": 0.080952,
+          "seconds": 0.111264
+        },
+        "fetch_metadata": {
+          "calls": 143,
+          "max_seconds": 11.115674,
+          "seconds": 12.227986
+        },
+        "other": {
+          "calls": 2,
+          "max_seconds": 0.002959,
+          "seconds": 0.003943
+        }
+      },
+      "sqlstate": "53400",
+      "stderr_class": "known_sqlstate",
+      "table": "raw.events",
+      "tables": {
+        "core.candles": {
+          "complete": true,
+          "seconds": 0.046632
+        },
+        "core.current_prices": {
+          "complete": true,
+          "seconds": 0.012271
+        },
+        "core.feature_snapshots": {
+          "complete": true,
+          "seconds": 0.400812
+        },
+        "core.markets": {
+          "complete": true,
+          "seconds": 0.33215
+        },
+        "core.outcomes": {
+          "complete": true,
+          "seconds": 0.007078
+        },
+        "core.predictions": {
+          "complete": true,
+          "seconds": 0.450709
+        },
+        "core.protected_evidence": {
+          "complete": true,
+          "seconds": 0.531124
+        },
+        "raw.events": {
+          "complete": false,
+          "seconds": 13.600662
+        }
+      }
+    },
+    "phase": "inventory",
+    "reason_category": "DeploymentHold",
+    "reason_code": "outbox_psql_failed",
+    "transport_failure_category": "CalledProcessError"
+  },
+  "repair": {
+    "scope": "raw.events bounded metadata sorting; original full ops.outbox native serializer retained after sampled candidate rejection",
+    "native_order": "Bounded sample chooses native-collation half-open sort ranges; the original 1024-row fold spans all ranges",
+    "unchanged": [
+      "all rows and duplicate multiplicities",
+      "one read-only repeatable-read snapshot",
+      "19-second statement ceiling",
+      "64 MiB temporary-file limit",
+      "2 MiB work_mem",
+      "64 KiB response limit",
+      "existing full eleven-table and full outbox payload/ACK inventory",
+      "archive readback and deletion authority"
+    ],
+    "limitations": [
+      "Highly skewed inputs may still fail safely",
+      "Actual combined first complete inventory166.452s; second incomplete at unchanged deadline. Two complete inventories and restoration remain unqualified.",
+      "Existing 2097152-row metadata inventory bound remains; this is not 72-hour acceptance"
+    ]
+  },
+  "offline_native_evidence": {
+    "C_reference": {
+      "count": 1050000,
+      "digest": "3b494717655259e384d989a606150732f693cfff40242c5ac6c57db4aa8bfd73"
+    },
+    "icu_numeric_original": {
+      "declares": 1,
+      "fetches": 22,
+      "max_statement_seconds": 0.023987249995116144,
+      "result": {
+        "count": 10307,
+        "digest": "203cce8f62d35194c28d1e6606efe6f7324fa8c89247008447ec7d167a553180"
+      },
+      "seconds": 0.053919
+    },
+    "icu_numeric_ranged": {
+      "declares": 4,
+      "fetches": 26,
+      "max_statement_seconds": 0.023491374995501246,
+      "result": {
+        "count": 10307,
+        "digest": "203cce8f62d35194c28d1e6606efe6f7324fa8c89247008447ec7d167a553180"
+      },
+      "seconds": 0.120269
+    },
+    "native_module_tests": 7,
+    "offline_only": true,
+    "old": {
+      "declares": 1,
+      "fetches": 1,
+      "max_statement_seconds": 2.3498326249973616,
+      "seconds": 2.420379,
+      "sqlstate": "53400"
+    },
+    "parallel_sort_workers": 0,
+    "pg": "17.2 (Homebrew)",
+    "projected_fingerprint_fields": [
+      "generation_id",
+      "origin_id",
+      "source",
+      "event_id",
+      "content_hash"
+    ],
+    "ranged": {
+      "declares": 3,
+      "fetches": 2056,
+      "max_statement_seconds": 2.420702583003731,
+      "result": {
+        "count": 1050000,
+        "digest": "3b494717655259e384d989a606150732f693cfff40242c5ac6c57db4aa8bfd73"
+      },
+      "seconds": 10.394653
+    },
+    "statement_timeout": "19s",
+    "temp_file_limit": "64MB",
+    "work_mem": "2MB"
+  },
+  "existing_resource_tests": {
+    "run": 12,
+    "failures": 0,
+    "skips": 0
+  },
+  "host_changes": false,
+  "observed_ranged_candidate_inventory": {
+    "observed_at_utc": "2026-12-02T16:47:59.650167+00:00",
+    "elapsed_seconds": 237.259611,
+    "inventory_sha256": "777e1dab103543f6967dfddc3b943163901843eafdfc2f1b058a60ba3add7459",
+    "scope_kind": "complete-stock-inventory-and-22-generation-catalog-v4",
+    "diagnostic_only": true,
+    "accepted_single_inventory": true,
+    "tables": {
+      "archive.generated_outbox_storage": {
+        "complete": true,
+        "seconds": 1.508511
+      },
+      "core.candles": {
+        "complete": true,
+        "seconds": 0.046105
+      },
+      "core.current_prices": {
+        "complete": true,
+        "seconds": 0.012154
+      },
+      "core.feature_snapshots": {
+        "complete": true,
+        "seconds": 0.499185
+      },
+      "core.markets": {
+        "complete": true,
+        "seconds": 0.345885
+      },
+      "core.outcomes": {
+        "complete": true,
+        "seconds": 0.008049
+      },
+      "core.predictions": {
+        "complete": true,
+        "seconds": 0.358167
+      },
+      "core.protected_evidence": {
+        "complete": true,
+        "seconds": 0.553045
+      },
+      "core.snapshot_evidence": {
+        "complete": true,
+        "seconds": 0.547984
+      },
+      "ops.outbox": {
+        "complete": true,
+        "seconds": 140.162936
+      },
+      "raw.events": {
+        "complete": true,
+        "seconds": 54.695684
+      }
+    },
+    "raw_rows": 1143655,
+    "raw_digest": "6833bf70eaf031287fe5eca8428f80d67a9b900288b9e1a988d89bfb86161f42",
+    "watch_outbox_rows": 978936,
+    "watch_outbox_digest": "830b83ed6ea112d9516c5fa56242437f8d313b8e04111d528ed952e4e545ae1f",
+    "generation_catalog_entries": 22,
+    "two_pass_recovery_qualified": false,
+    "restoration_qualified": false
+  },
+  "offline_compact_sort_evidence": {
+    "at_utc": "2026-12-02T17:11:17.469881+00:00",
+    "scope": "owned_local_native_PG17_not_VM_forecast",
+    "guards": {
+      "statement_seconds": 19,
+      "temp_file_limit_mib": 64,
+      "work_mem_mib": 2
+    },
+    "cases": [
+      {
+        "database_provider": "postgres",
+        "rows": 1050000,
+        "collation": [
+          "en_US.UTF-8",
+          "c",
+          null
+        ],
+        "ranges": {
+          "result": {
+            "count": 1050000,
+            "digest": "b3adebf7ded639d7d5e5c15bd15d4a85bf7441379de7e52d7edccd7589855a94"
+          },
+          "seconds": 15.498375,
+          "fetches": 2055,
+          "declares": 3,
+          "wire_rows": 1050000,
+          "witness_false": 0,
+          "max_response_bytes": 34304
+        },
+        "compact": {
+          "result": {
+            "count": 1050000,
+            "digest": "b3adebf7ded639d7d5e5c15bd15d4a85bf7441379de7e52d7edccd7589855a94"
+          },
+          "seconds": 6.245432,
+          "fetches": 2052,
+          "declares": 1,
+          "wire_rows": 1050000,
+          "witness_false": 0,
+          "max_response_bytes": 38400
+        },
+        "identical": true
+      },
+      {
+        "database_provider": "postgres",
+        "rows": 1250000,
+        "collation": [
+          "en_US.UTF-8",
+          "c",
+          null
+        ],
+        "ranges": {
+          "result": {
+            "count": 1250000,
+            "digest": "e3c83e62fb9d4dd689253687949817e88ba2243fd74ec6e259a2db93d67bfd41"
+          },
+          "seconds": 20.707621,
+          "fetches": 2447,
+          "declares": 4,
+          "wire_rows": 1250000,
+          "witness_false": 0,
+          "max_response_bytes": 34304
+        },
+        "compact": {
+          "result": {
+            "count": 1250000,
+            "digest": "e3c83e62fb9d4dd689253687949817e88ba2243fd74ec6e259a2db93d67bfd41"
+          },
+          "seconds": 7.383732,
+          "fetches": 2443,
+          "declares": 1,
+          "wire_rows": 1250000,
+          "witness_false": 0,
+          "max_response_bytes": 38400
+        },
+        "identical": true
+      },
+      {
+        "database_provider": "generated_numeric",
+        "rows": 500000,
+        "collation": [
+          "en_US.UTF-8",
+          "i",
+          "en-u-kn"
+        ],
+        "ranges": {
+          "result": {
+            "count": 500000,
+            "digest": "7b889b11920aa0c6a7a52b5d32c7cb7335af4ed4604d4197081568091412cdaa"
+          },
+          "seconds": 3.33302,
+          "fetches": 980,
+          "declares": 2,
+          "wire_rows": 500000,
+          "witness_false": 0,
+          "max_response_bytes": 34304
+        },
+        "compact": {
+          "result": {
+            "count": 500000,
+            "digest": "7b889b11920aa0c6a7a52b5d32c7cb7335af4ed4604d4197081568091412cdaa"
+          },
+          "seconds": 4.200882,
+          "fetches": 981,
+          "declares": 3,
+          "wire_rows": 500512,
+          "witness_false": 162,
+          "max_response_bytes": 38562
+        },
+        "identical": true,
+        "fallback_proved": true
+      }
+    ],
+    "pass": true,
+    "fixture_destroyed": true
+  },
+  "offline_outbox_evidence": {
+    "local_hashing_improvement_percent": 29.6,
+    "rows": 18000,
+    "scope": "local full-row hashing fixture, not actual VM improvement",
+    "native_composite_bytes_unchanged": true,
+    "three_timezones_tested": true,
+    "future_column_falls_back_to_native_composite": true,
+    "combined_VM_qualification_pending": false,
+    "native_receipt": {
+      "pg": "17.2 (Homebrew)",
+      "records": 18000,
+      "key_order": [
+        "id",
+        "payload",
+        "entity_id",
+        "origin_id",
+        "created_at",
+        "entity_type",
+        "content_hash",
+        "generation_id",
+        "acknowledged_at"
+      ],
+      "identical_bytes_all_rows_each_timezone": [
+        "America/Chicago",
+        "Asia/Kathmandu",
+        "UTC"
+      ],
+      "duration_s": {
+        "reference": [
+          0.631122,
+          0.62659
+        ],
+        "candidate": [
+          0.442341,
+          0.443596
+        ]
+      },
+      "max_exchange_request_bytes": 2217,
+      "full_per_origin": {
+        "generated-pp": {
+          "count": 1636,
+          "pending": 16,
+          "digest": "d013d5674499cdc32be701ad7861b343e3f77f664419b0fa251a7938321559eb"
+        },
+        "pp-live-pp": {
+          "count": 16364,
+          "pending": 162,
+          "digest": "392fa0a9be6bca6d9169a1c2641d5d56446b8eb12cbba127b0fddd831d520058"
+        }
+      },
+      "mean_payload_bytes": 6004
+    },
+    "actual_VM_outbox_seconds": 136.224798,
+    "actual_VM_prior_seconds": 140.162936,
+    "adopted": false,
+    "rejection_reason": "Candidate slower than native on all three actual sampled pages; retain original native serialization",
+    "observed_phase_difference_percent": 2.81
+  },
+  "combined_candidate_native_qualification": {
+    "pg": "17.2 (Homebrew)",
+    "tests": 11,
+    "skips": 0,
+    "suite_seconds": 14.176,
+    "database": "disposable socket-only",
+    "metadata_sha256": "a1b0b4078938ccf5cc964943e013316b2c66091087c693a60be6883429e79cac",
+    "rows": 1250000,
+    "temp_limit": "64MB",
+    "work_mem": "2MB",
+    "statement_timeout": "19s",
+    "sorts": 1,
+    "sort_disk_kib": 48944,
+    "execution_ms": 3033.346,
+    "semantics": {
+      "explicit_outer_order": true,
+      "whole_batch_validated_before_fallback": true,
+      "million_rows_compact_and_original_ranges_match": true,
+      "numeric_ICU_fallback_same_snapshot": true,
+      "malformed_after_false_witness_refused": true
+    }
+  },
+  "CI_integration_fallback": {
+    "source_run": "46926256795",
+    "source_result": "success",
+    "merge_verifier_run": "46927123885",
+    "merge_verifier_result": "cancelled after source run list omitted exact push",
+    "repair": "Run full merged-tree integration suite when matching source run cannot be confirmed; require success",
+    "shell_regression_tests": 5,
+    "actionlint": "pass",
+    "not_yet_merged": true,
+    "combined_source_sha": "0bf543a1fe2360c9d2eba8d9a33820951ada0cb3",
+    "combined_source_run": "46933213944",
+    "combined_source_result": "success",
+    "integration_status": "required check not reported after one normal close/reopen; no bypass",
+    "reopened_at_utc": "2026-12-02T17:29:27Z",
+    "official_service_incident": {
+      "url": "https://www.githubstatus.com/incidents/121bhnw0ptrb",
+      "began_at_utc": "2026-12-02T16:26:00Z",
+      "latest_observed_update_at_utc": "2026-12-02T17:02:00Z",
+      "reported_impact": "Actions/Webhooks delays; workflows may be delayed or fail to start",
+      "specific_missing_event_cause_proven": false
+    }
+  },
+  "observed_combined_candidate": {
+    "accepted": false,
+    "receipt_sha256": "ff247df80d207a3c1abca0d35b9786f6d6604938ac1d367853182da6a627cddf",
+    "started_at_utc": "2026-12-02T17:30:05.170267Z",
+    "phase": "inventory_two",
+    "reason_code": "deadline_exceeded",
+    "SQLSTATE": null,
+    "catalog_before_seconds": 18.000404,
+    "catalog_after_complete": false,
+    "first_pass_seconds": 166.452029,
+    "first_pass_inventory_sha256": "777e1dab103543f6967dfddc3b943163901843eafdfc2f1b058a60ba3add7459",
+    "first_pass_matches_previous_complete_inventory": true,
+    "first_pass_tables": {
+      "archive.generated_outbox_storage": {
+        "complete": true,
+        "seconds": 1.354871
+      },
+      "core.candles": {
+        "complete": true,
+        "seconds": 0.052076
+      },
+      "core.current_prices": {
+        "complete": true,
+        "seconds": 0.013153
+      },
+      "core.feature_snapshots": {
+        "complete": true,
+        "seconds": 0.419336
+      },
+      "core.markets": {
+        "complete": true,
+        "seconds": 0.322268
+      },
+      "core.outcomes": {
+        "complete": true,
+        "seconds": 0.009256
+      },
+      "core.predictions": {
+        "complete": true,
+        "seconds": 0.473743
+      },
+      "core.protected_evidence": {
+        "complete": true,
+        "seconds": 0.575324
+      },
+      "core.snapshot_evidence": {
+        "complete": true,
+        "seconds": 0.535246
+      },
+      "ops.outbox": {
+        "complete": true,
+        "seconds": 136.224798
+      },
+      "raw.events": {
+        "complete": true,
+        "seconds": 25.994075
+      }
+    },
+    "second_pass_tables": {
+      "core.candles": {
+        "complete": true,
+        "seconds": 0.070931
+      },
+      "core.current_prices": {
+        "complete": true,
+        "seconds": 0.014035
+      },
+      "core.feature_snapshots": {
+        "complete": true,
+        "seconds": 0.415019
+      },
+      "core.markets": {
+        "complete": true,
+        "seconds": 0.341506
+      },
+      "core.outcomes": {
+        "complete": true,
+        "seconds": 0.009175
+      },
+      "core.predictions": {
+        "complete": true,
+        "seconds": 0.29157
+      },
+      "core.protected_evidence": {
+        "complete": true,
+        "seconds": 0.768294
+      },
+      "core.snapshot_evidence": {
+        "complete": true,
+        "seconds": 0.522243
+      },
+      "ops.outbox": {
+        "complete": false,
+        "seconds": 41.030404
+      },
+      "raw.events": {
+        "complete": true,
+        "seconds": 26.692086
+      }
+    },
+    "completed_passes": 1,
+    "required_passes": 2,
+    "adoption_qualified": false,
+    "restoration_performed": false,
+    "host_changes": false
+  },
+  "budget_proposal": {
+    "installed": false,
+    "benchmark_only": true,
+    "normal_work_hash_projection_seconds": 635.580885,
+    "normal_work_projection_is_not_actual_deployment": true,
+    "work_seconds": 1200,
+    "recovery_seconds": 480,
+    "transport_seconds": 1710,
+    "CD_job_minutes": 31,
+    "each_actual_recovery_path_target_seconds": 384,
+    "separate_recovery_paths": [
+      "post-migration stop candidate and preserve database with two full inventories",
+      "pre-DDL exact prior-container restoration with full ACK/schema checks"
+    ],
+    "core_focused_tests": 66,
+    "root_independent_core_tests": 36,
+    "root_environment_pipeline_tests": 31,
+    "bundle_expanded_bytes": 291522,
+    "bundle_limit_bytes": 294912,
+    "actual_480_recovery_qualified": false,
+    "bundle_sha256": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4"
+  },
+  "observed_outbox_page_profile": {
+    "receipt_sha256": "76eb4efe108a54b6350db748f75b9d138ce52c13c84d3ffdc54c78c62cba9582",
+    "accepted": true,
+    "elapsed_seconds": 7.685919,
+    "fast_serializer_selected": true,
+    "scalar_roundtrip_seconds": [
+      0.001725,
+      0.001041,
+      0.000862
+    ],
+    "track_io_timing": false,
+    "buckets": [
+      {
+        "lo": 512000,
+        "hi": 513023,
+        "rows": 1023,
+        "page_hash": "aea360a40509b8a1f754a81335f0db466b941efaaa16ee05fa1c775f74f6ca72",
+        "payload_json_bytes": 6339389,
+        "variants": {
+          "native": {
+            "median_client_SQL_fetch_decode_ms": 180.094,
+            "median_independent_server_SQL_ms": 140.233,
+            "root_shared_reads": [
+              0,
+              0
+            ],
+            "root_temp_reads": [
+              0,
+              0
+            ]
+          },
+          "candidate": {
+            "median_client_SQL_fetch_decode_ms": 189.097,
+            "median_independent_server_SQL_ms": 271.684,
+            "root_shared_reads": [
+              0,
+              0
+            ],
+            "root_temp_reads": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "lo": 1024000,
+        "hi": 1025023,
+        "rows": 1023,
+        "page_hash": "bb8f2d7ad5a38373ec9a81b7ce296010077125f68974dad6d36055cd4e70313e",
+        "payload_json_bytes": 4076056,
+        "variants": {
+          "native": {
+            "median_client_SQL_fetch_decode_ms": 100.937,
+            "median_independent_server_SQL_ms": 86.383,
+            "root_shared_reads": [
+              0,
+              0
+            ],
+            "root_temp_reads": [
+              0,
+              0
+            ]
+          },
+          "candidate": {
+            "median_client_SQL_fetch_decode_ms": 183.691,
+            "median_independent_server_SQL_ms": 140.059,
+            "root_shared_reads": [
+              0,
+              0
+            ],
+            "root_temp_reads": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "lo": 1304576,
+        "hi": 1305599,
+        "rows": 1023,
+        "page_hash": "76914382b72a641f9f0e586efb9963db7c04be67549bde8bd106394685ee7de0",
+        "payload_json_bytes": 3555419,
+        "variants": {
+          "native": {
+            "median_client_SQL_fetch_decode_ms": 65.396,
+            "median_independent_server_SQL_ms": 51.722,
+            "root_shared_reads": [
+              0,
+              0
+            ],
+            "root_temp_reads": [
+              0,
+              0
+            ]
+          },
+          "candidate": {
+            "median_client_SQL_fetch_decode_ms": 89.392,
+            "median_independent_server_SQL_ms": 81.269,
+            "root_shared_reads": [
+              0,
+              0
+            ],
+            "root_temp_reads": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "decision": "Keep existing native complete-row serializer; candidate slower on all three sampled pages",
+    "limitations": [
+      "Three fixed buckets; not a full-ledger speedup estimate",
+      "EXPLAIN independent from timed fetch; not a one-way network split",
+      "Warm plans show PostgreSQL shared-buffer hits; cold/full-ledger I/O not established"
+    ],
+    "host_mutations": false
+  }
+}

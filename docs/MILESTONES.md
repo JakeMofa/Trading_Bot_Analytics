@@ -2162,3 +2162,84 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   source46914815324 and integration46914832403 passed.
 - [ ] Final combined sourceCI, real CI report artifact and qualified adoption.
   Controller-only replacement cannot install operator-side diagnostics.
+
+
+### December 2 — Fix growth-sensitive raw inventory sorting
+
+- [x] Separate the lease-renewal live stop from deployment preflight failure.
+  #298 passed exactCI and published.19, which remains undeployed.
+- [x] Actual read-only trace: raw.events first metadataFETCH returned53400,
+  13.601s; earlier7 core-table checks passed. PostgreSQL logs independently
+  confirm temporary-file limit. No data, role or resource limit changed.
+- [x] NativePG17 reproduction1,050,000rows: old sort53400; bounded native
+  ranges10.395s, exact oracle digest/allrows.7 native+12 resource tests passed;
+  ICU numeric, duplicates, snapshot and page carry covered.
+- [ ] Exact repair CI, complete actual Benchmark inventory/recovery/restore,
+  qualified successor adoption, fresh3-feed local/hosted readback and live UI.
+- [ ] Fresh lease-headroom warnings and inventory last-success/growth preflight
+  signals; sustained failure-injection/growth acceptance before72-hour rollout.
+- [x] CI report repair#299 verified on real46915410079 artifact; server address
+  documentation redactions#300/#301 merged. Historical/operational bindings remain.
+
+[Current checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth)
+· [Evidence](PLAN/evidence/benchmark-raw-inventory-sort-2026-12-02.json).
+
+### December 2 — Measure recovery before another cutover
+
+- [x] Complete one real read-only eleven-table inventory and all22 generation
+  catalog entries:237.260s, raw54.696s and full outbox140.163s. Exact raw and
+  outbox digests retained in the checkpoint evidence. No installed code changed.
+- [x] Identify that two scans at this rate exceed the300s recovery gate; hold
+  cutover rather than extending limits or treating one scan as recovery proof.
+- [x] Test local byte-equivalent full outbox hashing and compact raw sorting
+  with native-order witnesses and same-snapshot fallback. Combined VM timing
+  remains unmeasured; local speed gains are not live acceptance. Corrected
+  candidate passed11 mandatory native tests, zero skips,14.176s; explicit output
+  order, whole-batch refusal, both million-row algorithms and ICU fallback pass.
+- [ ] Combined exact CI, actual two scans plus restoration/reserve, qualified
+  adoption, then fresh collection/three-feed/archive/dashboard acceptance.
+
+[Master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).
+
+### December2 — Combined recovery measurement remains held
+
+- [x] Exact sourceCI46933213944 passed all7 jobs for0bf543a1.
+- [x] Actual combined read-only first pass166.452s matched every prior full
+  inventory record; raw25.994s/full outbox136.225s. Second pass reached the
+  unchanged deadline in outbox after raw26.692s; no SQLSTATE reported.
+- [ ] Two complete passes, post-catalog, restoration and adoption: NOT PASSED.
+  No deployment, restart, data mutation or retained-generation deletion.
+- [ ] Finish bounded outbox profiling and review coherent recovery budget
+  across controller, transport, job and rollback. Keep existing limits until
+  separately qualified. Required GitHub integration status is also missing;
+  one normal close/reopen recorded, no repeated trigger or status bypass.
+
+[Measured checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).
+
+### December2 — Coordinate the measured deployment and recovery budgets
+
+- [x] Review normal CD's three full inventories plus ACK scan:635.581s
+  projected from measured phases before other work; current600s is insufficient.
+- [x] Build offline Benchmark-only1200s work/480s recovery/1710s transport
+  candidate. Entry uses its advertised clock; one fresh recovery is bounded.
+  Core66 focused tests passed; root independently passed36 core tests and31
+  environment-pipeline tests. Stale policies are refused, oldPP unchanged.
+- [ ] New exactCI, complete actual path timings with20% reserve, reviewed
+  publication/adoption. This policy is not installed. Post-migration stop/preserve
+  and pre-DDL restoration are separate paths; each needs its own complete proof.
+
+[Parallel recovery plan](PLAN/BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).
+
+### December2 — Reject the unproven outbox serializer on real page evidence
+
+- [x] Three fixed1023-row Benchmark buckets passed read-only profiling and
+  ABBA exact-hash comparison. The candidate was selected but slower on all
+  three pages. Keep native complete-row serialization in the release.
+- [x] Preserve the failed fullscan and positive raw-sort results separately.
+  Empty-channel roundtrips about1ms; independent warm plans had no PostgreSQL
+  shared reads. No cold-I/O or one-way network claim is supported.
+- [x] Resource/protocol regressions17/17 pass after retaining native serializer.
+- [ ] New final candidate CI and measured480s two-scan qualification; no host
+  policy, data or collector state has changed.
+
+[Actual page profile](PLAN/evidence/benchmark-outbox-page-profile-2026-12-02.json).

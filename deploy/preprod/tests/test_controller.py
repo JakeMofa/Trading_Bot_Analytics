@@ -252,6 +252,45 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(actions.calls,['preflight','build','recover'])
         self.assertEqual(actions.recovery_seconds,180)
 
+    def check_recovery_boundary(self, instance, elapsed, proven):
+        request = replace(self.request, instance=instance)
+        self.permit.update(request.bindings())
+        self.write_permit()
+        clock = self.clock
+
+        class DelayedRecovery(Actions):
+            def recover(self, context, budget):
+                outcome = super().recover(context, budget)
+                clock.now += elapsed
+                return outcome
+
+        actions = DelayedRecovery(clock=clock, advance=601)
+        result = self.deploy(actions, request=request, binding=replace(self.binding, hostname=instance))
+        self.assertEqual(result['gate'], 'BLOCKED')
+        self.assertEqual(result['reason'], 'deadline_exceeded')
+        self.assertEqual(actions.calls, ['preflight', 'build', 'recover'])
+        self.assertEqual(proven, result['recovery'].get('strategy') == 'stop_candidate_keep_database')
+        journal = json.loads(next(self.stage.glob('candidate-*/controller-journal.json')).read_text())
+        self.assertEqual(result['recovery'], journal['recovery'])
+        if instance == c.BENCHMARK_INSTANCE:
+            expected = {'work_seconds': 600, 'recovery_seconds': 300, 'transport_seconds': 930}
+            self.assertEqual(result['deployment_budget'], expected)
+            self.assertEqual(journal['deployment_budget'], expected)
+            self.assertEqual(actions.recovery_seconds, 300)
+        else:
+            self.assertNotIn('deployment_budget', result)
+            self.assertNotIn('deployment_budget', journal)
+            self.assertEqual(actions.recovery_seconds, 180)
+
+    def test_benchmark_completes_181_second_recovery(self):
+        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 181, True)
+
+    def test_benchmark_refuses_301_second_recovery(self):
+        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 301, False)
+
+    def test_legacy_refuses_181_second_recovery(self):
+        self.check_recovery_boundary(c.INSTANCE, 181, False)
+
     def test_missing_freshness_and_false_recovery_evidence_cannot_pass(self):
         evidence=Actions().smoke(None,None)
         evidence['checks']['freshness']='UNKNOWN'

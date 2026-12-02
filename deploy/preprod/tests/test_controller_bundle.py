@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +26,36 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(result.returncode,1)
             self.assertIn('entrypoint_precondition_failed',result.stdout)
             self.assertEqual(result.stderr,'')
+
+    def test_packaged_identity_reports_benchmark_limits_before_deploy(self):
+        harness = """import hashlib,os,runpy,sys
+from pathlib import Path
+bundle,host=sys.argv[1:]
+sys.path.insert(0,bundle)
+import controller as c
+raw=Path(bundle).read_bytes()
+os.geteuid=lambda:0
+c.HostBinding.from_marker=staticmethod(lambda:c.HostBinding(host,'preprod','Tradebot',False,False,False))
+c._secure_file=lambda *_,**kw:(raw,None)
+sys.argv=[bundle,'identity-v1 preprod '+host+' '+hashlib.sha256(raw).hexdigest()]
+runpy.run_path(bundle,run_name='__main__')
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            bundle = Path(folder)/'controller.pyz'
+            builder.build(bundle)
+            for host in ('tradebot-preprod-01', 'tradebot-preprod-benchmark-4gb'):
+                with self.subTest(host=host):
+                    result = subprocess.run([sys.executable, '-IS', '-c', harness, str(bundle), host],
+                                            cwd=folder, env={}, capture_output=True, text=True, timeout=5, check=True)
+                    identity = json.loads(result.stdout)
+                    self.assertEqual(identity['gate'], 'IDENTITY_PASS')
+                    self.assertIs(identity['runtime_qualified'], False)
+                    self.assertIs(identity['database_changed'], False)
+                    if host == 'tradebot-preprod-01':
+                        self.assertNotIn('deployment_budget', identity)
+                    else:
+                        self.assertEqual(identity['deployment_budget'],
+                            {'work_seconds': 600, 'recovery_seconds': 300, 'transport_seconds': 930})
 
     def test_packaged_entrypoint_preserves_only_public_disk_failure(self):
         harness = """import os,runpy,sys

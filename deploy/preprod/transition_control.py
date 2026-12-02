@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-from controller import BENCHMARK_INSTANCE, Budget, Context, DeploymentHold, HostBinding, PP_INSTANCES, Request, _secure_file, require
+from controller import BENCHMARK_INSTANCE, Budget, Context, DeploymentHold, HostBinding, PP_INSTANCES, Request, _secure_file, require, deployment_budget_fields, recovery_seconds
 from linux_actions import (BOUNDARY_ORIGIN, DISPLAY_ORIGIN, RETAINED_DISPLAY_ORIGINS, BOUNDARY_SMOKE_ORIGIN, LinuxActions, RUNTIME_SECRETS, allowed_session_seconds,
                            cycle_environment, cycle_profile_binding, live_origin, TRIAL_ORIGIN,
                            RETAINED_TRIAL_ORIGIN, RETAINED_TRIAL_ORIGINS)
@@ -262,15 +262,21 @@ def _transition_failure(component,error):
 
 
 def transition(request, controller_path):
-    from live_transition import LiveTransition
     binding = HostBinding.from_marker()
     request.validate()
     require(request.instance == binding.hostname, 'wrong_transition_scope')
+    limits = deployment_budget_fields(binding.hostname)
+    result = _bound_transition(request, controller_path, recovery_seconds(binding.hostname), limits)
+    return {**result, **limits}
+
+
+def _bound_transition(request, controller_path, recovery_limit, limits):
+    from live_transition import LiveTransition
     if request.operation=='enter':
         require_no_trial_authority_rebind()
     raw, _ = _secure_file(controller_path, private=False)
     require(hashlib.sha256(raw).hexdigest() == request.controller_sha256, 'controller_digest_mismatch')
-    budget = Budget(600 if request.operation == 'enter' else 180)
+    budget = Budget(600 if request.operation == 'enter' else recovery_limit)
     context = _candidate(request)
     actions = _image_binding(context, budget)
     _owned_runtime(actions, context, budget)
@@ -282,11 +288,13 @@ def transition(request, controller_path):
             require(not archived.exists() and not archived.is_symlink(), 'transition_archive_exists')
             os.replace(ACTIVE, archived)
         nonce = _consume(ENTER_AUTHORITY, {**request.bindings(), 'scope': 'pp_live_ready_off'})
-        active = {**request.bindings(), 'version': 1, 'nonce': nonce, 'state': 'entering'}
+        active = {**request.bindings(), **limits, 'version': 1, 'nonce': nonce, 'state': 'entering'}
         _atomic_json(ACTIVE, active, new=True)
         component=LiveTransition(actions,context,budget,**_cycle_args(active))
         try:
             result=component.enter()
+            if limits:
+                budget.timeout()
             require(result.get('gate')=='PP_LIVE_READY_OFF' and result.get('collector_enabled') is False,
                     'live_ready_off_not_proven')
             _atomic_json(ACTIVE,{**active,'state':'ready_off'})
@@ -301,9 +309,12 @@ def transition(request, controller_path):
                         'entry_failure':original,'recovery_attempted':False,'recovery':'not_performed'}
             # Exactly one recovery attempt, with a fresh full budget even if
             # entry exhausted its work budget. The component does not recover.
-            recovery=LiveTransition(actions,context,Budget(180),**_cycle_args(active))
+            recovery_budget=Budget(recovery_limit)
+            recovery=LiveTransition(actions,context,recovery_budget,**_cycle_args(active))
             try:
                 recovered=recovery.leave()
+                if limits:
+                    recovery_budget.timeout()
                 require(recovered.get('gate')=='PP_GENERATED_RESTORED'
                         and recovered.get('collector_enabled') is False,'generated_restoration_unproven')
             except Exception as recovery_error:
@@ -318,14 +329,20 @@ def transition(request, controller_path):
                     'collector_enabled':False,'origin_id':'generated-pp'}
     active = _read_active()
     _same_active(active, request)
+    if limits:
+        require(active.get('deployment_budget') == limits['deployment_budget'], 'invalid_active_transition_binding')
     if active['state'] == 'generated_restored':
         actions._runtime(context, budget)
         actions._host_api()
         actions._host_operator()
+        if limits:
+            budget.timeout()
         return {'gate': 'PP_GENERATED_RESTORED', 'collector_enabled': False,
                 'origin_id': 'generated-pp', 'idempotent': True}
     _atomic_json(ACTIVE, {**active, 'state': 'leaving'})
     result = LiveTransition(actions, context, budget, **_cycle_args(active)).leave()
+    if limits:
+        budget.timeout()
     require(result.get('gate') == 'PP_GENERATED_RESTORED' and result.get('collector_enabled') is False,
             'generated_restoration_unproven')
     _atomic_json(ACTIVE, {**active, 'state': 'generated_restored'})

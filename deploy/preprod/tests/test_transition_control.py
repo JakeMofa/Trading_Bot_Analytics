@@ -87,6 +87,52 @@ class TransitionGateTests(unittest.TestCase):
         self.assertEqual(recovery_calls, ['leave', 'leave'])
         consume.assert_called_once()
 
+    def test_benchmark_transition_uses_one_fresh_300s_recovery_then_bounded_leave(self):
+        from controller import BENCHMARK_INSTANCE, Budget
+        from dataclasses import replace
+        digest = hashlib.sha256(b'controller').hexdigest()
+        enter = gate.TransitionRequest('enter', 'a'*40, 'b'*64, digest, 'sha256:'+'c'*64,
+                                       instance=BENCHMARK_INSTANCE)
+        active = {}
+        clock = [0]
+        limits = []
+        class Transition:
+            def __init__(self, actions, context, budget):
+                limits.append(budget.timeout())
+                self.mutation_started = True
+            def enter(self):
+                clock[0] += 601
+                return {'gate': 'PP_LIVE_READY_OFF', 'collector_enabled': False}
+            def leave(self):
+                clock[0] += 301 if len(limits) == 2 else 181
+                return {'gate': 'PP_GENERATED_RESTORED', 'collector_enabled': False}
+        def write(_path, data, **_):
+            active.clear()
+            active.update(data)
+        with patch.object(gate.HostBinding, 'from_marker', return_value=SimpleNamespace(hostname=BENCHMARK_INSTANCE)), \
+             patch.object(gate, 'Budget', side_effect=lambda seconds: Budget(seconds, lambda: clock[0])), \
+             patch.object(gate, '_secure_file', return_value=(b'controller', None)), \
+             patch.object(gate, '_candidate', return_value=SimpleNamespace(image=enter.image_id)), \
+             patch.object(gate, '_image_binding'), patch.object(gate, '_owned_runtime'), \
+             patch.object(gate, '_consume', return_value=str(uuid.uuid4())), \
+             patch.object(gate, '_atomic_json', side_effect=write), \
+             patch.object(gate, '_read_active', side_effect=lambda: dict(active)), \
+             patch.object(gate, 'ACTIVE', Path('/nonexistent-tradebot-transition-journal')), \
+             patch('live_transition.LiveTransition', Transition):
+            outcome = gate.transition(enter, Path('/trusted/controller.pyz'))
+            self.assertEqual(outcome['reason'], 'pp_live_entry_recovery_unproven')
+            self.assertEqual(active['state'], 'recovery_unproven')
+            self.assertEqual(active['deployment_budget']['recovery_seconds'], 300)
+            self.assertEqual(outcome['deployment_budget'], active['deployment_budget'])
+            leave = replace(enter, operation='leave')
+            outcome = gate.transition(leave, Path('/trusted/controller.pyz'))
+            self.assertEqual(outcome['gate'], 'PP_GENERATED_RESTORED')
+            self.assertEqual(active['state'], 'generated_restored')
+            active['deployment_budget'] = {**active['deployment_budget'], 'recovery_seconds': 180}
+            with self.assertRaisesRegex(DeploymentHold, 'invalid_active_transition_binding'):
+                gate.transition(leave, Path('/trusted/controller.pyz'))
+        self.assertEqual(limits, [600, 300, 300])
+
     def test_transition_command_has_exact_host_source_artifact_controller_and_image(self):
         command = 'transition-v1 preprod tradebot-preprod-01 enter ' + 'a'*40 + ' ' + 'b'*64 + ' ' + 'c'*64 + ' sha256:' + 'd'*64
         request = gate.TransitionRequest.parse(command)

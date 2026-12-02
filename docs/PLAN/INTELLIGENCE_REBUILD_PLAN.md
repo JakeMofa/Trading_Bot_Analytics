@@ -14,7 +14,17 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Market layout and collection-preserving updates
 
-**Latest operational update: collector OFF after unexpected lease loss.** At
+**Latest operational update: existing collector recovered ON.** At
+**08:44:11 Central /14:44:11 UTC**, the existing .17 watch resumed on the same
+B, epoch15, through its established OFF acknowledgement/arm/admission controls.
+Fresh production-OFF proof was verified at14:44:05UTC. No new deployment ran.
+At14:47:10UTC it was still ON with a renewed lease through14:48:59UTC, new
+Polymarket quotes saved and archived; local receipt ages were1.57s Coinbase,
+0.11s Polymarket and0.06s Robinhood. Coinbase source freshness still held the
+baseline at that sample. The approximately17-minute collection gap is real.
+[Recovery evidence](evidence/benchmark-existing-watch-recovery-2026-12-02.json).
+
+**Incident: unexpected collector OFF after lease loss.** At
 **08:27:02 Central /14:27:02 UTC**, the .17 collector stopped with
 `ownership.lease_lost`. Before that, a host renewal request returned HTTP 409;
 `watch_service` recorded its intent as held/HTTPError and stopped renewing.
@@ -24,10 +34,17 @@ zero restarts/OOM. The dashboard continued sending snapshots, truthfully marked
 collector_off. After-stop checks found zero pending and 70.4 GB filesystem free;
 they do not establish the internal reason for the earlier 409. No UI deployment
 or collector command was issued during this period. Do not describe the current
-collector as ON until a fresh recovery proof passes.
+collector as ON based on the incident snapshot alone; the later recovery
+proof above establishes its subsequent state.
 [Stop evidence](evidence/benchmark-renewal-stop-2026-12-02.json).
 
-Parallel lanes: investigate the alert/renewal failure separately from the small
+Parallel lanes: a separate agent is implementing/testing bounded automatic
+recovery, with explicit OFF/source pauses preserved and fresh ownership,
+capacity/archive/admission proof required. Grafana is notification, not ON
+authority. Retry limits, cooldown and backoff/jitter must prevent a restart loop;
+unknown or integrity/storage holds remain fail-closed. This is not yet deployed.
+
+Investigate the alert/renewal failure separately from the small
 Market layout correction. Grafana's provisioned stopped-while-requested rule
 matches this state; the particular user notification remains unconfirmed behind
 the trial-plan notice. Preserve retained A/B, failure evidence, ownership checks

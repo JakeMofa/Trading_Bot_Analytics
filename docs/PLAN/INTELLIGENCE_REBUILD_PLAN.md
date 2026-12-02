@@ -14,6 +14,15 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Actual rehearsal ACTIVE,20:40UTC.** Fresh full generated captureacd91afb
+matched all11 current inventories,22 catalog entries and original five service
+identities after the exact drain proof. Reviewed programmecd60bab9 staged and
+launched once; preparation snapshot and fence-start markers exist. No result
+or restoration receipt yet. Applications may be fenced; collector remains OFF.
+Do not run concurrent Benchmark queries/deployments or install the controller.
+Both actual480s cases must independently clear384s, followed by fresh POST,
+verified installation, accepted CD and live acceptance. Sourcepreprod0d stays pinned.
+
 **Exact generated-drain proof: PASS.** A20.216s read-only observation
 verified all45 canonical envelopes and reconstructed both historical full
 generated digests exactly, while current digests match the new capture.

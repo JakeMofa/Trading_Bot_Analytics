@@ -216,3 +216,17 @@ A fresh full generated capture follows. Its full current inventory and22
 catalog entries must match the original generated observation exactly; only
 the historical LIVE-to-generated transition can use this exact bridge.
 Remote recovery, PRE-to-POST and installation retain full strict equality.
+
+## Actual two-case rehearsal launched
+
+Fresh current generated receipt acd91afb58ec9cbc822ae12797658573e3ffd97cbe6b2f3ebff3852939bb8913
+fully matched original generated inventory/catalog/physical roster. Its
+900s admission window ends20:49:17UTC. The exact bridge SHA is carried in
+PRE and checked by unchanged stock result/installer validators.
+
+Reviewed programme cd60bab9bb8b2a2657f3544849e7785ace331c1444f48edeefe8412b26ba2440
+was staged and launched once. Preparation240s, fenced-core480s and independent
+stock pre-DDL restoration480s retain separate clocks; each actual case must
+finish≤384s. The outer1350s unit is not a combined480s acceptance claim.
+At20:40UTC preparation snapshot and fence-start markers exist; no restoration
+or final result yet. No candidate installation/CD/ON authority is established.

@@ -2328,3 +2328,10 @@ No OFF/leave, restart, controller installation or data mutation has occurred.
  Stock kernel0/physical identities preserved; no mutation or deletion authority.
 - [ ] Fresh full current generated PRE (running), actual timed recovery and
  restoration, then controller install/CD/live acceptance remain pending.
+
+- [x] Fresh current generated captureacd91afb matched all11/22 and original
+ generated services; exact bridge is bound in remote PRE.
+- [x] Stage/launch actual cd60bab9 rehearsal once. At20:40UTC snapshot/fence
+ markers exist and unit is active; no final/restoration receipt yet.
+- [ ] Require both timed cases≤384s and full durable success, then fresh POST
+ and exact controller installation/CD before collection ON. No concurrent probes.

@@ -1,14 +1,60 @@
-"""The disposable native fixture must never adopt a real or non-CI host."""
-import os
-import sys
+"""Fixed-category native CI failure diagnostics; never contact Docker or PG."""
+import io,json,os,tempfile
 from pathlib import Path
-import tempfile
+import sys
 import unittest
 from unittest.mock import patch
-
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from controller import DeploymentHold
 import qualify_pg_memory as q
+from controller import DeploymentHold
+
+
+class MemoryQualificationDiagnostics(unittest.TestCase):
+    def call(self, work):
+        with patch.object(q,'_qualify',side_effect=work),patch('sys.stderr',new_callable=io.StringIO) as output:
+            try: result=q.qualify('/not-executed')
+            except BaseException as error: result=error
+            records=[json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(len(records),1)
+        return result,records[0]
+
+    def test_original_failure_is_preserved_with_stage_not_exception_payload(self):
+        failure=DeploymentHold('child_deadline_exceeded')
+        def work(root,diagnostic):
+            diagnostic.stage('recovery');raise failure
+        result,record=self.call(work)
+        self.assertIs(result,failure)
+        self.assertEqual((record['stage'],record['reason'],record['result']),
+                         ('recovery','child_deadline_exceeded','FAIL'))
+
+    def test_arbitrary_messages_and_private_arguments_never_enter_record(self):
+        for failure in (RuntimeError('password=private /secret/path SELECT payload'),
+                        DeploymentHold('password_private'),KeyError('private-key')):
+            def work(root,diagnostic):
+                diagnostic.stage('increased_compose');raise failure
+            result,record=self.call(work)
+            self.assertIs(result,failure)
+            self.assertEqual(record['reason'],'unclassified_failure')
+            self.assertNotIn('private',json.dumps(record))
+            self.assertNotIn('SELECT',json.dumps(record))
+
+    def test_success_keeps_actual_qualification_result_unchanged(self):
+        proof={'actual_benchmark_acceptance':False}
+        def work(root,diagnostic):diagnostic.stage('final_identity');return proof
+        result,record=self.call(work)
+        self.assertIs(result,proof);self.assertEqual(record['result'],'PASS')
+        self.assertEqual(record['reason'],'none')
+
+    def test_fixed_phase_clock_and_logging_failure_do_not_mask_refusal(self):
+        times=iter((1.,2.,5.));d=q._Diagnostic(clock=lambda:next(times))
+        d.stage('quota_update')
+        with patch('sys.stderr',new_callable=io.StringIO) as out:d.report(DeploymentHold('child_failed'))
+        r=json.loads(out.getvalue());self.assertEqual((r['elapsed_s'],r['stage_elapsed_s']),(4.,3.))
+        with self.assertRaises(ValueError):d.stage('private-input')
+        failure=DeploymentHold('child_failed')
+        with patch.object(q,'_qualify',side_effect=failure),patch('builtins.print',side_effect=OSError('logging')):
+            with self.assertRaises(DeploymentHold) as caught:q.qualify('unused')
+        self.assertIs(caught.exception,failure)
 
 
 class QualificationBoundary(unittest.TestCase):

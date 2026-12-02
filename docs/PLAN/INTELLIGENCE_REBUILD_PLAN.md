@@ -31,6 +31,11 @@ acceptance or the pinned real-market page.
   preservation evidence, available-RAM guard and no automatic shrink/restart/ON.
 - [ ] Complete independent review and exact-source Linux qualification, including
   a real generated PostgreSQL 512 MiB-to-1 GiB comparison in disposable CI.
+  Independent review and the PR-merge Linux case passed, but the exact-source
+  push case failed twice inside the new memory-profile phase. Its original
+  output hid the underlying reason. Fixed-stage, sanitized diagnostics now
+  preserve the original exception and unchanged limits for the next run;
+  neither a cause nor actual Benchmark acceptance is established yet.
 - [ ] Capture fresh retained/current fingerprints, apply the qualified profile
   only to Benchmark and measure the same two complete recovery proofs under
   the unchanged 180 s budget. No VM quota has been changed yet.

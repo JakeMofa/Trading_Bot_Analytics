@@ -12,6 +12,10 @@
 - [x] Pass local controller discovery: 394 tests, 29 expected environment skips,
   zero failures; all 59 CI-control unit tests passed. This is not native host acceptance.
 - [ ] Pass full exact-source qualification and the new isolated native-CI phase.
+  The PR-merge native case passed the actual 1 GiB comparison. The push case
+  failed twice with only a phase label; five focused diagnostic tests now pass,
+  and fixed stage/reason/timing output will expose the next refusal without
+  logging child payloads or changing guards. Actual cause remains unverified.
 - [ ] Capture fresh preservation proofs and measure the actual Benchmark
   recovery before normal successor CD and live 500-row acceptance.
 

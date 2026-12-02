@@ -19,10 +19,9 @@ released package/version has been published by this checkpoint. Source 954dd42 p
 including the carrier build/extract. No code CI failure remains; this README/
 documentation successor gets its own automatic checks. Do not poll.
 
-PP: tradebot-preprod-01, us-east-2a, 2 GiB / 60 GB, last known public IP
-18.119.253.233 (not static), private 172.26.11.9. Host baseline passed earlier;
+PP: tradebot-preprod-01, us-east-2a, 2 GiB / 60 GB, dynamically assigned public IP. Host baseline passed earlier;
 PostgreSQL and app are not installed/qualified. Production remains the separate
-tradebot-analytics-01 at 3.13.133.25, last recorded deployed d56b4a7, legacy
+tradebot-analytics-01, last recorded deployed d56b4a7, legacy
 storage guard 5120 MiB, feeds held, retention/paid AI OFF. These are recorded VM
 findings, not fresh measurements from the PR rewrite. AWS help preference HIGH.
 

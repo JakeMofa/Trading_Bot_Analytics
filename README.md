@@ -19,8 +19,8 @@ and remaining bindings are in the [environment guide](.github/ci/ENVIRONMENTS.md
 | Environment | Code policy | Lightsail instance | Last verified resources/address | Actual application/database state |
 | --- | --- | --- | --- | --- |
 | Local development | Your reviewed feature branch | Your computer | Isolated fixtures | Existing main-baseline application uses SQLite; tests use generated data |
-| PP / preprod / PRT | Permanent `preprod` branch; main controls may also test an exact main candidate | `tradebot-preprod-01`, `us-east-2a` | 2 vCPU, 2 GiB RAM, 60 GB SSD; `18.119.253.233`, private `172.26.11.9` | Host baseline passed. PostgreSQL, candidate app and deployment controller are not installed/qualified yet |
-| Production | Intended release branch `main`, explicit manual promotion only | `tradebot-analytics-01`, `us-east-2` | 2 vCPU, 2 GiB RAM, 60 GB SSD; `3.13.133.25`, private `172.26.2.84` | Last recorded deployed revision `d56b4a7`, legacy SQLite; services active but collection held at the 5,120 MiB DB+WAL guard |
+| PP / preprod / PRT | Permanent `preprod` branch; main controls may also test an exact main candidate | `tradebot-preprod-01`, `us-east-2a` | 2 vCPU, 2 GiB RAM, 60 GB SSD | Host baseline passed. PostgreSQL, candidate app and deployment controller are not installed/qualified yet |
+| Production | Intended release branch `main`, explicit manual promotion only | `tradebot-analytics-01`, `us-east-2` | 2 vCPU, 2 GiB RAM, 60 GB SSD | Last recorded deployed revision `d56b4a7`, legacy SQLite; services active but collection held at the 5,120 MiB DB+WAL guard |
 
 VM state above is the last recorded November 11 inventory, not a live health
 claim. PP's public address is **not static**; recheck it in Lightsail. Disk/SSD
@@ -120,7 +120,7 @@ strict host verification. Example operator user is `ubuntu`; use the actual
 approved identity for your role:
 
 ```sh
-export TRADEBOT_VM_HOST='18.119.253.233'  # replace with verified current PP address
+: "${TRADEBOT_VM_HOST:?Set TRADEBOT_VM_HOST privately to the verified current PP host}"
 export TRADEBOT_SSH_KEY='/absolute/path/to/your/approved-key'
 export TRADEBOT_KNOWN_HOSTS='/absolute/path/to/verified/known_hosts'
 ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \

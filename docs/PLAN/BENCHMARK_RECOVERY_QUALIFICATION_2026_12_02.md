@@ -142,3 +142,19 @@ for978936 watch outbox rows. Original physical identities match. Receipt
 SHA-256`e74c1c97fbfcc13ad9d2d7d3d7346cab0e573271eb06c8d42358a5fcfa1b50c1`.
 This is one preservation scan, not a two-pass recovery or restoration proof.
 No leave, fence, restoration, controller install, CD or collector start occurred.
+
+## Effective quota drift found before OFF
+
+At19:55UTC preleave OFF guard refused before invoking the restricted OFF
+command. Read-only diagnosis pins the failure to stock `_kernel` converting
+`memory.swap.max`: it is`max`, while Docker Memory/MemorySwap both equal1GiB.
+Same original PG container/PID/birth, memory.max1GiB, CPU1, host SwapTotal0
+and actual swap.current0. The drift cause/time is unknown. Prior capture
+checks Docker state and the named receipt but does not inspect this kernel
+swap allowance. Do not interpret it as proof of collector memory pressure.
+
+Keep original failed attempt and guard. Prepare one exact same-value Docker
+quota reconciliation for current1GiB/B16, with same identities, global OFF,
+zero pending, fresh complete custody proof, one-use attempt and literal kernel0
+readback. No PostgreSQL recreation, new authority or memory-limit increase.
+The older512MiB/epoch11 helper is inapplicable. Reconciliation has not run.

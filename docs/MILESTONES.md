@@ -2293,3 +2293,14 @@ Collection remains OFF; retained A/B and all20 older generations remain intact.
  and22 catalog entries equal prior evidence,978936 outbox/0 pending, original
  physical identities retained.208.081s transport /206.705s native. This is a
  single read-only observation; actual recovery/restoration remain unproved.
+
+### December2 — Maintenance preflight catches kernel swap-policy drift
+
+- [x] Preserve refused OFF attempt: failure occurred in read-only guard before
+ sending OFF. Actual kernel swap.max=`max` despite Docker no-swap configuration.
+- [x] Verify same PG identity,1GiB RAM/1CPU, swap.current0 and host SwapTotal0.
+ This is effective-policy drift; no evidence ties it to prior renewal failure.
+- [ ] Qualify exact current1GiB/B16 same-value Docker reconciliation and literal
+ kernel0 readback, then fresh custody/maintenance proofs. Never weaken guard.
+
+No OFF/leave, restart, controller installation or data mutation has occurred.

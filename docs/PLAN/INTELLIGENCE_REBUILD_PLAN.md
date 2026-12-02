@@ -14,6 +14,16 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Maintenance checkpoint19:58UTC:** the reviewed preleave guard refused
+before sending OFF. PostgreSQL retains the same container/PID and Docker
+Memory/MemorySwap=1GiB, but actual Linux memory.swap.max is`max` rather than
+the required0. Swap use and host swap total are both0. This is effective
+resource-policy drift, not observed swapping or attribution for the renewal409.
+Preserve the failed attempt; qualify one same-value Docker quota reconciliation
+and verify literal kernel0 before any new maintenance attempt. No OFF, leave,
+restart, install or data change occurred. Do not relax the guard or reuse the
+older512MiB/epoch11 reconciliation helper against current1GiB/B16.
+
 **Publication checkpoint19:47UTC:** canonical source-run listing recovered,
 #303 merged at92f27718, and fresh create-only publication46955449059 passed.
 Release`v0.2.0-pp.benchmark.20` binds source0d22323f and CI46936413149.

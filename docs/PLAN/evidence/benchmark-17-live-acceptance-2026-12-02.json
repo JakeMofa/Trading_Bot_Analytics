@@ -85,8 +85,6 @@
     "ab_selector_visible": false
   },
   "remaining": [
-    "Pinned 500-row query while collecting",
-    "Aligned resource analysis",
     "Sustained observation beyond 77m25s",
     "72-hour retirement and archive-only history coverage"
   ],
@@ -100,5 +98,353 @@
     "temporary_ssh_rule_removed": true,
     "original_ssh_rules_restored": true,
     "application_changed": false
+  },
+  "history500": {
+    "accepted": true,
+    "controlled_cold_cache": false,
+    "runs": [
+      {
+        "label": "first observed",
+        "observed_utc": "2026-12-02T07:05:45.752246+00:00",
+        "query": {
+          "as_of": "2026-11-28T05:30:00Z",
+          "end": "2026-11-28T05:30:00Z",
+          "limit": 500,
+          "market_id": "2982855",
+          "start": "2026-11-28T05:15:00Z"
+        },
+        "rows": 500,
+        "http_bytes": 547007,
+        "e2e_s": 1.372747,
+        "to_headers_s": 1.167453,
+        "headers_to_body_s": 0.186406,
+        "json_decode_s": 0.005858,
+        "verify_s": 0.012312,
+        "under_4s": true,
+        "response_sha256": "fac7de65b4236f113a81a671203d3be59bac55218848da43ca19e766ae8f1245",
+        "full_ordered_identities_sha256": "6872d0dd6633a601a1497939ffe5e525e97308000b5531b6135457b5fbdde701",
+        "ordered_identity_content_sha256": "80edbad99bbf0dbcc93d176d73dae34f7a6d97692168292f7775e4a6baed35a9",
+        "coverage": {
+          "complete": true,
+          "generation_ids": [
+            "8b7c3058-c10c-4900-89c9-2d7569fca67d"
+          ],
+          "includes_btc_usd_references": true,
+          "meaning": "captured records in generations intersecting the requested receipt-time window",
+          "missing_generations": [],
+          "reasons": [],
+          "tiers": [
+            "local_postgres"
+          ]
+        },
+        "source_counts": {
+          "coinbase": 500
+        }
+      },
+      {
+        "label": "exact repeat",
+        "observed_utc": "2026-12-02T07:13:00.623002+00:00",
+        "query": {
+          "as_of": "2026-11-28T05:30:00Z",
+          "end": "2026-11-28T05:30:00Z",
+          "limit": 500,
+          "market_id": "2982855",
+          "start": "2026-11-28T05:15:00Z"
+        },
+        "rows": 500,
+        "http_bytes": 547007,
+        "e2e_s": 3.160501,
+        "to_headers_s": 2.902077,
+        "headers_to_body_s": 0.245519,
+        "json_decode_s": 0.003605,
+        "verify_s": 0.008848,
+        "under_4s": true,
+        "response_sha256": "fac7de65b4236f113a81a671203d3be59bac55218848da43ca19e766ae8f1245",
+        "full_ordered_identities_sha256": "6872d0dd6633a601a1497939ffe5e525e97308000b5531b6135457b5fbdde701",
+        "ordered_identity_content_sha256": "80edbad99bbf0dbcc93d176d73dae34f7a6d97692168292f7775e4a6baed35a9",
+        "coverage": {
+          "complete": true,
+          "generation_ids": [
+            "8b7c3058-c10c-4900-89c9-2d7569fca67d"
+          ],
+          "includes_btc_usd_references": true,
+          "meaning": "captured records in generations intersecting the requested receipt-time window",
+          "missing_generations": [],
+          "reasons": [],
+          "tiers": [
+            "local_postgres"
+          ]
+        },
+        "source_counts": {
+          "coinbase": 500
+        }
+      }
+    ],
+    "sql_isolated": false,
+    "rpc_benefit_measured": false
+  },
+  "resources": {
+    "first_utc": "2026-12-02T07:05:26.794201+00:00",
+    "last_utc": "2026-12-02T07:15:26.794297+00:00",
+    "samples": 121,
+    "seconds": 600.0,
+    "mem_available_min_mib": 2675.48828125,
+    "host_counter_delta": {
+      "pswpin": 0,
+      "pswpout": 0,
+      "oom_kill": 0,
+      "pgmajfault": 14
+    },
+    "host_psi_us": {
+      "cpu": {
+        "full": 0,
+        "some": 199448218
+      },
+      "memory": {
+        "full": 693413,
+        "some": 1169014
+      },
+      "io": {
+        "full": 9576786,
+        "some": 16044236
+      }
+    },
+    "containers": {
+      "postgres": {
+        "id": "1ace5088ce163a581640c214b9b5e03726a54c3f21602f1e8cbaeabd2f0bf2d3",
+        "pid": 8976,
+        "cpu_max": "100000 100000",
+        "memory_max_bytes": 1073741824,
+        "memory_current_min_bytes": 1002795008,
+        "memory_current_max_bytes": 1073741824,
+        "memory_swap_max_observed_bytes": 0,
+        "cpu.stat_delta": {
+          "usage_usec": 173087255,
+          "core_sched.force_idle_usec": 0,
+          "burst_usec": 0,
+          "user_usec": 106653396,
+          "nr_throttled": 91,
+          "throttled_usec": 1955012,
+          "system_usec": 66433860,
+          "nr_periods": 5999,
+          "nr_bursts": 0,
+          "nice_usec": 0
+        },
+        "memory.events_delta": {
+          "oom_kill": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 74,
+          "high": 0,
+          "low": 0,
+          "max": 6327
+        },
+        "memory.events.local_delta": {
+          "oom_kill": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 74,
+          "high": 0,
+          "low": 0,
+          "max": 6327
+        },
+        "psi_us": {
+          "cpu": {
+            "full": 29231257,
+            "some": 39189905
+          },
+          "memory": {
+            "full": 961511,
+            "some": 1183062
+          },
+          "io": {
+            "full": 12929838,
+            "some": 15138564
+          }
+        },
+        "memory_stat_delta": {
+          "workingset_refault_anon": 0,
+          "workingset_refault_file": 228307,
+          "pgfault": 9024967,
+          "pgmajfault": 6,
+          "pgscan": 437307,
+          "pgsteal": 431277
+        },
+        "memory_stat_last": {
+          "anon": 23089152,
+          "file": 1025245184,
+          "kernel": 24350720
+        },
+        "io_per_device_delta": {
+          "259:0": {
+            "rios": 28360,
+            "dios": 0,
+            "wbytes": 1212608512,
+            "dbytes": 0,
+            "rbytes": 935256064,
+            "wios": 48948
+          }
+        },
+        "io_note": "Per-device counters are not summed; stacked devices may describe the same IO."
+      },
+      "operator": {
+        "id": "825812939fbdac314924f2bdf76114394e0a18013f22d3d3832171a37ca59411",
+        "pid": 3608767,
+        "cpu_max": "25000 100000",
+        "memory_max_bytes": 100663296,
+        "memory_current_min_bytes": 59338752,
+        "memory_current_max_bytes": 63213568,
+        "memory_swap_max_observed_bytes": 0,
+        "cpu.stat_delta": {
+          "usage_usec": 91988192,
+          "core_sched.force_idle_usec": 0,
+          "burst_usec": 0,
+          "user_usec": 83443218,
+          "nr_throttled": 2229,
+          "throttled_usec": 143992441,
+          "system_usec": 8544974,
+          "nr_periods": 5977,
+          "nr_bursts": 0,
+          "nice_usec": 0
+        },
+        "memory.events_delta": {
+          "oom_kill": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0,
+          "high": 0,
+          "low": 0,
+          "max": 0
+        },
+        "memory.events.local_delta": {
+          "oom_kill": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0,
+          "high": 0,
+          "low": 0,
+          "max": 0
+        },
+        "psi_us": {
+          "cpu": {
+            "full": 94273576,
+            "some": 99458639
+          },
+          "memory": {
+            "full": 0,
+            "some": 0
+          },
+          "io": {
+            "full": 0,
+            "some": 0
+          }
+        },
+        "memory_stat_delta": {
+          "workingset_refault_anon": 0,
+          "workingset_refault_file": 0,
+          "pgfault": 43696,
+          "pgmajfault": 0,
+          "pgscan": 0,
+          "pgsteal": 0
+        },
+        "memory_stat_last": {
+          "anon": 57626624,
+          "file": 126976,
+          "kernel": 2506752
+        },
+        "io_per_device_delta": {
+          "259:0": {
+            "rios": 0,
+            "dios": 0,
+            "wbytes": 0,
+            "dbytes": 0,
+            "rbytes": 0,
+            "wios": 0
+          }
+        },
+        "io_note": "Per-device counters are not summed; stacked devices may describe the same IO."
+      },
+      "api": {
+        "id": "dc37296871bcd654eab22d2033c79ac4615a6bf29efb3a5f00df25ed68670458",
+        "pid": 3608856,
+        "cpu_max": "50000 100000",
+        "memory_max_bytes": 201326592,
+        "memory_current_min_bytes": 57008128,
+        "memory_current_max_bytes": 73367552,
+        "memory_swap_max_observed_bytes": 0,
+        "cpu.stat_delta": {
+          "usage_usec": 111252605,
+          "core_sched.force_idle_usec": 0,
+          "burst_usec": 0,
+          "user_usec": 103946297,
+          "nr_throttled": 1324,
+          "throttled_usec": 85532615,
+          "system_usec": 7306308,
+          "nr_periods": 5971,
+          "nr_bursts": 0,
+          "nice_usec": 0
+        },
+        "memory.events_delta": {
+          "oom_kill": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0,
+          "high": 0,
+          "low": 0,
+          "max": 0
+        },
+        "memory.events.local_delta": {
+          "oom_kill": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0,
+          "high": 0,
+          "low": 0,
+          "max": 0
+        },
+        "psi_us": {
+          "cpu": {
+            "full": 62928579,
+            "some": 67879937
+          },
+          "memory": {
+            "full": 0,
+            "some": 0
+          },
+          "io": {
+            "full": 0,
+            "some": 320
+          }
+        },
+        "memory_stat_delta": {
+          "workingset_refault_anon": 0,
+          "workingset_refault_file": 0,
+          "pgfault": 502616,
+          "pgmajfault": 0,
+          "pgscan": 0,
+          "pgsteal": 0
+        },
+        "memory_stat_last": {
+          "anon": 56537088,
+          "file": 208896,
+          "kernel": 2322432
+        },
+        "io_per_device_delta": {
+          "259:0": {
+            "rios": 3,
+            "dios": 0,
+            "wbytes": 0,
+            "dbytes": 0,
+            "rbytes": 49152,
+            "wios": 0
+          }
+        },
+        "io_note": "Per-device counters are not summed; stacked devices may describe the same IO."
+      }
+    },
+    "scope": "Kernel/cgroup observation only: no SQL or collector/ACK state. Samples start after ON; observed continuity is process identity, not proof of feed receipt.",
+    "source_sha": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+    "raw_sha256": "c4caf12c727fb661f3a6f158021a06023644517e7afe75e6b0259877d0e10de1",
+    "observer_completed": true
   }
 }

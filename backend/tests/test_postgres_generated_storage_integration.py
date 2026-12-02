@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from postgres.config import Settings
 from postgres.connection import connect,connect_migrator
+from postgres.domain import utcnow
 from postgres.lifecycle import LifecycleRepository
 from postgres.archive_codec import ArchiveIntegrityError,ArchiveLimit,ArchiveUnavailable,encoded,sha256
 from postgres import generated_storage as target
@@ -143,8 +144,11 @@ class GeneratedStorageIntegration(unittest.TestCase):
         for _ in range(8):
             target.drain(repo)
             store.require_generated_headroom()
-            for event in generated_events():store.ingest(event)
-            worker=CalculationWorker(store);worker.discover_once()
+            # Exercise storage, not a race with the wall-clock market boundary.
+            # One decision time binds the seed, discovery and calculation.
+            now=utcnow()
+            for event in generated_events(now):store.ingest(event)
+            worker=CalculationWorker(store,clock=lambda:now);worker.discover_once()
             self.assertIsNotNone(worker.calculate_once())
             self.assertLessEqual(state('generated-pp',include_ack=False)['pending'],10000)
         self.assertEqual(state('pp-live-generated-storage-ci',include_ack=True),live_before)

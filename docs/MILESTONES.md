@@ -13,10 +13,26 @@
   byte for byte (Coinbase, Robinhood, Polymarket WebSocket).
 - [x] Visually confirm all three BTC cards, current book, countdown and predictions
   on the live dashboard at 07:09:51 UTC, without an A/B selector.
-- [ ] Complete pinned 500-row history acceptance while collecting.
-- [ ] Complete aligned CPU/RAM/I/O and feed/ACK measurements.
+- [x] Read identical pinned 500 local-A BTC reference rows while B collects:
+  1.373 / 3.161 s including verification, 547,007 bytes, baseline-identical.
+  SQL/API/tunnel time is combined; no hosted RPC benefit measured.
+- [x] Complete 10-minute/121-sample resource observation: minimum 2675.49 MiB
+  available, no swap/OOM, same PG/operator/API processes; ACKs succeeded during
+  measured CPU quota pressure. No historical-cause claim or quota change.
+- [x] Reproduce a generated-fixture clock race: expiry between calculation and
+  forecast correctly returns no prediction. Capture one time per repeated
+  storage iteration and retain an expiry/no-save regression; all 3 focused
+  tests pass on disposable PostgreSQL 17. Exact CI's failed iteration was not
+  timestamped, so reproduction is not proof of that run's cause.
+- [ ] Pass exact source CI for this fixture-only correction; do not redeploy
+  the live collector for documentation/test changes.
 - [ ] Observe beyond 77m25s (08:19 UTC target), retain healthy collection; do not
   equate this checkpoint with successful 72-hour retirement.
+
+- [ ] Before B reaches 72h, qualify complete archive readback, cold normalized
+  history/prediction replay and remaining-ledger disk retention. With raw
+  retirement OFF and old watch A occupied, the next switch safely stops with
+  `other_slot_not_retired`; indefinite rotation is not accepted.
 
 [Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--benchmark-17-collecting-live-acceptance-in-progress).
 

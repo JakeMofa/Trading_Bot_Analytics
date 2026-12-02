@@ -379,6 +379,27 @@ class ApiTests(unittest.TestCase):
 
 
 class WorkerTests(unittest.TestCase):
+    def test_expiry_between_calculation_and_forecast_never_saves(self):
+        at=NOW.replace(minute=14,second=59,microsecond=900000)
+        market,price,candles=inputs(at)
+        def store():
+            value=MagicMock()
+            value.active_market.return_value=market
+            value.inputs.return_value=(price,candles)
+            value.save_calculation.return_value='saved-snapshot'
+            return value
+        fixed=store()
+        worker=CalculationWorker(fixed,clock=lambda:at)
+        worker.discover_once()
+        self.assertEqual(worker.calculate_once(),'saved-snapshot')
+        fixed.save_calculation.assert_called_once()
+        expired=store()
+        clock=iter((at,at+timedelta(milliseconds=50),at+timedelta(milliseconds=101)))
+        worker=CalculationWorker(expired,clock=lambda:next(clock))
+        worker.discover_once()
+        self.assertIsNone(worker.calculate_once())
+        expired.save_calculation.assert_not_called()
+
     def test_discovery_is_independent_of_serial_calculation(self):
         class Worker(CalculationWorker):
             def __init__(self):

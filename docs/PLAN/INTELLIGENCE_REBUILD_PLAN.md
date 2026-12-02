@@ -46,11 +46,22 @@ or a completed 72-hour rotation.
   WebSocket book, official target, countdown, live estimate and last saved
   prediction were visible. Coinbase was 1 s old; Polymarket book 0 s;
   Robinhood receipt 0 s. No A/B selector is shown on the user dashboard.
-- [ ] Finish the same pinned 500-row history query while collecting, including
-  ordered identity/value hashes and the four-second end-to-end target.
-- [ ] Align kernel/cgroup observations with actual quote, ACK and query times.
-  Early samples show CPU quota throttling and PostgreSQL file-cache reclaim;
-  neither alone proves the historical ownership timeout's cause.
+- [x] Read the same pinned 500 rows while B collects: **1.373 s** first
+  observed and **3.161 s** repeat, including verification; both responses
+  match the November 28 baseline byte-for-byte (**547,007 bytes**). These
+  are Coinbase BTC reference events in retained local A, not 500 hosted
+  book messages. Request-to-headers was 1.167 / 2.902 s, body transfer
+  0.186 / 0.246 s, decode 0.006 / 0.004 s and verification 0.012 / 0.009 s.
+  SQL/API/tunnel time overlaps before headers and is not isolated. This
+  local-page pass does not justify a hosted RPC or prove archive-only reads.
+- [x] Complete 121 resource samples over 07:05:26–07:15:26 UTC: same
+  PostgreSQL/operator/API processes, minimum **2675.49 MiB available**,
+  zero swap/OOM. Operator 0.25-CPU quota shows 94.274 s CPU-full PSI over
+  600 s; API 0.5 CPU shows 62.929 s. PostgreSQL's 1 GiB is mostly file
+  cache, with reclaim and 0.962 s memory-full PSI. Fresh ACKs succeeded
+  during measured pressure. These counters do not isolate each query
+  phase or establish the historical ownership timeout's cause; no live
+  quota/cache changes were made.
 - [ ] Observe beyond the earlier 77m25s failure, through at least **08:19 UTC**
   (02:19 Central), before claiming this sustained checkpoint. Leave the
   healthy collector running afterward. Actual 72-hour retirement and
@@ -59,6 +70,27 @@ or a completed 72-hour rotation.
 [Sanitized .17 acceptance evidence](evidence/benchmark-17-live-acceptance-2026-12-02.json).
 The prior checkpoint below is historical; its OFF status no longer describes
 this installed release.
+
+### Gate before indefinite 72-hour rotation
+
+The current watch has sealed A and collecting B. Raw retirement remains OFF.
+At `B.started_at + 72 hours`, an occupied, nonretired watch A causes
+`other_slot_not_retired`: collection is disabled and its lease cleared while
+both generations are preserved. This is approximately December 5 at 07:01 UTC;
+the precise deadline must use B's catalog timestamp, not this rounded estimate.
+The 20 retained generations of other origins do not consume these watch slots.
+
+Before enabling recurring retirement, finish the linked
+[long-window qualification](LONG_WINDOW_QUALIFICATION.md): complete real-scale
+raw and structured readback under concurrent collection; stable hosted versions
+and permissions through local removal; identical normalized history and saved
+predictions from cold storage; deterministic replay using exact decision-time
+inputs; disk budgeting for acknowledged outbox, protected inputs, predictions
+and deduplication records that remain after a raw partition is removed.
+The generated 195-page resumable test is offline evidence, not live removal
+permission. The earlier hosted 500-envelope test (3.852 / 2.715 s) and this
+local 500-row pass support retaining the present query path; an RPC is not
+justified without a representative slow cold read and avoidable round-trip cost.
 
 ## December 1, 2026 — Dashboard restored; memory profile in qualification
 

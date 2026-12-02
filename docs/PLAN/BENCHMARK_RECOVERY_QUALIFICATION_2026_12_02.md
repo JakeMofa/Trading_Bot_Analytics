@@ -248,3 +248,24 @@ Fresh post-restoration capture is running. Installation still requires strict
 full11/22 POST equality, original4 CIDs with new processes, current PG, fresh
 POST≤900 and exact durable snapshot/result lineage. No controller installation,
 CD, collector ON or72-hour acceptance is implied.
+
+## Successful second POST, installation and identity
+
+Original POST command exited remotely2; the local wrapper failed to save
+its response. Cause is unobserved. Both that claim and forensic failure
+record9621c4da are immutable. The separately recorded second read produced
+actual accepted POST41c8e7f784815c004bb494d108cd23cf1283177d7ae0c20d7c71b1dd4bfd3dd3
+at20:56:11UTC;189.935s transport. Stock qualifier verified full11/22 equality,
+same original PG8976, same four app CIDs with new PIDs/starts and restart0.
+The installer explicitly pins both attempts and uses only this positive
+second capture; no relabeling or arbitrary replacement input is accepted.
+
+Reviewed installer8a075b4c staged/launched once and durable resultc6122265
+passed. Existing forced-key restricted identity independently passedfe809afa,
+proving installed20760890 and1200/480/1710. Benchmark environment controller
+pin read back20760890; no production setting changed.
+
+Normal CD46970126418 for exact.20/source0d22323 passed hosted preflight and
+queued private deploy143782334300. One normal generated-only permit is armed,
+expiry21:38UTC. Fresh verified runner is prepared but not yet registered.
+No new application acceptance or collector ON is implied.

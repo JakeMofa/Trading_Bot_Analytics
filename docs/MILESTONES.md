@@ -2344,3 +2344,11 @@ No OFF/leave, restart, controller installation or data mutation has occurred.
  processes; then exact install/identity/CD and live acceptance before ON.
 
 [Actual recovery evidence](PLAN/evidence/benchmark-real-recovery-rehearsal-2026-12-02.json).
+
+- [x] Actual second POST41c8e7f7 passed full11/22, original PG and same four
+ CIDs with restarted processes. First refused capture/error-response loss is
+ preserved separately; its cause remains unknown.
+- [x] Install20760890, verify restricted identityfe809afa and read back
+ Benchmark environment pin. Normal.20 CD46970126418 preflight PASS.
+- [ ] Supply one reviewed ephemeral private runner to queued deploy, verify
+ exact CD/current data/readiness, then admit collector with fresh production OFF.

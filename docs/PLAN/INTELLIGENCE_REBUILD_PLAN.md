@@ -14,6 +14,17 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Controller installed and identity verified.** New20760890 controller
+passed durable install and restricted-key identity checks with1200/480/1710
+policy. The second POST capture41c8e7f7 matched all11/22 and same original
+PG; all four application containers have new restored processes. The first
+POST command refused and its error response was lost by the local wrapper;
+its cause remains unknown and its separate failed attempt is preserved.
+No failed capture was substituted for the successful second observation.
+Benchmark environment controller pin now matches20760890. Normal.20 CD
+46970126418 preflight passed and private deploy is queued. Collector remains
+OFF; application release/live acceptance are not yet complete.
+
 **Actual recovery rehearsal: PASS.** Complete fenced-inventory recovery
 317.771s and stock pre-DDL restoration143.192s both cleared384s targets and
 480s hard clocks. Preparation137.787s; serial rehearsal total598.757s.

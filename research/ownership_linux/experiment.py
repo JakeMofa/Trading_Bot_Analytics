@@ -23,10 +23,18 @@ def worker(case):
     from postgres.watch_connections import SessionBudget
     from postgres.shared_read_connection import SharedReadConnection
     from postgres.lifecycle import LifecycleRepository
+    from postgres.operator_runtime import _owner_reader
+    from postgres.live_diagnostics import LiveDiagnostic,OwnershipConnectionLimit
+    from postgres.live_supervisor import run_bounded
+    import postgres.live_supervisor as supervisor
+    import postgres.ownership_probe as ownership
+    from unittest.mock import patch
     from postgres.feed_controls import desired_feeds
     from postgres.ownership_probe import OwnershipProbe,submit_ownership
     reader=SharedReadConnection(SessionBudget('host=pg user=tradebot_reader dbname=tradebot_pp','tradebot_reader',1))
-    repo=LifecycleRepository(lambda:reader.open(readonly=True))
+    repo=_owner_reader(None,watch_ownership=True,reader=reader)
+    supervisor_mode=case.startswith('supervisor_')
+    stress_case=case.removeprefix('supervisor_')
     store=SimpleNamespace(origin=ORIGIN,read_login='tradebot_reader',settings=SimpleNamespace(environment='preprod',data_mode='pp_live'),connection=lambda ro:reader.open(readonly=ro))
     initial=self_counters();stop=threading.Event();stress=[];scan=[];processes=[]
     def burn():
@@ -39,10 +47,10 @@ def worker(case):
                 for _ in range(2):
                     t=time.monotonic();db.execute('SELECT sum(octet_length(md5(payload))) FROM public.working_set').fetchone();scan.append({'elapsed_s':time.monotonic()-t,'complete':True})
         except Exception:scan.append({'complete':False,'category':'scan_failure'})
-    if case=='cpu_threads':
+    if stress_case=='cpu_threads':
         for _ in range(3):
             t=threading.Thread(target=burn);t.start();stress.append(t)
-    if case=='cpu_processes':
+    if stress_case=='cpu_processes':
         for _ in range(2):processes.append(subprocess.Popen([sys.executable,'-c','while True: sum(i*i for i in range(10000))'],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
     if case.startswith('pg_pressure'):
         t=threading.Thread(target=scan_work);t.start();stress.append(t)
@@ -50,7 +58,7 @@ def worker(case):
         rows=[]
         for i in range(12):
             probe=OwnershipProbe();cpu=[]
-            def owns():
+            def owns(cpu=cpu):
                 start=time.thread_time_ns()
                 try:return repo.owns_collector(ORIGIN,SESSION)
                 finally:cpu.append((time.thread_time_ns()-start)/1e6)
@@ -72,7 +80,43 @@ def worker(case):
             except Exception:row['auxiliary']='bounded_read_failure'
             rows.append(row);await asyncio.sleep(.25)
         return {'case':case,'attempts':rows}
-    try:r=asyncio.run(run())
+    async def run_supervisor():
+        rows=[]
+        for i in range(5):
+            probes=[];native=[];source_opened=[];stop_trial=asyncio.Event()
+            class TracedProbe(OwnershipProbe):
+                def __init__(self):super().__init__();probes.append(self)
+            def exact_owner(native=native):
+                entry={'callback':len(native),'started':time.monotonic()};native.append(entry)
+                cpu=time.thread_time_ns()
+                try:
+                    value=repo.owns_collector(ORIGIN,SESSION);entry['result']='true' if value is True else 'false';return value
+                except Exception as error:
+                    state=getattr(error,'sqlstate',None)
+                    entry['failure_category']=('capacity' if isinstance(error,OwnershipConnectionLimit) else 'postgres' if isinstance(error,psycopg.Error) else 'timeout' if isinstance(error,TimeoutError) else 'runtime' if isinstance(error,RuntimeError) else 'other')
+                    entry['sqlstate']=state if isinstance(state,str) and len(state)==5 and state.isalnum() else None
+                    current=ownership._current.get();entry['failure_phase']=current.phase if current else None
+                    raise
+                finally:entry['finished']=time.monotonic();entry['thread_cpu_ms']=(time.thread_time_ns()-cpu)/1e6
+            async def stub_source(*args,**kwargs):
+                source_opened.append(time.monotonic());stop_trial.set();await stop_trial.wait()
+            start=time.monotonic();row={'trial':i,'native_callbacks':native,'would_open_sources':False}
+            with patch.object(supervisor,'OwnershipProbe',TracedProbe):
+                try:
+                    row['result']=await run_bounded(store,None,stop_trial,owner_check=exact_owner,
+                        disable_collector=lambda:{'collector_enabled':False},max_seconds=3,
+                        coinbase=stub_source,market=stub_source,candles=stub_source)
+                except LiveDiagnostic as error:row['result']=error.code
+                except Exception:row['result']='unclassified_supervisor_failure'
+            row['elapsed_ms']=(time.monotonic()-start)*1000;row['would_open_sources']=bool(source_opened)
+            row['probes']=[{'attempts':probe.attempts,'phase_ms':{k:v*1000 for k,v in probe.times.items()}} for probe in probes]
+            try:
+                status,prefs=await asyncio.gather(asyncio.to_thread(repo.collector_state,ORIGIN),asyncio.to_thread(desired_feeds,store))
+                row['status_owned']=status['collector_enabled'];row['preferences']=prefs
+            except Exception:row['auxiliary']='bounded_read_failure'
+            rows.append(row);await asyncio.sleep(.25)
+        return {'case':case,'trials':rows,'scope':'actual_run_bounded_stub_sources_no_ingest_no_durable_DB_mutation'}
+    try:r=asyncio.run(run_supervisor() if supervisor_mode else run())
     finally:
         stop.set()
         for process in processes:process.terminate()
@@ -101,7 +145,7 @@ def kernel(cid):
     fields=('cpu.max','cpu.stat','cpu.pressure','memory.current','memory.max','memory.events.local','memory.stat','memory.pressure','io.stat','io.pressure')
     return {'pid':pid,'start_ticks':(proc/'stat').read_text().rsplit(')',1)[1].split()[19], 'cgroup_inode':base.stat().st_ino,**{key:(base/key).read_text()[:16384] for key in fields}}
 
-def orchestrate(output):
+def orchestrate(output,targeted=False):
     if os.environ.get('GITHUB_ACTIONS')!='true' or sys.platform!='linux' or os.geteuid()!=0:raise RuntimeError('isolated root Linux CI required')
     if os.path.lexists('/etc/tradebot/preprod-host.json'):raise RuntimeError('real host forbidden')
     token='owner-signature-'+uuid.uuid4().hex[:12];network=token+'-network';pg=token+'-pg';client=token+'-client';image=token+':generated'
@@ -122,8 +166,10 @@ INSERT INTO ops.writer_state VALUES('{ORIGIN}','33333333-3333-4333-8333-33333333
 CREATE TABLE ops.worker_checkpoints(origin_id text,worker text,cursor jsonb); CREATE ROLE tradebot_reader LOGIN CONNECTION LIMIT 4; GRANT USAGE ON SCHEMA ops TO tradebot_reader; GRANT SELECT ON ALL TABLES IN SCHEMA ops TO tradebot_reader;
 CREATE TABLE working_set(id int,payload text) WITH (autovacuum_enabled=false,toast.autovacuum_enabled=false); ALTER TABLE working_set ALTER COLUMN payload SET STORAGE EXTERNAL;
 INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1,60000)g; ANALYZE working_set; CHECKPOINT;"""
+        if targeted:sql=sql.split('CREATE TABLE working_set')[0]
         cmd(['docker','exec',pg,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','tradebot_pp','-c',sql],90)
-        for case in ('control_512','cpu_processes','cpu_threads','pg_pressure_512','pg_pressure_1g'):
+        cases=('supervisor_control_512','supervisor_cpu_processes','supervisor_cpu_threads') if targeted else ('control_512','cpu_processes','cpu_threads','pg_pressure_512','pg_pressure_1g')
+        for case in cases:
             if case=='pg_pressure_1g':cmd(['docker','update','--memory','1g','--memory-swap','1g',pg])
             cmd(['docker','create','--name',client,'--network',network,'--memory','192m','--memory-swap','192m','--cpus','.25','--pids-limit','64','--label','generated.owner='+token,image,'python','research/ownership_linux/experiment.py','--worker',case])
             pg_before=kernel(pg);samples=[];done=threading.Event()
@@ -160,9 +206,9 @@ INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1
             if observed.returncode==0 and observed.stdout.strip()==token:subprocess.run(['docker',kind,'rm',name],capture_output=True,timeout=15)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--worker');p.add_argument('--output',type=Path,default=Path('ownership-signatures.json'));a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--worker');p.add_argument('--targeted',action='store_true');p.add_argument('--output',type=Path,default=Path('ownership-signatures.json'));a=p.parse_args()
     if a.worker:
         try:worker(a.worker)
         except BaseException as error:
             print(json.dumps({'case':a.worker,'worker_failure':'timeout' if isinstance(error,TimeoutError) else 'generated_worker_error'}));raise
-    else:orchestrate(a.output)
+    else:orchestrate(a.output,a.targeted)

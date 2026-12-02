@@ -1,0 +1,45 @@
+{
+  "scope": "Dashboard background subscription containment; generated loopback measurement",
+  "implemented": "Close hidden-tab EventSource, reconnect once visible, ignore callbacks from replaced connection",
+  "collector_or_database_behavior_changed": false,
+  "live_benchmark_deployed": false,
+  "visible_cadence_changed": false,
+  "measured_on_live_pp": false,
+  "test_shape": "single local Uvicorn, synthetic refreshed current quote/price/calculation market snapshot at 10Hz, four-second samples, real HTTP/SSE sockets; application producer + response CPU excludes clients/PG",
+  "generated_stock_mean_cores": {
+    "0": 0.00951,
+    "1": 0.01576,
+    "3": 0.03055,
+    "8": 0.06621
+  },
+  "modeled_three_to_one_cores_saved": 0.01479,
+  "live_savings_unknown": true,
+  "other_prototypes_not_shipped": [
+    "shared timed frame fanout",
+    "coalesce duplicate ownership status poll"
+  ],
+  "browser_test": {
+    "file": "backend/tests/test_dashboard_visibility_browser.py",
+    "real_chromium_http_eventsource": true,
+    "visibility_signal_injected": true,
+    "hidden_socket_closed": true,
+    "hidden_requests_over_5_seconds": 0,
+    "current_market_after_resume": true,
+    "old_target_cleared_to_pending": true,
+    "stale_reference_labeled": true,
+    "independent_received_saved_archived_counters": true,
+    "visible_fresh_quote_within_5s": true,
+    "superseded_callback_ignored": true
+  },
+  "root_validation": {
+    "required_browser_cases": 2,
+    "elapsed_s": 9.091,
+    "skips": 0,
+    "release_package_tests": 14,
+    "ci_requires_all_browser_cases_without_skips": true
+  },
+  "limits": [
+    "Small generated measurement does not reproduce all live API CPU cost.",
+    "No live throughput or 72-hour capacity claim."
+  ]
+}

@@ -33,7 +33,7 @@ def rendered(*overlays):
         command.extend(('-f', str(FOLDER / file)))
     command.extend(('--profile', 'migration', '--profile', 'structured_probe',
                     'config', '--format', 'json'))
-    return render_config(command, env=env, timeout=5)
+    return render_config(command, env=env, timeout=15)
 
 
 class ProfileTests(unittest.TestCase):

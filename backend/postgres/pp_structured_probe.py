@@ -29,7 +29,7 @@ OFF_FLAGS = ('ENABLE_SUPABASE_SYNC', 'ENABLE_LOCAL_RETENTION',
              'TRADEBOT_RETIREMENT_ENABLED')
 
 
-def check_environment(environ: dict[str, str], *, recurring=False, origin_id=ORIGIN) -> None:
+def check_environment(environ: dict[str, str], *, recurring=False, origin_id=ORIGIN):
     from .cloud_origin_binding import cloud_binding
     cloud_binding(origin_id)
     if origin_id != ORIGIN:
@@ -51,6 +51,16 @@ def check_environment(environ: dict[str, str], *, recurring=False, origin_id=ORI
     if environ.get('TRADEBOT_DATABASE_DSN_FILE') != str(LOCAL_DSN) or \
             environ.get('TRADEBOT_DATABASE_DSN'):
         raise LifecycleHold('exact local lifecycle credential file required')
+    from .cloud_origin_binding import DISPLAY_ORIGIN, WatchRecurringPage
+    setting = environ.get('TRADEBOT_PP_WATCH_PAGE_100', 'false')
+    if setting == 'false':
+        return None
+    if (setting != 'true' or not recurring or origin_id != DISPLAY_ORIGIN
+            or environ.get('TRADEBOT_PP_RETAIN_REVISIONS') != 'true'
+            or environ.get('TRADEBOT_PP_SYNC_BARRIERS') != 'true'
+            or environ.get('TRADEBOT_PP_REUSE_HISTORY_SESSION') != 'true'):
+        raise LifecycleHold('100-row page requires the revision-retaining recurring Benchmark watch profile')
+    return WatchRecurringPage.UP_TO_100
 
 
 def retain_revisions(environ):

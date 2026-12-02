@@ -1,3 +1,27 @@
+## December 2 — Burst containment: inactive archive experiment and AWS baseline
+
+- [x] Merge sustained .17 checkpoint and generated-clock fixture correction in
+  #290 (`7d6e4fd`), full exact source/merge checks passed; post-merge CI passed.
+- [x] Independently verify current operator remains .25 CPU at 08:41:57 UTC.
+- [x] Read AWS hardware (2 vCPU/4 GiB/80 GiB) and CPU/burst metrics: credits
+  99.599%→91.034% at 07:00–08:45 UTC; not exhausted, but sustainable-CPU
+  qualification remains necessary before 72 hours.
+- [x] Implement an inactive exact-watch 100-row option, preserving other 50/25
+  paths and all byte/request/time/verification/ownership limits. No overlay enables it.
+- [x] Root passes 51 focused tests/zero skips including real local PG17 retry,
+  mutable revisions and independent 101-record verification. CI can skip the
+  native fixture when PG17 binaries are absent; manual proof is recorded separately.
+- [x] Characterize 1,200 identical synthetic rows on two local databases:
+  25→17 pages; ~2.4% elapsed gain, worse per-page p95. No WAN/live win claimed.
+- [ ] Pass full source CI and independent final review, then merge inactive option.
+- [ ] Profile collector per-event work and competing API work. Feed connection
+  reuse is already deployed; preserve the shared six-plus-two app connection budget.
+- [ ] Qualify CPU .25/.5 and any archive activation with matched workload,
+  stable ownership and backlog/freshness/credit measurements. No live quota,
+  worker image or instance purchase has been made from these offline results.
+
+[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--benchmark-17-collecting-live-acceptance-in-progress).
+
 ## December 2 — Benchmark .17 live acceptance
 
 - [x] Merge recovery, ownership controls and test-only evidence; qualify exact

@@ -32,6 +32,20 @@ class ExactOutboxPage(unittest.TestCase):
                 VALUES(%s,%s,'core.predictions',%s,%s,%s,now()) RETURNING *""",
                 (self.origin,self.generation,str(key),'a'*64,Jsonb(payload))).fetchone()
 
+    def test_watch_page_row_and_byte_limits_apply_independently(self):
+        limit = 256 * 1024
+        rows = [self.put(i, {'pad': 'x' * 128}) for i in range(101)]
+        self.assertEqual(self.repo.outbox(self.generation, 100, limit), rows[:100])
+        fits = len(encoded([envelope(r) for r in rows[:99]]))
+        self.assertEqual(self.repo.outbox(self.generation, 100, fits), rows[:99])
+        self.assertEqual(self.repo.outbox(self.generation, 100, fits - 1), rows[:98])
+        self.repo.acknowledge(self.generation, rows[:100])
+        self.assertEqual(self.repo.outbox(self.generation, 100, limit), rows[100:])
+        self.repo.acknowledge(self.generation, rows[100:])
+        self.put('oversized', {'pad': 'x' * limit})
+        with self.assertRaises(ArchiveLimit):
+            self.repo.outbox(self.generation, 100, limit)
+
     def test_exact_bytes_ids_full_rows_and_retry_through_ack(self):
         rows=[self.put(i,{'raw':'x'*4000,'unicode':'𝄞, " : 中文 ☀'}) for i in range(57)]
         fits=len(encoded([envelope(r) for r in rows[:30]]))

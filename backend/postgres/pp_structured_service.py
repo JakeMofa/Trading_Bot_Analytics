@@ -5,7 +5,7 @@ import signal
 import threading
 import time
 
-from .cloud_origin_binding import TRIAL_ORIGIN, STRUCTURED_ORIGINS, cloud_binding
+from .cloud_origin_binding import TRIAL_ORIGIN, STRUCTURED_ORIGINS, WatchRecurringPage, cloud_binding
 from .cloud_runtime_profile import selected_cloud_origin,cloud_files,require_trial_files
 from .archive_codec import ArchiveIntegrityError, ArchiveLimit, ArchiveUnavailable
 from .connection import connect
@@ -30,7 +30,7 @@ def synchronized_batches_requested(environ, *, origin, retain_revisions):
     return value == 'true'
 
 
-def failure_context(error):
+def failure_context(error, page_rows):
     phase = getattr(error, 'structured_phase', None)
     if phase not in ('local_prepare', 'cloud_import', 'cloud_readback',
                      'local_ack', 'after_local_ack'):
@@ -40,12 +40,12 @@ def failure_context(error):
     if (isinstance(page, tuple) and len(page) == 3 and
             all(type(value) is int for value in page)):
         first, last, count = page
-        if 0 < first <= last and 1 <= count <= RECURRING_LIMITS.max_cycle_rows:
+        if 0 < first <= last and 1 <= count <= page_rows:
             result.update(first_outbox_id=first, last_outbox_id=last, page_rows=count)
     return result
 
 
-def supervise(page, stop, emit):
+def supervise(page, stop, emit, page_rows=RECURRING_LIMITS.max_cycle_rows):
     delay = 1
     while not stop.is_set():
         start = time.monotonic()
@@ -55,14 +55,14 @@ def supervise(page, stop, emit):
             # A replay uses the same durable outbox page and verifies any
             # receipts already committed remotely before local ACK.
             emit(dict(status='retry', reason='archive_unavailable', delay_seconds=delay,
-                      **failure_context(error)))
+                      **failure_context(error, page_rows)))
             stop.wait(delay)
             delay = min(60, delay * 2)
             continue
         except Exception as error:
             reason = {ArchiveIntegrityError: 'archive_integrity',
                       ArchiveLimit: 'archive_limit'}.get(type(error), 'structured_page_failed')
-            emit(dict(status='hold', reason=reason, **failure_context(error)))
+            emit(dict(status='hold', reason=reason, **failure_context(error, page_rows)))
             return 1
         delay = 1
         count = result['acknowledged']
@@ -84,7 +84,9 @@ def main():
     reuse = False
     try:
         origin=selected_cloud_origin(os.environ)
-        check_environment(os.environ, recurring=True,origin_id=origin)
+        experiment = check_environment(os.environ, recurring=True,origin_id=origin)
+        limits = experiment if experiment is WatchRecurringPage.UP_TO_100 else RECURRING_LIMITS
+        page_rows = experiment.value if experiment is WatchRecurringPage.UP_TO_100 else RECURRING_LIMITS.max_cycle_rows
         require_trial_files(os.environ,origin,structured=True)
         files=cloud_files(origin)
         reuse = session_reuse_requested(os.environ)
@@ -111,17 +113,20 @@ def main():
             return HistoryV2PostgresTransport(remote, origin_id=origin,
                 generation_id=generation, expected_database='postgres',
                 expected_role=cloud_binding(origin).writer_role, retain_revisions=capture,
-                sync_barriers=synchronized)
+                sync_barriers=synchronized,
+                **({'watch_profile': experiment} if experiment is WatchRecurringPage.UP_TO_100 else {}))
 
         def page():
             return drain_bounded(repo, transport, execute=True,
-                                 limits=RECURRING_LIMITS,origin_id=origin)
+                                 limits=limits,origin_id=origin)
 
-        emit(dict(status='structured_worker_modes', sync_barriers=synchronized,
-                  session_reuse=reuse))
+        modes = dict(status='structured_worker_modes', sync_barriers=synchronized, session_reuse=reuse)
+        if experiment is WatchRecurringPage.UP_TO_100:
+            modes['max_page_rows'] = page_rows
+        emit(modes)
         # Both host controllers consume this exact historical one-field marker.
         emit(dict(status='structured_worker_ready'))
-        return supervise(page, stop, emit)
+        return supervise(page, stop, emit, page_rows)
     except Exception:
         emit(dict(status='hold', reason='structured_startup_failed'))
         return 1

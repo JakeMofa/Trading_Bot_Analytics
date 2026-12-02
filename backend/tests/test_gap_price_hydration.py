@@ -159,6 +159,8 @@ class GapPriceHTTPTests(unittest.TestCase):
         if not shutil.which('node'):self.skipTest('dashboard JS requires Node.js')
         tick=re.search(r'    function tick\(\) \{.*?\n    \}',source,re.S).group()
         accept=re.search(r'    function acceptState\(state\) \{.*?\n    \}',source,re.S).group()
+        helpers='\n'.join(re.search(r'    function '+name+r'\(.*?\n    \}',source,re.S).group()
+                          for name in ('currentEnsemble','researchHoldDirection'))
         formatters='\n'.join(re.findall(r'    const (?:money|pct|cents|age) = .*?;',source))
         script='''let latest,serverEpochMs,syncAt,lastError,chartData={};
 const savedModels={},savedContext={},out={};
@@ -167,7 +169,7 @@ const byId=()=>({className:'',dataset:{}});
 const serverNowMs=()=>serverEpochMs;
 const ageOf=value=>value ? Math.max(0,(serverEpochMs-Date.parse(value))/1000) : null;
 const clearCountdown=()=>{}, render=()=>{},cancelRequest=()=>{},refreshView=()=>{},refreshChart=()=>{},mergeLatestTick=()=>{},scheduleChartDraw=()=>{},updateChartSummary=()=>{};
-''' +formatters+'\n'+tick+'\n'+accept+'\nacceptState('+json.dumps(state)+');process.stdout.write(JSON.stringify({out,latest}));'
+''' +formatters+'\n'+helpers+'\n'+tick+'\n'+accept+'\nacceptState('+json.dumps(state)+');process.stdout.write(JSON.stringify({out,latest}));'
         result=json.loads(subprocess.run([shutil.which('node'),'-e',script],check=True,capture_output=True,text=True,timeout=10).stdout)
         self.assertEqual(result['latest']['latest_coinbase_tick']['event_id'],'second')
         self.assertEqual(result['out']['live-reference'],'$98,765.12')

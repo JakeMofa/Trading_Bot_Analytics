@@ -1,0 +1,302 @@
+{
+  "containers": {
+    "api": {
+      "average_cpu_cores": 0.22400940769737482,
+      "cgroup_inode": 833196,
+      "cpu_stat_delta": {
+        "burst_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nice_usec": 0,
+        "nr_bursts": 0,
+        "nr_periods": 50,
+        "nr_throttled": 14,
+        "system_usec": 67984,
+        "throttled_usec": 948321,
+        "usage_usec": 1121735,
+        "user_usec": 1053750
+      },
+      "id": "7577a0413b9a239d38303d7966d2d2d4bb2683845936c691d49c74da3d04bdee",
+      "io_per_device_delta": {
+        "259:0": {
+          "dbytes": 0,
+          "dios": 0,
+          "rbytes": 0,
+          "rios": 0,
+          "wbytes": 0,
+          "wios": 0
+        }
+      },
+      "memory_events_delta": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "memory_events_local_delta": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "memory_limit_mib": 192.0,
+      "memory_mib_after": 55.125,
+      "memory_mib_before": 55.1171875,
+      "memory_stat_last_mib": {
+        "active_file": 0.0,
+        "anon": 52.40625,
+        "file": 0.00390625,
+        "inactive_file": 0.00390625,
+        "shmem": 0.0
+      },
+      "pid": 329023,
+      "psi_delta_us": {
+        "cpu": {
+          "full": 699761,
+          "some": 732039
+        },
+        "io": {
+          "full": 0,
+          "some": 0
+        },
+        "memory": {
+          "full": 0,
+          "some": 0
+        }
+      },
+      "quota_cpu": 0.5,
+      "quota_utilization_percent": 44.80188153947497,
+      "reclaim_refault_delta": {
+        "pgmajfault": 0,
+        "pgscan": 0,
+        "pgsteal": 0,
+        "workingset_refault_file": 0
+      },
+      "start_ticks": "69944508",
+      "swap_current_after": 0,
+      "swap_current_before": 0,
+      "swap_max": 0,
+      "throttled_duration_seconds": 0.948321,
+      "throttled_period_percent": 28.0
+    },
+    "operator": {
+      "average_cpu_cores": 0.17936049562599723,
+      "cgroup_inode": 833283,
+      "cpu_stat_delta": {
+        "burst_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nice_usec": 0,
+        "nr_bursts": 0,
+        "nr_periods": 50,
+        "nr_throttled": 23,
+        "system_usec": 103937,
+        "throttled_usec": 1481999,
+        "usage_usec": 898154,
+        "user_usec": 794217
+      },
+      "id": "695212be6fe0513d681a241e9a1d354007ce4b877afc451368f9733dc78ebd5f",
+      "io_per_device_delta": {},
+      "memory_events_delta": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "memory_events_local_delta": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "memory_limit_mib": 96.0,
+      "memory_mib_after": 58.3359375,
+      "memory_mib_before": 57.30078125,
+      "memory_stat_last_mib": {
+        "active_file": 0.0,
+        "anon": 55.69140625,
+        "file": 0.0,
+        "inactive_file": 0.0,
+        "shmem": 0.0
+      },
+      "pid": 329111,
+      "psi_delta_us": {
+        "cpu": {
+          "full": 981726,
+          "some": 1036793
+        },
+        "io": {
+          "full": 0,
+          "some": 0
+        },
+        "memory": {
+          "full": 0,
+          "some": 0
+        }
+      },
+      "quota_cpu": 0.25,
+      "quota_utilization_percent": 71.74419825039888,
+      "reclaim_refault_delta": {
+        "pgmajfault": 0,
+        "pgscan": 0,
+        "pgsteal": 0,
+        "workingset_refault_file": 0
+      },
+      "start_ticks": "69944536",
+      "swap_current_after": 0,
+      "swap_current_before": 0,
+      "swap_max": 0,
+      "throttled_duration_seconds": 1.481999,
+      "throttled_period_percent": 46.0
+    },
+    "postgres": {
+      "average_cpu_cores": 0.3161399627865544,
+      "cgroup_inode": 17275,
+      "cpu_stat_delta": {
+        "burst_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nice_usec": 0,
+        "nr_bursts": 0,
+        "nr_periods": 50,
+        "nr_throttled": 0,
+        "system_usec": 597936,
+        "throttled_usec": 0,
+        "usage_usec": 1583082,
+        "user_usec": 985146
+      },
+      "id": "1ace5088ce163a581640c214b9b5e03726a54c3f21602f1e8cbaeabd2f0bf2d3",
+      "io_per_device_delta": {
+        "259:0": {
+          "dbytes": 0,
+          "dios": 0,
+          "rbytes": 1978368,
+          "rios": 196,
+          "wbytes": 8396800,
+          "wios": 441
+        }
+      },
+      "memory_events_delta": {
+        "high": 0,
+        "low": 0,
+        "max": 35,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "memory_events_local_delta": {
+        "high": 0,
+        "low": 0,
+        "max": 35,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "memory_limit_mib": 1024.0,
+      "memory_mib_after": 1018.44921875,
+      "memory_mib_before": 1019.38671875,
+      "memory_stat_last_mib": {
+        "active_file": 0.28515625,
+        "anon": 19.68359375,
+        "file": 969.98046875,
+        "inactive_file": 830.9375,
+        "shmem": 138.7578125
+      },
+      "pid": 8976,
+      "psi_delta_us": {
+        "cpu": {
+          "full": 314192,
+          "some": 403445
+        },
+        "io": {
+          "full": 117542,
+          "some": 131136
+        },
+        "memory": {
+          "full": 1488,
+          "some": 1488
+        }
+      },
+      "quota_cpu": 1.0,
+      "quota_utilization_percent": 31.613996278655435,
+      "reclaim_refault_delta": {
+        "pgmajfault": 0,
+        "pgscan": 1983,
+        "pgsteal": 1983,
+        "workingset_refault_file": 483
+      },
+      "start_ticks": "9304422",
+      "swap_current_after": 0,
+      "swap_current_before": 0,
+      "swap_max": 0,
+      "throttled_duration_seconds": 0.0,
+      "throttled_period_percent": 0.0
+    }
+  },
+  "controller_sha256": "207608907ad9c4acfd9b1a3b54c619fdf55c614f6a13f96777587c23f1b454d4",
+  "first_utc": "2026-12-02T22:09:04.575262+00:00",
+  "host": {
+    "cpu_delta_ticks": {
+      "idle": 462,
+      "iowait": 18,
+      "irq": 0,
+      "nice": 0,
+      "softirq": 12,
+      "steal": 4,
+      "system": 82,
+      "user": 414
+    },
+    "cpu_executing_percent": 51.20967741935484,
+    "cpu_idle_percent": 46.57258064516129,
+    "cpu_iowait_percent": 1.814516129032258,
+    "cpu_steal_percent": 0.4032258064516129,
+    "mem_available_kib_first": 2791572,
+    "mem_available_kib_last": 2787052,
+    "psi_delta_us": {
+      "cpu": {
+        "full": 0,
+        "some": 2152005
+      },
+      "io": {
+        "full": 74567,
+        "some": 133093
+      },
+      "memory": {
+        "full": 1453,
+        "some": 1453
+      }
+    },
+    "swap_total_kib": 0,
+    "vmstat_delta": {
+      "oom_kill": 0,
+      "pgmajfault": 0,
+      "pswpin": 0,
+      "pswpout": 0
+    }
+  },
+  "interval_seconds": 5.007535226,
+  "last_utc": "2026-12-02T22:09:09.582807+00:00",
+  "limitations": [
+    "Only5seconds/two endpoints, not a sustained performance or72h test.",
+    "CPU PSI/throttled time are not CPU usage and must not be added to usage. Throttled period fraction is not wall-clock stall fraction.",
+    "File memory includes shared memory; do not classify the entire file counter as disposable page cache.",
+    "Per-device charged cgroup I/O bytes are not SQL payload bytes; devices must not be summed blindly.",
+    "No API/SQL/feed/ACK latency was measured by this observer; correlate separately without causal attribution."
+  ],
+  "physical_identity_unchanged": true,
+  "result_sha256": "d6f14dca200c92ef6f001967de9443af2ea95e98cb46f177c0ca96d083a7898c",
+  "sampler_sha256": "fc44f3d642fe5e68b0e0fd4b31ebc5564c8d4b10ffb2d6886b2887891a2a5bfc",
+  "scope": "two-endpoint live resource observation; no causal attribution",
+  "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c"
+}

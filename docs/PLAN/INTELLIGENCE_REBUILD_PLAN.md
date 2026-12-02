@@ -14,6 +14,23 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**22:12 UTC — Exact visible-to-archive match: PASS.** Three fixed event IDs
+from the ordinary Market DOM resolve through indexed local keys and match
+immutable Supabase revisions. Polymarket market 3149401, slug, bid 0.82,
+ask 0.83 and sizes 1484.7800/128.0000 match the displayed quote exactly.
+Coinbase uses its actual `core.current_prices` archive revision; Robinhood
+and Polymarket use protected evidence. Coinbase/Robinhood screen evidence
+contains IDs only. This does not establish the earliest rollover quote or a
+monotonic receipt-to-screen latency. Grafana shows live ACK/lag and SQL graphs;
+Supabase scrape-health chart is 1. A five-second resource sample found about
+2.66 GiB available host RAM, zero OOM/swap and API/operator CPU throttling.
+Keep quotas unchanged during sustained qualification; the sample does not
+attribute a collection delay. Read-only status sampling is running through
+23:21 UTC; record earlier observation gaps separately.
+[Exact event evidence](evidence/benchmark-20-visible-archive-match-2026-12-02.json) ·
+[Resource sample](evidence/benchmark-20-initial-resource-sample-2026-12-02.json).
+
+
 **22:05 UTC — Collection restored; initial live checks PASS.** Existing scoped
 Supabase writer and reader both authenticated on `.20`; canonical historical
 readback matched, then only the root proof's source/image metadata changed.

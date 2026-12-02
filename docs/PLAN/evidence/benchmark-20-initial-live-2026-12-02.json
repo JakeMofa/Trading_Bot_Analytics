@@ -136,7 +136,7 @@
     "visible_dom": "334049cd292a1d83db88a80072d4b1b2c5a513edd92a0be4846b3bc3e166cce7"
   },
   "limits": [
-    "Visible quote IDs and hosted readback samples differ; exact visible-to-hosted match pending.",
+    "Exact visible-to-hosted event match subsequently passed; see benchmark-20-visible-archive-match-2026-12-02.json. This initial receipt retains its original sampled IDs.",
     "The earliest quote since admission was not traced end to end.",
     "Initial observations do not prove continuous collection, representative recovery growth, or 72-hour rotation."
   ],

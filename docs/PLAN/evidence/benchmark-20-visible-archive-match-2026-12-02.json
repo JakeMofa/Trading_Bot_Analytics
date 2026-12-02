@@ -1,0 +1,76 @@
+{
+  "scope": "Exact ordinary Market DOM event IDs matched to local immutable outbox revisions and authenticated Supabase readback",
+  "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+  "epoch": 17,
+  "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+  "session_sha256": "b27dce47475665b2538d25cf2a89bb7781214b76cbd1f2ec010c2f1717556c48",
+  "actual_readback_window_utc": [
+    "2026-12-02T22:12:18.093149+00:00",
+    "2026-12-02T22:12:22.758167+00:00"
+  ],
+  "visible_dom_observed_utc": "2026-12-02T22:03:31.481Z",
+  "polymarket_displayed": {
+    "market_id": "3149401",
+    "slug": "cpc-btc-updown-15m-2026-12-02-2200z",
+    "bid": "0.82",
+    "ask": "0.83",
+    "bid_quantity": "1484.7800",
+    "ask_quantity": "128.0000"
+  },
+  "records": [
+    {
+      "id": 1308286,
+      "source": "robinhood_crypto",
+      "kind": "reference_quote",
+      "feed": "robinhood_crypto_v1_best_bid_ask",
+      "entity_type": "core.protected_evidence",
+      "event_id": "rh-v1-874e300ecdef05e112544ee4188c9a609f8ac2485a55ff349fe4db3dda68e1a8",
+      "market_id": null,
+      "received_at": "2026-12-02T22:03:30.378122+00:00",
+      "source_time": "2026-12-02T22:03:30.364754508Z",
+      "outbox_created_at": "2026-12-02T22:03:30.531501+00:00",
+      "acknowledged_at": "2026-12-02T22:03:32.589264+00:00",
+      "bytes": 1812,
+      "sha256": "452c55cd9bc7a24610389e11f6d3eb3f5ab3e6d7125fc77be21de0d9e790416d"
+    },
+    {
+      "id": 1308289,
+      "source": "coinbase",
+      "kind": "price",
+      "feed": "coinbase_exchange_ws",
+      "entity_type": "core.current_prices",
+      "event_id": "exchange-trade-1154835017",
+      "market_id": null,
+      "received_at": "2026-12-02T22:03:30.454007+00:00",
+      "source_time": "2026-12-02T22:03:30.420826Z",
+      "outbox_created_at": "2026-12-02T22:03:30.731849+00:00",
+      "acknowledged_at": "2026-12-02T22:03:32.595975+00:00",
+      "bytes": 1356,
+      "sha256": "15f912d394ab16b26c766df277745e9e1b8af60fc7bbdadd485e3e64c19037e7"
+    },
+    {
+      "id": 1308307,
+      "source": "polymarket_us",
+      "kind": "quote",
+      "feed": "polymarket_us_websocket",
+      "entity_type": "core.protected_evidence",
+      "event_id": "ws-919a33b09b067b16721622b650faf16c064ac0efb44118bdc55d2b6e7d699dbe",
+      "market_id": "3149401",
+      "received_at": "2026-12-02T22:03:31.339286+00:00",
+      "source_time": "2026-12-02T22:03:31.251761544Z",
+      "outbox_created_at": "2026-12-02T22:03:31.743304+00:00",
+      "acknowledged_at": "2026-12-02T22:03:33.899667+00:00",
+      "bytes": 9952,
+      "sha256": "03067187e8e99be21daebe7e4a5fb59fbde3a79201c866276a53de608cc57845"
+    }
+  ],
+  "native_fixture": "Two tests passed on migrated disposable PostgreSQL 17; all six fixed-key lookups used indexes. Original untyped fixture was rejected and never executed on host.",
+  "receipt_sha256": "e2d61c599e78c7d1702ff35e62c536a13c6281efb9c41935b4fe416bda0e2c1e",
+  "programme_sha256": "c0f8a7d34e0e5eb2c24edb79fb7a4bf74917e651a2a538e83efb8811872c03f2",
+  "limits": [
+    "Coinbase and Robinhood browser captures contain event IDs, not their numerical screen values.",
+    "This matches one sampled displayed quote, not the earliest quote of a new market.",
+    "Browser wall clock and server wall clock are separate; no monotonic end-to-end latency is asserted.",
+    "Outbox creation time is not an independently measured commit-completion timestamp."
+  ]
+}

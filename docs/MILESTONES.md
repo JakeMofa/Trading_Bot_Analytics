@@ -1,3 +1,12 @@
+## December 2 — Exact displayed-event archive proof
+
+- [x] Three DOM event IDs match indexed local immutable revisions and authenticated hosted readback.
+- [x] Polymarket market/slug, bid/ask and quantities match the visible quote exactly; reference cards match IDs only.
+- [x] Native PostgreSQL fixture validates six index lookups, real per-source record types and typed provenance; malformed/no-ACK fixtures are rejected.
+- [x] Grafana live ACK/lag and SQL charts are updating; Supabase scrape-health chart is 1.
+- [x] Five-second resource baseline preserved: approximately 2.66 GiB host RAM available, no OOM/swap; API/operator CPU throttling remains observed, without causal attribution.
+- [ ] Same-session sustained renewal and market rollovers remain under observation; earliest-quote end-to-end timing is not established by this sampled match.
+
 ## December 2 — Benchmark .20 initial live recovery passed
 
 - [x] Existing scoped Supabase logins and canonical readback pass on .20; source/image proof CAS verified.

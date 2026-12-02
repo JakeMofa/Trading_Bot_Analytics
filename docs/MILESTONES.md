@@ -1803,6 +1803,21 @@ pending rows. It visited nine outbox index entries and looked up one generation
 ACK checkpoint and explicit operator intent by their primary keys. The missing historical counter returned
 unknown. [Query plan](PLAN/evidence/pp-benchmark-telemetry-pending-index-2026-11-27.json).
 
+## December 1 — Native ownership lock and loop-delay comparison
+
+An offline PostgreSQL 17.2 fixture exercised the actual shared reader and
+supervisor with the two-second deadline. A normal uncommitted writer UPDATE
+allowed the ownership read. An exclusive relation lock produced the PostgreSQL
+`Lock/relation` wait and SQLSTATE `55P03`. A separate test delayed the event
+loop only after native ownership returned true. The supervisor rejected that
+proof after the deadline. Both failed checks kept all feed callbacks closed,
+and a subsequent borrow ended idle and read-only.
+
+On the local arm64 macOS fixture, the diagnostic probe observed 253.224 ms
+native time and 0.225 ms resume delay for the lock case. The loop-delay case
+observed 0.344 ms native time and 2,103.414 ms resume delay. These controlled
+cases distinguish two signatures and leave the historical cause open.
+
 ### Independent Benchmark feed controls
 
 The continuous Benchmark profile has private per-source pause/resume commands.

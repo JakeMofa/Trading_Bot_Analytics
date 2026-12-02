@@ -10,6 +10,16 @@ from controller import DeploymentHold
 
 
 class MemoryQualificationDiagnostics(unittest.TestCase):
+    def test_identity_diagnostics_distinguish_order_from_changed_mount_without_values(self):
+        row=dict(State=dict(Pid=1,StartedAt='private'),RestartCount=0,
+                 Config={'private':'value'},Mounts=[{'Destination':'/a'},{'Destination':'/b'}])
+        changed=row|{'Mounts':list(reversed(row['Mounts']))}
+        facts=q._identity_facts(row,changed,True,True)
+        self.assertFalse(facts['mount_order_equal']);self.assertTrue(facts['mount_members_equal'])
+        self.assertTrue(all(type(v) is bool for v in facts.values()))
+        changed=row|{'Mounts':[{'Destination':'/a'},{'Destination':'/different'}]}
+        self.assertFalse(q._identity_facts(row,changed,True,True)['mount_members_equal'])
+
     def call(self, work):
         with patch.object(q,'_qualify',side_effect=work),patch('sys.stderr',new_callable=io.StringIO) as output:
             try: result=q.qualify('/not-executed')

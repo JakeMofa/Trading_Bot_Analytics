@@ -90,11 +90,9 @@ def _qualify(root, diagnostic):
         limits['Memory'] = original['HostConfig']['Memory']
         limits['MemorySwap'] = original['HostConfig']['MemorySwap']
         require(limits == original['HostConfig'], 'memory_ci_unexpected_container_change')
-        require(after.pg_id == cid and after.pg_volume == PG_VOLUME
-                and changed['State']['Pid'] == original['State']['Pid']
-                and changed['State']['StartedAt'] == original['State']['StartedAt']
-                and changed['RestartCount'] == original['RestartCount']
-                and changed['Config'] == original['Config'] and changed['Mounts'] == original['Mounts'],
+        identity = _identity_facts(original, changed, after.pg_id == cid, after.pg_volume == PG_VOLUME)
+        diagnostic.identity = identity
+        require(all(value for key,value in identity.items() if key != 'mount_members_equal'),
                 'memory_ci_postgres_recreated')
         diagnostic.stage("increased_kernel")
         require(_kernel(changed['State']['Pid'],memory.BENCHMARK_BYTES)==kernel_before,
@@ -147,12 +145,25 @@ _STAGES = frozenset({'guard', 'candidate_binding', 'original_postgres', 'origina
     'recovery', 'final_identity'})
 
 
+def _identity_facts(original, changed, container_equal, volume_equal):
+    """Only fixed booleans; retain full identity checks without emitting inspect data."""
+    return dict(container_equal=container_equal,volume_equal=volume_equal,
+        pid_equal=changed['State']['Pid']==original['State']['Pid'],
+        started_equal=changed['State']['StartedAt']==original['State']['StartedAt'],
+        restart_count_equal=changed['RestartCount']==original['RestartCount'],
+        config_equal=changed['Config']==original['Config'],
+        mount_order_equal=changed['Mounts']==original['Mounts'],
+        mount_members_equal=sorted(json.dumps(m,sort_keys=True) for m in changed['Mounts'])==
+                            sorted(json.dumps(m,sort_keys=True) for m in original['Mounts']))
+
+
 class _Diagnostic:
     def __init__(self, clock=time.monotonic):
         self.clock = clock
         self.started = self.changed = clock()
         self.current = 'guard'
         self.completed = {}
+        self.identity = None
 
     def stage(self, name):
         if name not in _STAGES:
@@ -174,6 +185,8 @@ class _Diagnostic:
                  'reason':'none' if error is None else reason if reason in _SAFE_REASONS else 'unclassified_failure',
                  'elapsed_s':round(now-self.started,6), 'stage_elapsed_s':round(now-self.changed,6),
                  'completed_stage_s':dict(self.completed)}
+        if self.identity is not None:
+            value['identity_equal'] = self.identity
         try:
             print(json.dumps(value,sort_keys=True),file=sys.stderr,flush=True)
         except Exception:

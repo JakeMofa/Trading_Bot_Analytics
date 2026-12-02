@@ -36,6 +36,11 @@ acceptance or the pinned real-market page.
   output hid the underlying reason. Fixed-stage, sanitized diagnostics now
   preserve the original exception and unchanged limits for the next run;
   neither a cause nor actual Benchmark acceptance is established yet.
+  The next diagnostic run identified `memory_ci_postgres_recreated` after
+  1.619 s in the post-update identity comparison. This is a failed assertion,
+  not proof that Docker actually recreated PostgreSQL. Fixed boolean fields
+  now distinguish process, configuration and mount-order differences without
+  exposing inspect values. The assertion still rejects every original mismatch.
 - [ ] Capture fresh retained/current fingerprints, apply the qualified profile
   only to Benchmark and measure the same two complete recovery proofs under
   the unchanged 180 s budget. No VM quota has been changed yet.

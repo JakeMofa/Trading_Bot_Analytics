@@ -77,3 +77,7 @@ Five preprod evidence reports (46816005454, 46815666985, 46815629114,
 46815227115, 46812497042) rejected an unsuccessful upstream push. Automatic
 environment qualification now starts only after successful push CI. Manual
 qualification retains its independent exact-commit checks.
+
+### December 1 — Merge and qualification controls
+
+Identical PR trees require the exact branch push to pass. Changed merge trees require successful integration. A superseded automatic environment report records both SHAs as SKIPPED. Manual qualification and deployment still require the current revision.

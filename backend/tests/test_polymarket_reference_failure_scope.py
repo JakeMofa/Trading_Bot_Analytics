@@ -154,7 +154,7 @@ class NativeReferenceCustody(unittest.TestCase):
         generation = str(repo.bootstrap(DISPLAY_ORIGIN)['generation_id'])
         session = str(uuid4())
         repo.enable_collector(DISPLAY_ORIGIN, session_id=session, expected_generation_id=generation,
-                              max_seconds=WATCH_LEASE_SECONDS)
+                              watch_anchor=generation, max_seconds=WATCH_LEASE_SECONDS)
         store = Store(Settings(data_mode='pp_live', origin_id=DISPLAY_ORIGIN, dsn=self.app_dsn),
                       producer_session_id=session)
         now = datetime.now(timezone.utc)

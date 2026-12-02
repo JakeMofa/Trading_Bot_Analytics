@@ -12,6 +12,10 @@ def cmd(args,timeout=60):
     if len(p.stdout)>2*1024**2:raise RuntimeError('generated output bound')
     return p.stdout
 
+def fixture_store(connection):
+    from types import SimpleNamespace
+    return SimpleNamespace(origin=ORIGIN,read_login='tradebot_reader',settings=SimpleNamespace(environment='preprod',data_mode='pp_live',origin_id=ORIGIN),connection=connection)
+
 def self_counters():
     fields=('cpu.max','cpu.stat','cpu.pressure','memory.current','memory.max','memory.events.local','memory.stat','memory.pressure','io.stat','io.pressure')
     return {key:(Path('/sys/fs/cgroup')/key).read_text()[:16384] for key in fields}
@@ -35,7 +39,7 @@ def worker(case):
     repo=_owner_reader(None,watch_ownership=True,reader=reader)
     supervisor_mode=case.startswith('supervisor_')
     stress_case=case.removeprefix('supervisor_')
-    store=SimpleNamespace(origin=ORIGIN,read_login='tradebot_reader',settings=SimpleNamespace(environment='preprod',data_mode='pp_live'),connection=lambda ro:reader.open(readonly=ro))
+    store=fixture_store(lambda ro:reader.open(readonly=ro))
     initial=self_counters();stop=threading.Event();stress=[];scan=[];processes=[]
     def burn():
         value=0
@@ -107,7 +111,9 @@ def worker(case):
                         disable_collector=lambda:{'collector_enabled':False},max_seconds=3,
                         coinbase=stub_source,market=stub_source,candles=stub_source)
                 except LiveDiagnostic as error:row['result']=error.code
-                except Exception:row['result']='unclassified_supervisor_failure'
+                except Exception as error:
+                    row['result']='unclassified_supervisor_failure'
+                    row['failure_category']='attribute_error' if isinstance(error,AttributeError) else 'invalid_value' if isinstance(error,ValueError) else 'other'
             row['elapsed_ms']=(time.monotonic()-start)*1000;row['would_open_sources']=bool(source_opened)
             row['probes']=[{'attempts':probe.attempts,'phase_ms':{k:v*1000 for k,v in probe.times.items()}} for probe in probes]
             try:
@@ -133,8 +139,8 @@ def worker(case):
                     if delay is None:raise
                     await asyncio.sleep(delay)
     try:
-        r['wrong_uuid_false']=asyncio.run(wrong_uuid()) is False
-    except Exception:r['wrong_uuid_false']=False;r['poststress_check']='bounded_unavailable'
+        actual=asyncio.run(wrong_uuid());r['poststress_ownership_result']=actual;r['wrong_uuid_false']=actual is False
+    except Exception:r['poststress_ownership_result']=None;r['wrong_uuid_false']=None;r['poststress_check']='bounded_unavailable'
     finally:reader.close()
     r['self_before']=initial;r['self_after']=self_counters();r['scan']=scan;r['scope']='generated_linux_signature_not_historical_cause';print(json.dumps(r))
 
@@ -192,6 +198,9 @@ INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1
             finally:done.set();thread.join(5)
             out['cases'].append({'result':result,'pg_before':pg_before,'pg_after':kernel(pg),'samples':samples,'postgres_same_pid':samples[0]['pg']['pid'] if samples and 'pg'in samples[0] else None})
             cmd(['docker','rm',client])
+        if targeted:
+            baseline=out['cases'][0]['result']
+            if not all(x['result']=='stopped' and x['would_open_sources'] for x in baseline['trials']):raise RuntimeError('generated baseline invalid')
         output.write_text(json.dumps(out,indent=2)+'\n')
     except Exception as error:
         out['failure_category']='timeout' if isinstance(error,subprocess.TimeoutExpired) else 'generated_experiment_failure'

@@ -14,6 +14,22 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**21:47 UTC — .20 deployed; READY_OFF verified.** Normal Benchmark CD
+46970126418 passed on exact source `0d22323f`, with image `dfe479d6` and
+controller `20760890`. The ephemeral runner completed and deregistered.
+Native ENTER preserved current B, epoch 16, its original start time and sealed
+A. Collection remains OFF while existing scoped Supabase credentials are
+verified against the new image and the source-bound archive proof is refreshed.
+The read-only READY_OFF capture matched all 22 generation catalog entries and
+all 14 non-generated outbox origin maps, including 978,936 watch records and
+zero pending. It recorded ten global inventory differences across authorized
+generated CD work; this is scoped preservation evidence, not full global
+inventory equality or deletion authority. Next: archive worker readiness,
+fresh production-OFF proof, supported watch admission, then live three-feed,
+dashboard and exact hosted ACK checks. No raw retirement or 72-hour capacity
+acceptance yet.
+
+
 **Controller installed and identity verified.** New20760890 controller
 passed durable install and restricted-key identity checks with1200/480/1710
 policy. The second POST capture41c8e7f7 matched all11/22 and same original

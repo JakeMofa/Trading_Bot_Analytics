@@ -1,3 +1,12 @@
+## December 2 — Benchmark .20 deployed and READY_OFF
+
+- [x] Exact source CI and normal CD 46970126418 passed; ephemeral runner removed.
+- [x] Native ENTER and read-only custody capture preserve A/B, all 22 catalog entries and 14 non-generated outbox origin maps; watch 978,936 records, zero pending.
+- [x] Record ten global inventory differences across authorized generated CD work without claiming global equality or deletion authority.
+- [ ] Authenticate existing Supabase roles on .20, refresh source/image proof and verify structured worker readiness.
+- [ ] Fresh production-OFF proof, supported collector admission, then fresh three-feed/dashboard/hosted ACK and sustained renewal evidence.
+- [ ] 72-hour capacity and rotation acceptance remain separate; no raw retirement.
+
 ## December 2 — Release unused hidden dashboard streams
 
 - [x] Implement frontend-only visibility disconnect/reconnect and reject queued

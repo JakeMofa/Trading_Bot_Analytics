@@ -5,11 +5,17 @@ Live progress: [milestones](../MILESTONES.md).
 
 ## Current state
 
-Collection remains OFF on retained B, epoch16. The installed .17 collector,
-.18 API and existing controller are unchanged. Preserve A, B and all20 older
-generations. No retirement or production changes are authorized by this plan.
-The renewal retry is merged in#298; deploying it remains blocked on qualified
-preservation and recovery. Its diagnostics do not establish the original409 cause.
+Release `.20` is deployed on exact source `0d22323f`; normal CD
+46970126418 and native READY_OFF passed. Controller `20760890` now uses the
+qualified 1200/480/1710 policy. Current B remains epoch 16 with its original
+start time; A and all 20 historical generations are preserved. Collection is
+OFF pending current-image Supabase authentication, source-bound archive proof
+refresh, worker readiness and fresh production-OFF proof before watch arm.
+The READY_OFF capture matched all 22 catalog entries and 14 non-generated
+outbox origin maps. Ten global inventory changes across authorized generated
+CD work are recorded explicitly; global equality is not claimed. No retirement
+or production changes occurred. The merged renewal repair is installed but
+live renewal acceptance remains pending.
 
 ## Measured evidence
 
@@ -34,7 +40,7 @@ independent SQL plans returned PostgreSQL buffer hits with no shared reads.
 This does not establish cold/full-ledger I/O or one-way network timing.
 [Profile results](evidence/benchmark-outbox-page-profile-2026-12-02.json).
 
-## Proposed bounded policy — offline candidate only
+## Qualified bounded policy — installed on Benchmark
 
 | Clock | Existing Benchmark | Candidate Benchmark |
 |---|---:|---:|
@@ -47,7 +53,7 @@ Transport includes work+recovery+30s. Job overhead remains150s. Benchmark entry
 uses the actual1200s work clock and at most one fresh480s recovery. Standalone
 leave uses480s. Existing2GB PP remains600s work/180s recovery/810s transport.
 SQL19s,64MiB temporary files,2MiB work memory,1GiB PostgreSQL,2s ownership and
-240s archive readback stay separate. No running policy has changed.
+240s archive readback stay separate. The qualified Benchmark controller now uses this policy.
 
 Recovery has mutually exclusive paths. After a migration attempt, it fences
 and takes two complete inventories and preserves the database with the

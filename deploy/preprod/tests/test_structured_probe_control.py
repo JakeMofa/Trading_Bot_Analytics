@@ -111,6 +111,8 @@ class ControlTests(unittest.TestCase):
         context = SimpleNamespace(source=ROOT, image=IMAGE)
         actions = Mock()
         actions._environment.return_value = {}
+        actions._memory_profile.return_value = SimpleNamespace(assert_unchanged=Mock())
+        actions._memory_files.return_value = []
         budget = Mock()
         report = {'status': 'HOLD', 'reason': 'archive_integrity',
                   'ack_status': 'unconfirmed_after_error', 'retirement': 'off'}

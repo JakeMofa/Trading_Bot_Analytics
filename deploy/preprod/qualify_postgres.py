@@ -634,10 +634,15 @@ def main():
             isolate_controller_fixture(runtime_env,owned)
             PHASE='real_linux_controller'
             controller_proof=qualify_controller(root)
+            PHASE='benchmark_pg_memory_profile'
+            if not controller_fixture_owned(owned):
+                raise RuntimeError('memory profile requires the original owned CI fixture')
+            from qualify_pg_memory import qualify as qualify_memory
+            memory_proof=qualify_memory(root)
             PHASE='resource_accounting'
             sizes=json.loads(f.sql("SELECT json_build_object('database_bytes',pg_database_size(current_database()),'generated_relation_bytes',(SELECT coalesce(sum(pg_total_relation_size(c.oid)),0) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('raw','core','ops','archive') AND c.relkind IN ('r','p')),'wal_bytes',(SELECT sum(size) FROM pg_ls_waldir()));",CI_FOUNDATION_SECRETS))
             if sizes['generated_relation_bytes']>64*1024**2:raise RuntimeError('generated 64 MiB allowance exceeded')
-            print(json.dumps({'result':'PASS_GENERATED_POSTGRES_INTEGRATION','elapsed_seconds':round(time.monotonic()-started,3),'baseline':baseline,'sizes':sizes,'runtime':acceptance,'controller':controller_proof,'controller_fixture_isolated':True,'cloud_contract':cloud_contract,'pp_history_role':pp_history_role,'pp_receipt_grants':pp_receipt_grants,'pp_storage_policy':pp_storage_policy,'receipt_contract':receipt_contract,'production_access':False,'cloud_writes':False,'representative_capacity':'NOT_PERFORMED'},sort_keys=True))
+            print(json.dumps({'result':'PASS_GENERATED_POSTGRES_INTEGRATION','elapsed_seconds':round(time.monotonic()-started,3),'baseline':baseline,'sizes':sizes,'runtime':acceptance,'controller':controller_proof,'benchmark_pg_memory_profile':memory_proof,'controller_fixture_isolated':True,'cloud_contract':cloud_contract,'pp_history_role':pp_history_role,'pp_receipt_grants':pp_receipt_grants,'pp_storage_policy':pp_storage_policy,'receipt_contract':receipt_contract,'production_access':False,'cloud_writes':False,'representative_capacity':'NOT_PERFORMED'},sort_keys=True))
         finally:
             f.DEADLINE=time.monotonic()+90
             try:

@@ -170,7 +170,9 @@ def _stage_local_secret(source=None, staged=None):
 
 def _compose(actions, context, budget, extra, args, timeout, *, capture_exit=False):
     folder = context.source / 'deploy/preprod'
-    files = [folder / 'compose.yaml', folder / 'runtime.compose.yaml', *
+    memory = actions._memory_profile()
+    files = [folder / 'compose.yaml', folder / 'runtime.compose.yaml',
+             *actions._memory_files(context, profile=memory), *
              (folder / name for name in extra)]
     command = ['docker', 'compose', '--env-file', '/dev/null',
                '--project-name', PROJECT, '--project-directory', str(folder)]
@@ -181,6 +183,7 @@ def _compose(actions, context, budget, extra, args, timeout, *, capture_exit=Fal
                         env=actions._environment(context.image), timeout=timeout,
                         **({'return_status': True, 'output_limit': 2048}
                            if capture_exit else {}))
+    memory.assert_unchanged()
     if capture_exit:
         status, stdout = result
         if status != 0:
@@ -216,7 +219,8 @@ def preflight(installed: Path, budget: Budget):
     probe = actions._json(_compose(actions, context, budget,
         ('runtime.live.compose.yaml', 'runtime.structured-probe.compose.yaml'),
         ['config', '--format', 'json'], 15))
-    validate_probe_profile(base, live, probe, context.source, context.image)
+    validate_probe_profile(base, live, probe, context.source, context.image,
+                           postgres_memory_bytes=actions._memory_profile().memory_bytes)
     raw, _ = _secure_file(installed, private=False)
     return context, actions, hashlib.sha256(raw).hexdigest()
 

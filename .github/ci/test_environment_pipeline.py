@@ -60,6 +60,24 @@ class API:
 
 
 class EnvironmentTests(unittest.TestCase):
+    def test_postgres_memory_profile_is_sanitized_and_host_bound(self):
+        proof=accepted()
+        proof['instance']=p.TARGETS[p.BENCHMARK]
+        profile={'profile_id':'benchmark-pg-1g-v1','memory_bytes':1024**3,
+                 'memory_swap_bytes':1024**3,'postgres_id':'d'*64,
+                 'postgres_volume':'tradebot_pp_pgdata','receipt_sha256':'e'*64}
+        proof['postgres_memory_profile']=profile
+        result=p.validate_result(proof,p.BENCHMARK,SHA,DIGEST)
+        self.assertEqual(result['postgres_memory_profile'],profile)
+        self.assertIsNot(result['postgres_memory_profile'],profile)
+        for key,value in (('memory_swap_bytes',2*1024**3),('postgres_id','foreign'),
+                          ('receipt_sha256',None),('password','must-not-be-persisted')):
+            bad={**proof,'postgres_memory_profile':{**profile,key:value}}
+            with self.subTest(key=key),self.assertRaises(p.PipelineHold):
+                p.validate_result(bad,p.BENCHMARK,SHA,DIGEST)
+        proof['instance']=p.TARGETS['preprod']
+        with self.assertRaises(p.PipelineHold):p.validate_result(proof,'preprod',SHA,DIGEST)
+
     def setUp(self):
         self.published = b'generated-source'
         self.release = patch('release_package.load_candidate', return_value=(

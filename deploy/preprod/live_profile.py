@@ -17,8 +17,8 @@ from controller import require
 LIVE_ORIGIN = 'pp-live-pp'
 
 
-def validate_live_profile(base: dict, live: dict, source, image, *, reader=False, initial_a=None, trial_origin=None, trial_reader=False):
-    validate_config(base, source, image)
+def validate_live_profile(base: dict, live: dict, source, image, *, reader=False, initial_a=None, trial_origin=None, trial_reader=False, postgres_memory_bytes=512*1024**2):
+    validate_config(base, source, image, postgres_memory_bytes=postgres_memory_bytes)
     origin=live_origin(trial_origin)
     require(not (trial_origin and reader),'trial_reader_requires_independent_profile')
     require(not trial_reader or (trial_origin not in (None,*BOUNDARY_ORIGINS) and not reader),'trial_reader_requires_exact_scope')

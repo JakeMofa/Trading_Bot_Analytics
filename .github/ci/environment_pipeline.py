@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import selectors
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.parse
@@ -52,6 +53,11 @@ CONTROLLER_REASONS = frozenset({
     'prior_runtime_evidence_invalid', 'recovery_not_proven',
     'existing_postgres_required', 'postgres_identity_mismatch',
     'postgres_durability_disabled', 'postgres_resource_mismatch',
+    'invalid_postgres_memory_profile', 'postgres_memory_overlay_missing',
+    'postgres_profile_container_mismatch', 'postgres_memory_receipt_unsafe',
+    'postgres_memory_receipt_changed', 'postgres_memory_receipt_invalid',
+    'postgres_memory_wrong_host', 'postgres_memory_profile_changed',
+    'postgres_memory_evidence_invalid',
     'unsafe_history_reader_credential', 'archive_history_runtime_flag_mismatch',
     'history_reader_proof_changed', 'unsafe_history_reader_proof',
     'incomplete_history_reader_proof', 'unsafe_history_reader_authority',
@@ -368,7 +374,16 @@ def validate_result(result, role, sha, digest):
             'checks', 'paid_ai_enabled', 'retention_enabled'}
     if role != 'production':
         safe.update({'live_collector_enabled', 'production_data_mounted', 'acceptance_scope', 'runtime_image_id'})
-    return {**{key: result[key] for key in safe}, 'environment': role}
+    validated={**{key: result[key] for key in safe}, 'environment': role}
+    if 'postgres_memory_profile' in result:
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'deploy/preprod'))
+        from benchmark_pg_memory import validate_public_evidence
+        try:
+            validated['postgres_memory_profile']=validate_public_evidence(
+                result['postgres_memory_profile'],TARGETS[role])
+        except (ValueError,RuntimeError):
+            raise PipelineHold('invalid PostgreSQL memory profile evidence') from None
+    return validated
 
 
 def blocked_controller_diagnostic(raw, role, sha, digest):

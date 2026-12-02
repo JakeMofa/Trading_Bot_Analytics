@@ -177,6 +177,22 @@ cloud writes or retirement. Normal runtime container caps total 1 GiB: PostgreSQ
 container has a separate 192 MiB cap and runs before the application starts.
 These caps are prepared limits, not a production capacity qualification.
 
+## Optional exact Benchmark PostgreSQL memory profile
+
+The named 1 GiB profile is limited to the authenticated 4 GB Benchmark and its
+existing PostgreSQL container. All other environments retain the 512 MiB
+default. The [profile runbook](../../deploy/preprod/BENCHMARK_PG_MEMORY.md)
+describes source qualification, fresh preservation, OFF-only migration and
+failure reconciliation. Actual Benchmark adoption remains separately gated.
+
+Every generated/live/archive Compose path uses the same verified profile;
+the actual container and sanitized CD receipt include the exact no-swap quota.
+CI additionally raises a disposable generated PostgreSQL container to 1 GiB
+in place and checks unchanged process, full fingerprints and real recovery.
+No test connects to PP/prod or hosted history. SQL, role, temp-file and timeout
+limits remain unchanged. The controller package now has 19 exact modules with
+a 288 KiB expanded bound; the compressed bound remains 256 KiB.
+
 ## Verified PP operator route
 
 The generated API/dashboard/SSE passed through pinned operator SSH to its

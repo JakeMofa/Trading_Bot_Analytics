@@ -446,7 +446,13 @@ class Controller:
             flags=('live_collector_enabled','paid_ai_enabled','retention_enabled','production_data_mounted')
             require(all(evidence.get(flag) is False for flag in flags),'unsafe_runtime_flags')
             result.update(gate='PASS',checks=evidence['checks'],runtime_image_id=context.image,**{flag:False for flag in flags})
-            self._journal(context,{'stage':'complete','migration_started':True,'image':image,'gate':'PASS'})
+            resource={}
+            if 'postgres_memory_profile' in evidence:
+                from benchmark_pg_memory import validate_public_evidence
+                resource['postgres_memory_profile']=validate_public_evidence(
+                    evidence['postgres_memory_profile'],request.instance)
+                result.update(resource)
+            self._journal(context,{'stage':'complete','migration_started':True,'image':image,'gate':'PASS',**resource})
         except Exception as error:
             result.update(reason=str(error) if isinstance(error,DeploymentHold) else 'controller_action_failed',failed_stage=stage)
             if mutation_started and context:

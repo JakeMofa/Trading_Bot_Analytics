@@ -48,12 +48,16 @@ class LiveTransition:
             if trial_history_reader_enabled(self.context,self.initial_a):
                 overlay.extend(['-f',str(self.folder/TRIAL_HISTORY_READER_OVERLAY)])
         profiles = ['--profile','migration'] if args and args[0] == 'config' else []
-        return self.budget.run(['docker','compose','--env-file','/dev/null',
+        memory = self.actions._memory_profile()
+        resource_files = [part for path in self.actions._memory_files(self.context, profile=memory) for part in ('-f', str(path))]
+        result = self.budget.run(['docker','compose','--env-file','/dev/null',
             '--project-name',PROJECT,'--project-directory',str(self.folder),
             '-f',str(self.folder/'compose.yaml'),
-            '-f',str(self.folder/'runtime.compose.yaml'),
+            '-f',str(self.folder/'runtime.compose.yaml'),*resource_files,
             '-f',str(self.folder/'runtime.live.compose.yaml'),*overlay,*profiles,*args],
             cwd=self.context.source,env=env,timeout=timeout)
+        memory.assert_unchanged()
+        return result
 
     def _profile(self, *, include_reader=True):
         base=self.actions._json(self.actions._compose(self.context,self.budget,
@@ -61,7 +65,8 @@ class LiveTransition:
         live=self.actions._json(self._compose_live(['config','--format','json'],include_reader=include_reader))
         validate_live_profile(base,live,self.context.source,self.context.image,reader=(include_reader and not self.trial_origin and history_reader_enabled(self.context)),
                               initial_a=self.initial_a,trial_origin=self.trial_origin,
-                              trial_reader=(include_reader and self._trial_reader()))
+                              trial_reader=(include_reader and self._trial_reader()),
+                              postgres_memory_bytes=self.actions._memory_profile().memory_bytes)
 
     def _trial_reader(self):
         if self.trial_origin in (None,*BOUNDARY_ORIGINS):return False

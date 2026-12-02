@@ -6,11 +6,53 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#november-28-2026--shared-reader-merged-adoption-held)
+- [Current PP checkpoint](#december-1-2026--dashboard-restored-memory-profile-in-qualification)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## December 1, 2026 — Dashboard restored; memory profile in qualification
+
+The 4 GB Benchmark VM is healthy on installed `.14`, with PostgreSQL and API
+running, zero container restarts/OOM, and approximately 2.68 GiB host RAM
+available at the check. Its live transition remains `generated_restored`:
+**collection is OFF**. The old local SSH tunnel was absent; it has been reopened
+and the [dashboard](http://127.0.0.1:18433/dashboard) visibly reports generated
+data/OFF. Empty live fields are expected in this mode. A read of 500 saved
+generated predictions returned HTTP 200 in 0.464 s; this is not live-history
+acceptance or the pinned real-market page.
+
+- [x] Recheck actual host/source/controller identity and reopen the private UI.
+- [x] Implement an exact Benchmark-only PostgreSQL 1 GiB profile, defaulting
+  to the unchanged 512 MiB contract elsewhere. The profile, existing container,
+  no-swap setting, normalized Compose, live/archive routes and receipts are bound.
+- [x] Implement dry-by-default OFF-only in-place migration with fresh complete
+  preservation evidence, available-RAM guard and no automatic shrink/restart/ON.
+- [ ] Complete independent review and exact-source Linux qualification, including
+  a real generated PostgreSQL 512 MiB-to-1 GiB comparison in disposable CI.
+- [ ] Capture fresh retained/current fingerprints, apply the qualified profile
+  only to Benchmark and measure the same two complete recovery proofs under
+  the unchanged 180 s budget. No VM quota has been changed yet.
+- [ ] Deploy the qualified successor only after actual recovery passes, verify
+  archive access, then start live collection and repeat the real 500-row page.
+
+The new controller derives an exact two-field memory overlay in its protected
+staging directory, outside immutable source archives. This permits inspection
+of older source contexts without modifying their files. All other service
+limits, SQL/role/temp-file limits, integrity checks and recovery deadlines stay
+fixed. The package has 19 exact members: its expanded-code bound is 288 KiB
+to accommodate the two new modules; compressed-code and source-identity bounds
+remain unchanged. This package-size change is not a runtime timeout increase.
+
+A crossed its 72-hour wall-age threshold while OFF. After legitimate admission
+the lifecycle may immediately seal A and begin B. Do not reset A's timestamps
+or delete its data to force another A window. Observe the actual fenced writer
+and current generation. The
+[ownership repair workstream](OWNERSHIP_TIMEOUT_RECOVERY_2026-11-28.md)
+still owns this checkpoint; sustained and 72-hour retirement acceptance remain open.
+Its [exact memory-profile runbook](../../deploy/preprod/BENCHMARK_PG_MEMORY.md)
+records the guarded mutation and qualification procedure.
 
 ## November 28, 2026 — Shared reader merged; adoption held
 

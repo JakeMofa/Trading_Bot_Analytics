@@ -12,6 +12,10 @@ def cmd(args,timeout=60):
     if len(p.stdout)>2*1024**2:raise RuntimeError('generated output bound')
     return p.stdout
 
+def self_counters():
+    fields=('cpu.max','cpu.stat','cpu.pressure','memory.current','memory.max','memory.events.local','memory.stat','memory.pressure','io.stat','io.pressure')
+    return {key:(Path('/sys/fs/cgroup')/key).read_text()[:16384] for key in fields}
+
 def worker(case):
     sys.path.insert(0,'/app/backend')
     import psycopg
@@ -24,7 +28,7 @@ def worker(case):
     reader=SharedReadConnection(SessionBudget('host=pg user=tradebot_reader dbname=tradebot_pp','tradebot_reader',1))
     repo=LifecycleRepository(lambda:reader.open(readonly=True))
     store=SimpleNamespace(origin=ORIGIN,read_login='tradebot_reader',settings=SimpleNamespace(environment='preprod',data_mode='pp_live'),connection=lambda ro:reader.open(readonly=ro))
-    stop=threading.Event();stress=[];scan=[]
+    initial=self_counters();stop=threading.Event();stress=[];scan=[];processes=[]
     def burn():
         value=0
         while not stop.is_set():
@@ -35,9 +39,11 @@ def worker(case):
                 for _ in range(2):
                     t=time.monotonic();db.execute('SELECT sum(octet_length(md5(payload))) FROM public.working_set').fetchone();scan.append({'elapsed_s':time.monotonic()-t,'complete':True})
         except Exception:scan.append({'complete':False,'category':'scan_failure'})
-    if case=='cpu_contention':
+    if case=='cpu_threads':
         for _ in range(3):
             t=threading.Thread(target=burn);t.start();stress.append(t)
+    if case=='cpu_processes':
+        for _ in range(2):processes.append(subprocess.Popen([sys.executable,'-c','while True: sum(i*i for i in range(10000))'],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
     if case.startswith('pg_pressure'):
         t=threading.Thread(target=scan_work);t.start();stress.append(t)
     async def run():
@@ -49,13 +55,16 @@ def worker(case):
                 try:return repo.owns_collector(ORIGIN,SESSION)
                 finally:cpu.append((time.thread_time_ns()-start)/1e6)
             loop=asyncio.get_running_loop();start=loop.time();end=start+2;result='failure'
+            deadline=asyncio.timeout_at(end)
             try:
-                async with asyncio.timeout_at(end):
+                async with deadline:
                     found=await submit_ownership(owns,probe)
                     if loop.time()>=end:raise TimeoutError
                     result='true' if found is True else 'false'
-            except TimeoutError:result='deadline'
-            except Exception:result='native_error'
+            except TimeoutError:result='async_deadline' if deadline.expired() or loop.time()>=end else 'native_timeout'
+            except Exception as error:
+                from postgres.live_diagnostics import OwnershipConnectionLimit
+                result=('capacity' if isinstance(error,OwnershipConnectionLimit) else 'sql_cancelled' if isinstance(error,psycopg.Error) and error.sqlstate=='57014' else 'transaction_timeout' if isinstance(error,psycopg.Error) and error.sqlstate=='25P04' else 'native_error')
             row={'index':i,'result':result,'elapsed_ms':1000*(loop.time()-start),'native_thread_cpu_ms':cpu,'attempts':probe.attempts}
             try:
                 status,prefs=await asyncio.gather(asyncio.to_thread(repo.collector_state,ORIGIN),asyncio.to_thread(desired_feeds,store))
@@ -68,9 +77,13 @@ def worker(case):
     try:r=asyncio.run(run())
     finally:
         stop.set()
+        for process in processes:process.terminate()
+        for process in processes:
+            try:process.wait(3)
+            except subprocess.TimeoutExpired:process.kill();process.wait(3)
         for t in stress:t.join(40)
         reader.close()
-    r['scan']=scan;r['scope']='generated_linux_signature_not_historical_cause';print(json.dumps(r))
+    r['self_before']=initial;r['self_after']=self_counters();r['scan']=scan;r['scope']='generated_linux_signature_not_historical_cause';print(json.dumps(r))
 
 def kernel(cid):
     pid=int(cmd(['docker','inspect','--format','{{.State.Pid}}',cid]).strip())
@@ -98,13 +111,13 @@ def orchestrate(output):
 CREATE TABLE ops.writer_state(origin_id text PRIMARY KEY,generation_id uuid,epoch bigint,updated_at timestamptz,collector_enabled bool,collector_session_id uuid,collector_lease_expires_at timestamptz);
 INSERT INTO ops.writer_state VALUES('{ORIGIN}','33333333-3333-4333-8333-333333333333',1,now(),true,'{SESSION}',now()+interval '1 hour');
 CREATE TABLE ops.worker_checkpoints(origin_id text,worker text,cursor jsonb); CREATE ROLE tradebot_reader LOGIN CONNECTION LIMIT 4; GRANT USAGE ON SCHEMA ops TO tradebot_reader; GRANT SELECT ON ALL TABLES IN SCHEMA ops TO tradebot_reader;
-CREATE TABLE working_set(id int,payload text); ALTER TABLE working_set ALTER COLUMN payload SET STORAGE EXTERNAL;
-INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1,60000)g; ANALYZE working_set;"""
+CREATE TABLE working_set(id int,payload text) WITH (autovacuum_enabled=false,toast.autovacuum_enabled=false); ALTER TABLE working_set ALTER COLUMN payload SET STORAGE EXTERNAL;
+INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1,60000)g; ANALYZE working_set; CHECKPOINT;"""
         cmd(['docker','exec',pg,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','tradebot_pp','-c',sql],90)
-        for case in ('control_512','cpu_contention','pg_pressure_512','pg_pressure_1g'):
+        for case in ('control_512','cpu_processes','cpu_threads','pg_pressure_512','pg_pressure_1g'):
             if case=='pg_pressure_1g':cmd(['docker','update','--memory','1g','--memory-swap','1g',pg])
             cmd(['docker','create','--name',client,'--network',network,'--memory','192m','--memory-swap','192m','--cpus','.25','--pids-limit','64','--label','generated.owner='+token,image,'python','research/ownership_linux/experiment.py','--worker',case])
-            samples=[];done=threading.Event()
+            pg_before=kernel(pg);samples=[];done=threading.Event()
             def monitor():
                 while not done.wait(.5):
                     try:
@@ -118,11 +131,16 @@ INSERT INTO working_set SELECT g,repeat(md5(g::text),256) FROM generate_series(1
                 if status!=b'0':raise RuntimeError('generated client failure')
                 result=json.loads(raw)
             finally:done.set();thread.join(5)
-            out['cases'].append({'result':result,'samples':samples,'postgres_same_pid':samples[0]['pg']['pid'] if samples and 'pg'in samples[0] else None})
+            out['cases'].append({'result':result,'pg_before':pg_before,'pg_after':kernel(pg),'samples':samples,'postgres_same_pid':samples[0]['pg']['pid'] if samples and 'pg'in samples[0] else None})
             cmd(['docker','rm',client])
         output.write_text(json.dumps(out,indent=2)+'\n')
+    except Exception as error:
+        out['failure_category']='timeout' if isinstance(error,subprocess.TimeoutExpired) else 'generated_experiment_failure'
+        output.write_text(json.dumps(out,indent=2)+'\n');raise
     finally:
-        for name in (client,pg):subprocess.run(['docker','rm','-f','-v',name],capture_output=True,timeout=20)
+        for name in (client,pg):
+            observed=subprocess.run(['docker','inspect','--format','{{index .Config.Labels \"generated.owner\"}}',name],capture_output=True,text=True,timeout=5)
+            if observed.returncode==0 and observed.stdout.strip()==token:subprocess.run(['docker','rm','-f','-v',name],capture_output=True,timeout=20)
         subprocess.run(['docker','network','rm',network],capture_output=True,timeout=10)
         subprocess.run(['docker','image','rm',image],capture_output=True,timeout=15)
 

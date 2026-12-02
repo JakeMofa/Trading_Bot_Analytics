@@ -120,8 +120,8 @@ recorded. Required bindings:
 
 | Environment | Secrets | Target |
 | --- | --- | --- |
-| preprod | PP_DEPLOY_KEY, PP_DEPLOY_KNOWN_HOSTS | tradebot-preprod-deploy@18.119.253.233 |
-| production | PROD_DEPLOY_KEY, PROD_DEPLOY_KNOWN_HOSTS | tradebot-production-deploy@3.13.133.25 |
+| preprod | PP_DEPLOY_KEY, PP_DEPLOY_KNOWN_HOSTS | `tradebot-preprod-deploy@<verified-preprod-host>` |
+| production | PROD_DEPLOY_KEY, PROD_DEPLOY_KNOWN_HOSTS | `tradebot-production-deploy@<verified-production-host>` |
 
 PP's address is not static: reverify instance identity and host key when it
 changes. Never copy the production operator key into PP secrets or disable SSH

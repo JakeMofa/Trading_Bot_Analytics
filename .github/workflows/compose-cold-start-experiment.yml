@@ -1,0 +1,31 @@
+name: Disposable Compose first-call diagnostic
+on:
+  push:
+    branches: [codex/compose-cold-start-experiment]
+permissions:
+  contents: read
+jobs:
+  pair:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [cold, preflight]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      ENABLE_OPENAI_ANALYST: 'false'
+      ENABLE_SUPABASE_SYNC: 'false'
+      ENABLE_LOCAL_RETENTION: 'false'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Preserve first-call state and execute exact five-second fixture
+        run: python3 research/compose_cold_start/diagnose.py --mode '${{ matrix.mode }}' --output 'compose-${{ matrix.mode }}.json'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: compose-startup-${{ matrix.mode }}-${{ github.sha }}
+          path: compose-${{ matrix.mode }}.json
+          retention-days: 7

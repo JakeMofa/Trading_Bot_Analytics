@@ -284,21 +284,36 @@ class LifecycleRepository:
                 epoch = writer['epoch']
             return {'collector_enabled': False, 'epoch': epoch}
 
-    def collector_state(self, origin_id: str) -> dict:
+    def collector_state(self, origin_id: str, *, watch_anchor: str | None = None) -> dict:
         """Read the durable writer flag; no process-liveness claim is implied."""
         if self.environment != 'preprod' or not origin_id.startswith('pp-live-') or len(origin_id) <= len('pp-live-'):
             raise LifecycleHold('unsupported collector status scope')
+        fields = """w.collector_enabled AND w.collector_lease_expires_at>clock_timestamp()
+                    AS collector_enabled, w.collector_enabled AS stored_enabled,
+                    w.collector_lease_expires_at, w.epoch, w.generation_id, w.updated_at"""
+        if watch_anchor is None:
+            query = f'SELECT {fields} FROM ops.writer_state w WHERE w.origin_id=%s'
+            parameters = (origin_id,)
+        else:
+            # The operator's OFF marker stays on the initial A across rotations.
+            # A singleton scope also preserves that marker when the writer is absent.
+            query = f"""SELECT {fields}, c.consumer IS NOT NULL AND
+                    c.cursor IS DISTINCT FROM '{{"stopped":false}}'::jsonb AS watch_explicit_off
+                FROM (VALUES (%s::text)) AS scope(origin_id)
+                LEFT JOIN ops.writer_state w ON w.origin_id=scope.origin_id
+                LEFT JOIN archive.checkpoints c ON c.origin_id=scope.origin_id
+                    AND c.generation_id=%s AND c.consumer='watch:operator-off'"""
+            parameters = (origin_id, canonical_anchor(watch_anchor))
         from .ownership_probe import phase
         with self.connection_factory() as connection:
             phase('query')
-            row = connection.execute('''SELECT collector_enabled AND
-                collector_lease_expires_at>clock_timestamp() AS collector_enabled,
-                collector_enabled AS stored_enabled,collector_lease_expires_at,
-                epoch,generation_id,updated_at
-                FROM ops.writer_state WHERE origin_id=%s''', (origin_id,)).fetchone()
-        if row is None:
-            return {'collector_enabled': False, 'epoch': None,
-                    'generation_id': None, 'updated_at': None, 'initialized': False}
+            row = connection.execute(query, parameters).fetchone()
+        if row is None or row['generation_id'] is None:
+            state = {'collector_enabled': False, 'epoch': None,
+                     'generation_id': None, 'updated_at': None, 'initialized': False}
+            if watch_anchor is not None:
+                state['watch_explicit_off'] = row['watch_explicit_off']
+            return state
         return {**dict(row), 'initialized': True}
 
     def owns_collector(self, origin_id: str, session_id: str) -> bool:

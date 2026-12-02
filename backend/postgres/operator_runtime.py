@@ -236,6 +236,7 @@ def create_runtime(environ=None, *, secret_dir=Path('/run/secrets'), expected_ui
     try:
         return create_operator_app(repository, origin_id=origin, token=token, feed_store=feed_store,
                                    session=session, status_repository=status_repository,
+                                   watch_anchor=diagnostic_anchor if shared_reads is not None else None,
                                    max_session_seconds=required_seconds or lease_cap(anchor),
                                    required_session_seconds=required_seconds,
                                    reader_cleanup=shared_reads.close if shared_reads is not None else None)

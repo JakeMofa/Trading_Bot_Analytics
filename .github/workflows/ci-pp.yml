@@ -26,25 +26,46 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 9
     env:
       APPROVED_REVISION: ${{ github.event.workflow_run.head_sha || inputs.revision }}
       GH_TOKEN: ${{ github.token }}
       PIPELINE_REPORT: ci-evidence/preprod-ci/environment.json
     steps:
+      - name: Initialize qualification evidence before checkout
+        run: |
+          report="$RUNNER_TEMP/$PIPELINE_REPORT"
+          mkdir -p "$(dirname "$report")"
+          printf '%s\n' '{"environment":"preprod","scope":"ci","gate":"BLOCKED","phase":"not_started","reason":"Source qualification has not started."}' > "$report"
       # workflow_run uses the trusted default-branch control code, not PR code.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        timeout-minutes: 4
         with:
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        timeout-minutes: 1
         with:
           python-version: "3.12"
       - name: Reuse exact source CI and check preprod branch/repository bindings
-        run: python .github/ci/environment_pipeline.py ci preprod
+        timeout-minutes: 2
+        run: |
+          report="$RUNNER_TEMP/$PIPELINE_REPORT"
+          printf '%s\n' '{"environment":"preprod","scope":"ci","gate":"BLOCKED","phase":"qualification_started","reason":"Source qualification has not produced a complete result."}' > "$report"
+          status=0
+          PIPELINE_REPORT="$report.result" python .github/ci/environment_pipeline.py ci preprod || status=$?
+          if ! jq -e --argjson status "$status" '
+            .environment == "preprod" and
+            (if $status == 0 then (.gate == "PASS" or .gate == "SKIPPED") else .gate == "BLOCKED" end)
+          ' "$report.result" > /dev/null; then
+            echo "::error::Source qualification did not produce a valid environment report"
+            exit 1
+          fi
+          mv "$report.result" "$report"
+          exit "$status"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: preprod-source-ci-${{ github.run_id }}
-          path: ${{ env.PIPELINE_REPORT }}
+          path: ${{ runner.temp }}/${{ env.PIPELINE_REPORT }}
           if-no-files-found: error
           retention-days: 90

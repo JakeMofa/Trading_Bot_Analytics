@@ -2322,3 +2322,9 @@ No OFF/leave, restart, controller installation or data mutation has occurred.
  Generated45 pending rows became acknowledged and45 archive rows appeared.
 - [ ] Prove exact IDs/payload/ACK-only and append-only changes by reconstructing
  both historical digests in one read-only snapshot before any rehearsal staging.
+
+- [x] Actual read-only exact45 drain proof passed20.216s: all canonical bytes,
+ historical reconstructed digests and current digests match exactly.
+ Stock kernel0/physical identities preserved; no mutation or deletion authority.
+- [ ] Fresh full current generated PRE (running), actual timed recovery and
+ restoration, then controller install/CD/live acceptance remain pending.

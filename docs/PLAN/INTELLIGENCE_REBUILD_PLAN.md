@@ -14,6 +14,15 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Exact generated-drain proof: PASS.** A20.216s read-only observation
+verified all45 canonical envelopes and reconstructed both historical full
+generated digests exactly, while current digests match the new capture.
+All retained origins/catalog remain equal; no row was ignored or rewritten.
+Stock kernel no-swap and original service identities verified before/after.
+A fresh full generated capture is running before rehearsal; staging remains
+pending its qualified current PRE and an exact receipt-bound compiler.
+[Measured custody bridge](evidence/benchmark-generated-drain-bridge-2026-12-02.json).
+
 **Generated comparison: HOLD.** The197.093s capture completed, but full
 comparison correctly refused. Same PostgreSQL and all22 catalog records match;
 9/11 inventories and every retained outbox origin match. Generated outbox

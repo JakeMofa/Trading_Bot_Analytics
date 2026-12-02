@@ -199,3 +199,20 @@ NULL, and original generated archive digest excluding ONLY those exact IDs.
 Both must equal historical recorded digests, while current digests equal the
 new capture and all other inventories remain equal. Counts alone are insufficient.
 No blanket generated exception, ACK rollback or rewritten baseline is allowed.
+
+## Exact generated-drain observation — PASS
+
+Reviewed programme8b8cc837 ran read-only once; receipt b88b0d2f passed
+20.216s transport. All45 saved canonical envelopes match; both reconstructed
+PRE digests and both actual POST digests equal their historical/current
+anchors exactly. Original kernel no-swap and physical service identities
+verified before/after. No row exclusion beyond those exact reconstructed
+ACKs, no SQL mutation, no admission/deletion/new-baseline authority. SQL
+timestamps do not prove the authenticated actor; the controlled leave
+receipts remain separate provenance.
+
+[Sanitized observation](evidence/benchmark-generated-drain-bridge-2026-12-02.json).
+A fresh full generated capture follows. Its full current inventory and22
+catalog entries must match the original generated observation exactly; only
+the historical LIVE-to-generated transition can use this exact bridge.
+Remote recovery, PRE-to-POST and installation retain full strict equality.

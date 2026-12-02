@@ -121,15 +121,15 @@ Installed application `.14` is restored in generated mode; **collection is OFF**
   delayed event-loop delivery produce distinct failure signatures. CPU/GIL
   stress can fence startup; CPU-only stress did not reproduce that result.
   These tests do not establish the cause of the historical `.14` incident.
-- [ ] Merge the restoration regression fix and finish exact-source CI.
-- [ ] Qualify a **Benchmark-only 300-second recovery profile**, including its
+- [x] Merge restoration regression #283. Candidate .17 is published.
+- [x] Merge #284 for a **Benchmark-only 300-second recovery profile**, including its
   transport, job and evidence contracts. Preserve legacy PP limits, the
   two-second ownership deadline, SQL limits and complete preservation checks.
   The 148.852-second result remains evidence for the original 180-second test.
 - [x] Merge CI harness ordering (#282). Exact-source Linux qualification passed
   in 414.688 seconds under the unchanged 600-second budget, with every original
   suite and fresh default-quota fixture replacement verified.
-- [ ] Qualify the remaining test-only ownership evidence (#275) on this base.
+- [x] Merge the test-only ownership evidence (#275).
 - [ ] Deploy the qualified successor, recheck scoped archive access, obtain a
   fresh production-OFF receipt, and turn Benchmark collection back ON.
 - [ ] While collecting, verify all three feeds, dashboard freshness, hosted

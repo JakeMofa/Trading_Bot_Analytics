@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import stat
 import shutil
 import signal
 import subprocess
@@ -24,6 +25,7 @@ REPO=Path(__file__).resolve().parents[2]
 REDACTIONS=[]
 DEADLINE=0
 PHASE="initialization"
+PHASE_STARTED=None
 CI_FOUNDATION_SECRETS=Path('/etc/tradebot/pp-postgres')
 CI_RUNTIME_SECRETS=Path('/etc/tradebot/pp-runtime')
 
@@ -143,6 +145,118 @@ def isolate_controller_fixture(runtime_env,owned):
           "GRANT CONNECT ON DATABASE tradebot_pp TO tradebot_lifecycle;",CI_FOUNDATION_SECRETS)
     if f.sql("SELECT to_regclass('ops.outbox') IS NULL;",CI_FOUNDATION_SECRETS)!='t':
         raise RuntimeError('controller fixture is not fresh')
+
+
+PHASE_NAMES=frozenset({'installer_effective_uid','foundation','runtime_image','early_runtime_credentials',
+    'controller_fixture_isolation','real_linux_controller','benchmark_pg_memory_profile',
+    'controller_resource_accounting','ordinary_fixture_isolation','isolated_role_provisioning',
+    'schema','application_lifecycle','terminal_archive_recovery','failed_trial_recovery',
+    'generated_cloud_contract','generated_pp_history_role','generated_structured_receipts',
+    'generated_pp_receipt_grants','generated_pp_immutable_revision_envelopes','generated_pp_storage_policy','late_native_contracts',
+    'ci_only_postgres_secret_mount_recreation','runtime_explicit_migration','runtime_generated_bootstrap',
+    'runtime_services','runtime_api_sse_acceptance','ordinary_resource_accounting'})
+
+
+def phase_exit(result):
+    if PHASE_STARTED is not None:
+        now=time.monotonic()
+        print(json.dumps({'scope':'isolated_generated_ci','phase':PHASE,'event':'exit','result':result,
+                          'elapsed_s':round(now-PHASE_STARTED,3),
+                          'remaining_s':round(DEADLINE-now,3)},sort_keys=True),file=sys.stderr)
+
+
+def phase(name):
+    """Fixed stage boundaries expose remaining shared budget, never child data."""
+    global PHASE, PHASE_STARTED
+    if name not in PHASE_NAMES:
+        raise ValueError('invalid qualification phase')
+    phase_exit('passed')
+    now=time.monotonic()
+    PHASE,PHASE_STARTED=name,now
+    print(json.dumps({'scope':'isolated_generated_ci','phase':name,'event':'enter',
+                      'remaining_s':round(DEADLINE-now,3)},sort_keys=True),file=sys.stderr)
+
+
+def resource_accounting():
+    return json.loads(f.sql("SELECT json_build_object('database_bytes',pg_database_size(current_database()),'generated_relation_bytes',(SELECT coalesce(sum(pg_total_relation_size(c.oid)),0) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('raw','core','ops','archive') AND c.relkind IN ('r','p')),'wal_bytes',(SELECT sum(size) FROM pg_ls_waldir()));",CI_FOUNDATION_SECRETS))
+
+
+def runtime_environment():
+    return {**os.environ,'PP_SECRET_DIR':str(CI_FOUNDATION_SECRETS),'PP_RUNTIME_SECRET_DIR':str(CI_RUNTIME_SECRETS),'PP_APP_IMAGE':'tradebot-pg-test'}
+
+
+def prepare_runtime_credentials(passwords):
+    """Only the previously claimed root-private directories may contain these files."""
+    for name,role in [('app_dsn','application'),('lifecycle_dsn','lifecycle'),('migrator_dsn','migrator')]:
+        path=CI_RUNTIME_SECRETS/name
+        path.write_text('postgresql://'+{**f.ROLES,'lifecycle':'tradebot_lifecycle'}[role]+':'+passwords[role]+'@postgres:5432/tradebot_pp')
+        path.chmod(0o400);os.chown(path,10001,10001)
+    token=CI_RUNTIME_SECRETS/'operator_token'
+    token.write_text(secrets.token_hex(32));token.chmod(0o400);os.chown(token,10001,10001)
+    life=CI_FOUNDATION_SECRETS/'lifecycle'
+    life.write_text(passwords['lifecycle']);life.chmod(0o400);os.chown(life,999,999)
+
+
+def qualify_controller_first(root,runtime_env,owned):
+    """Use the early budget; never let ordinary tests adopt the up-sized fixture."""
+    phase('controller_fixture_isolation')
+    isolate_controller_fixture(runtime_env,owned)
+    phase('real_linux_controller')
+    controller_proof=qualify_controller(root)
+    phase('benchmark_pg_memory_profile')
+    if not controller_fixture_owned(owned):
+        raise RuntimeError('memory profile requires the original owned CI fixture')
+    from qualify_pg_memory import qualify as qualify_memory
+    memory_proof=qualify_memory(root)
+    phase('controller_resource_accounting')
+    sizes=resource_accounting()
+    if sizes['generated_relation_bytes']>64*1024**2:
+        raise RuntimeError('generated 64 MiB allowance exceeded')
+    old_cid=f.compose(['ps','-q','postgres'],CI_FOUNDATION_SECRETS)
+    receipt=root/'fixture-pg-memory.json'
+    meta=receipt.lstat()
+    if not stat.S_ISREG(meta.st_mode) or meta.st_uid!=os.geteuid() or stat.S_IMODE(meta.st_mode)!=0o600 or meta.st_nlink!=1:
+        raise RuntimeError('invalid generated memory profile receipt')
+    raw=receipt.read_bytes();profile=json.loads(raw)
+    if profile['postgres_id']!=old_cid or profile['memory_bytes']!=1024**3:
+        raise RuntimeError('controller memory fixture identity changed')
+    # Record the original profile as evidence, then remove its active fixture name.
+    archived=root/'controller-fixture-pg-memory.receipt.json'
+    os.link(receipt,archived,follow_symlinks=False);receipt.unlink()
+    directory=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:os.fsync(directory)
+    finally:os.close(directory)
+    phase('ordinary_fixture_isolation')
+    isolate_controller_fixture(runtime_env,owned)
+    fresh_cid=f.compose(['ps','-q','postgres'],CI_FOUNDATION_SECRETS)
+    if not fresh_cid or fresh_cid==old_cid:
+        raise RuntimeError('ordinary tests require a fresh PostgreSQL container')
+    inspected=json.loads(f.run(['docker','inspect','--format','{{json .HostConfig}}',fresh_cid]))
+    if inspected['Memory']!=512*1024**2 or inspected['MemorySwap']!=512*1024**2 or receipt.exists():
+        raise RuntimeError('ordinary tests require the default PostgreSQL quota')
+    return controller_proof,memory_proof,sizes,{'controller_postgres_id':old_cid,'ordinary_postgres_id':fresh_cid,
+        'controller_profile_sha256':hashlib.sha256(raw).hexdigest(),
+        'controller_resource_scope':'completed_controller_fixture_before_disposal',
+        'fresh_default_512_fixture':True,'active_fixture_receipt_removed':True}
+
+
+def bind_native_fixture(root,passwords):
+    """Regenerate every endpoint binding from the newly created ordinary fixture."""
+    cid=f.compose(['ps','-q','postgres'],CI_FOUNDATION_SECRETS)
+    qualify_watch_diagnostic_slot(cid)
+    info=json.loads(f.run(['docker','inspect','--format','{{json .NetworkSettings.Networks}}',cid]))
+    if len(info)!=1:raise RuntimeError('ordinary fixture network ambiguous')
+    address=next(iter(info.values()))['IPAddress']
+    if not address:raise RuntimeError('ordinary fixture endpoint missing')
+    dsns={name:'postgresql://'+role+':'+passwords[name]+'@'+address+':5432/tradebot_pp' for name,role in {**f.ROLES,'lifecycle':'tradebot_lifecycle'}.items()}
+    REDACTIONS.extend(dsns.values())
+    env={**os.environ,'PYTHONPATH':str(REPO/'backend'),'TRADEBOT_ENVIRONMENT':'preprod','TRADEBOT_DATA_MODE':'generated','TRADEBOT_ORIGIN_ID':'generated-pp','TRADEBOT_COLLECTOR_ENABLED':'false'}
+    names={'migrator':'TRADEBOT_TEST_MIGRATOR_DSN','application':'TRADEBOT_TEST_APP_DSN','reader':'TRADEBOT_TEST_READER_DSN','lifecycle':'TRADEBOT_TEST_LIFECYCLE_DSN'}
+    for name,key in names.items():
+        path=root/(name+'-dsn');path.write_text(dsns[name]);path.chmod(0o600)
+        env[key]=dsns[name];env[key+'_FILE']=str(path)
+    env['TRADEBOT_TEST_DSN']=dsns['application'];env['TRADEBOT_TEST_DSN_FILE']=env['TRADEBOT_TEST_APP_DSN_FILE']
+    return cid,address,dsns,env
 
 
 FAILED_RECOVERY_MODULE='test_postgres_failed_trial_drain'
@@ -528,7 +642,7 @@ def main():
     DEADLINE=time.monotonic()+600
     f.DEADLINE=DEADLINE
     started=time.monotonic()
-    PHASE="installer_effective_uid"
+    phase('installer_effective_uid')
     root_controls=("import unittest; s=unittest.defaultTestLoader.discover('deploy/preprod/tests',"
                    "pattern='test_install_controller_root.py'); r=unittest.TextTestRunner(verbosity=2).run(s); "
                    "raise SystemExit(0 if r.wasSuccessful() and not r.skipped and r.testsRun else 1)")
@@ -548,7 +662,7 @@ def main():
             if parent_info.st_uid!=0 or parent_info.st_mode & 0o022:raise RuntimeError('unsafe fixed secret parent')
             claim_ci_directory(CI_FOUNDATION_SECRETS,owned)
             claim_ci_directory(CI_RUNTIME_SECRETS,owned)
-            PHASE="foundation"
+            phase('foundation')
             # Never let generated cleanup adopt an existing named project/volume.
             if (f.run(['docker','ps','-a','--filter','label=com.docker.compose.project=tradebot-pp-foundation','--format','{{.ID}}'])
                     or f.run(['docker','volume','ls','--filter','name=^tradebot_pp_pgdata$','--format','{{.Name}}'])):
@@ -556,53 +670,46 @@ def main():
             foundation_attempted=True
             f.start(CI_FOUNDATION_SECRETS)
             baseline=f.verify(CI_FOUNDATION_SECRETS)
-            PHASE="isolated_role_provisioning"
-            cid=f.compose(['ps','-q','postgres'],CI_FOUNDATION_SECRETS)
-            qualify_watch_diagnostic_slot(cid)
-            info=json.loads(f.run(['docker','inspect','--format','{{json .NetworkSettings.Networks}}',cid]))
-            address=next(iter(info.values()))['IPAddress']
+            phase('runtime_image')
+            command(['docker','build','-f','deploy/preprod/Dockerfile','-t','tradebot-pg-test','.'],timeout=200)
             passwords={name:(CI_FOUNDATION_SECRETS/name).read_text().strip() for name in f.ROLES}
             passwords['lifecycle']=secrets.token_hex(32)
             REDACTIONS.extend(passwords.values())
-            f.compose(['exec','-T','postgres','sh','-ec','umask 077; cat > /tmp/generated-lifecycle-password; chown postgres:postgres /tmp/generated-lifecycle-password'],CI_FOUNDATION_SECRETS,input=passwords['lifecycle'])
-            f.sql("CREATE ROLE tradebot_lifecycle LOGIN CONNECTION LIMIT 3 NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION; DO $$ BEGIN EXECUTE format('ALTER ROLE tradebot_lifecycle PASSWORD %L',pg_read_file('/tmp/generated-lifecycle-password')); END $$; GRANT CONNECT ON DATABASE tradebot_pp TO tradebot_lifecycle;",CI_FOUNDATION_SECRETS)
-            f.compose(['exec','-T','postgres','rm','/tmp/generated-lifecycle-password'],CI_FOUNDATION_SECRETS)
-            dsns={name:'postgresql://'+role+':'+passwords[name]+'@'+address+':5432/tradebot_pp' for name,role in {**f.ROLES,'lifecycle':'tradebot_lifecycle'}.items()}
-            REDACTIONS.extend(dsns.values())
-            # The isolated CI database uses the same reviewed generated origin
-            # as PP; the controller must not admit a third production origin.
-            env={**os.environ,'PYTHONPATH':str(REPO/'backend'),'TRADEBOT_ENVIRONMENT':'preprod','TRADEBOT_DATA_MODE':'generated','TRADEBOT_ORIGIN_ID':'generated-pp','TRADEBOT_COLLECTOR_ENABLED':'false'}
-            names={'migrator':'TRADEBOT_TEST_MIGRATOR_DSN','application':'TRADEBOT_TEST_APP_DSN','reader':'TRADEBOT_TEST_READER_DSN','lifecycle':'TRADEBOT_TEST_LIFECYCLE_DSN'}
-            for name,key in names.items():
-                p=root/(name+'-dsn');p.write_text(dsns[name]);p.chmod(0o600)
-                env[key]=dsns[name];env[key+'_FILE']=str(p)
-            env['TRADEBOT_TEST_DSN']=dsns['application']
-            env['TRADEBOT_TEST_DSN_FILE']=env['TRADEBOT_TEST_APP_DSN_FILE']
+            runtime_env=runtime_environment()
+            phase('early_runtime_credentials')
+            prepare_runtime_credentials(passwords)
+            controller_proof,memory_proof,sizes,fixture_sequence=qualify_controller_first(root,runtime_env,owned)
+            runtime_env=runtime_environment()
+            phase('isolated_role_provisioning')
+            cid,address,dsns,env=bind_native_fixture(root,passwords)
+            if cid!=fixture_sequence['ordinary_postgres_id']:
+                raise RuntimeError('ordinary fixture binding changed before native tests')
             # A skipped DB case is not a passing qualification.
-            PHASE='schema'
+            phase('schema')
             code=("import unittest; s=unittest.defaultTestLoader.discover('backend/tests/postgres',pattern='test*.py'); r=unittest.TextTestRunner(verbosity=2).run(s); raise SystemExit(0 if r.wasSuccessful() and not r.skipped and r.testsRun else 1)")
             command([sys.executable,'-c',code],env,timeout=180)
             # Preserve the original 180s application bound. Recovery's real
             # 20,362-ACK qualification gets its own measured, finite 90s phase.
             # Both subprocesses discover the same complete test set and prove
             # the exact module partition; skipped/empty phases remain failures.
-            for phase,seconds in APPLICATION_TEST_PHASES:
-                PHASE=phase
-                command([sys.executable,'-c',application_test_code(phase)],env,timeout=seconds)
-            PHASE='generated_cloud_contract'
+            for test_phase,seconds in APPLICATION_TEST_PHASES:
+                phase(test_phase)
+                command([sys.executable,'-c',application_test_code(test_phase)],env,timeout=seconds)
+            phase('generated_cloud_contract')
             cloud_contract=qualify_cloud_contract(CI_FOUNDATION_SECRETS)
-            PHASE='generated_pp_history_role'
+            phase('generated_pp_history_role')
             pp_history_role=qualify_pp_history_role(CI_FOUNDATION_SECRETS)
-            PHASE='generated_structured_receipts'
+            phase('generated_structured_receipts')
             receipt_contract=qualify_structured_receipts(CI_FOUNDATION_SECRETS)
-            PHASE='generated_pp_receipt_grants'
+            phase('generated_pp_receipt_grants')
             pp_receipt_grants=qualify_pp_receipt_grants(CI_FOUNDATION_SECRETS)
-            PHASE='generated_pp_immutable_revision_envelopes'
+            phase('generated_pp_immutable_revision_envelopes')
             revision_ddl=(REPO/'supabase/migrations/20261119020000_pp_structured_revision_payloads.sql').read_text()
             f.sql('BEGIN;\n'+revision_ddl+'\nCOMMIT;', CI_FOUNDATION_SECRETS, timeout=40)
             f.sql((REPO/'deploy/preprod/tests/pp_revision_envelopes.sql').read_text(),CI_FOUNDATION_SECRETS)
-            PHASE='generated_pp_storage_policy'
+            phase('generated_pp_storage_policy')
             pp_storage_policy=qualify_pp_storage_policy(CI_FOUNDATION_SECRETS)
+            phase('late_native_contracts')
             env['TRADEBOT_TEST_HISTORY_V2_DSN']=dsns['admin']
             env['TRADEBOT_TEST_INVENTORY_CONTAINER']=cid
             command([sys.executable,'-m','unittest','backend.tests.test_history_v2_transport_pg',
@@ -610,40 +717,26 @@ def main():
                      'deploy.preprod.tests.test_metadata_fingerprint_order',
                      'deploy.preprod.tests.test_pp20_forward_bootstrap_pg','-v'],
                     env,timeout=90)
-            PHASE='runtime_image'
-            command(['docker','build','-f','deploy/preprod/Dockerfile','-t','tradebot-pg-test','.'],timeout=200)
-            runtime_env={**os.environ,'PP_SECRET_DIR':str(CI_FOUNDATION_SECRETS),'PP_RUNTIME_SECRET_DIR':str(CI_RUNTIME_SECRETS),'PP_APP_IMAGE':'tradebot-pg-test'}
-            for name,role in [('app_dsn','application'),('lifecycle_dsn','lifecycle'),('migrator_dsn','migrator')]:
-                path=CI_RUNTIME_SECRETS/name;path.write_text(dsns[role].replace('@'+address+':','@postgres:'));path.chmod(0o400);os.chown(path,10001,10001)
-            token=CI_RUNTIME_SECRETS/'operator_token'
-            token.write_text(secrets.token_hex(32));token.chmod(0o400);os.chown(token,10001,10001)
-            (CI_FOUNDATION_SECRETS/'lifecycle').write_text(passwords['lifecycle']);(CI_FOUNDATION_SECRETS/'lifecycle').chmod(0o400);os.chown(CI_FOUNDATION_SECRETS/'lifecycle',999,999)
-            PHASE='ci_only_postgres_secret_mount_recreation'
+            phase('ci_only_postgres_secret_mount_recreation')
             runtime(['up','-d','--force-recreate','--wait','--wait-timeout','60','postgres'],runtime_env)
-            PHASE='runtime_explicit_migration'
+            cid,address,dsns,env=bind_native_fixture(root,passwords)
+            runtime_env=runtime_environment()
+            fixture_sequence.update(runtime_postgres_id=cid,runtime_endpoint_rebound=True)
+            phase('runtime_explicit_migration')
             runtime(['run','--rm','--no-deps','migrate'],runtime_env)
-            PHASE='runtime_generated_bootstrap'
+            phase('runtime_generated_bootstrap')
             runtime(['run','--rm','--no-deps','lifecycle','python','-m','postgres.lifecycle_worker','--once','--bootstrap'],runtime_env)
-            PHASE='runtime_services'
+            phase('runtime_services')
             runtime(['up','-d','--no-deps','--wait','--wait-timeout','40','api','calculation','lifecycle','operator'],runtime_env)
-            PHASE='runtime_api_sse_acceptance'
+            phase('runtime_api_sse_acceptance')
             acceptance=json.loads(runtime(['exec','-T','api','python','-m','postgres.acceptance','--base-url','http://api:8000'],runtime_env))
             if acceptance.get('status')!='pass' or acceptance.get('collector_enabled') is not False:
                 raise RuntimeError('runtime acceptance incomplete')
-            PHASE='controller_fixture_isolation'
-            isolate_controller_fixture(runtime_env,owned)
-            PHASE='real_linux_controller'
-            controller_proof=qualify_controller(root)
-            PHASE='benchmark_pg_memory_profile'
-            if not controller_fixture_owned(owned):
-                raise RuntimeError('memory profile requires the original owned CI fixture')
-            from qualify_pg_memory import qualify as qualify_memory
-            memory_proof=qualify_memory(root)
-            PHASE='resource_accounting'
-            sizes=json.loads(f.sql("SELECT json_build_object('database_bytes',pg_database_size(current_database()),'generated_relation_bytes',(SELECT coalesce(sum(pg_total_relation_size(c.oid)),0) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('raw','core','ops','archive') AND c.relkind IN ('r','p')),'wal_bytes',(SELECT sum(size) FROM pg_ls_waldir()));",CI_FOUNDATION_SECRETS))
-            if sizes['generated_relation_bytes']>64*1024**2:raise RuntimeError('generated 64 MiB allowance exceeded')
-            print(json.dumps({'result':'PASS_GENERATED_POSTGRES_INTEGRATION','elapsed_seconds':round(time.monotonic()-started,3),'baseline':baseline,'sizes':sizes,'runtime':acceptance,'controller':controller_proof,'benchmark_pg_memory_profile':memory_proof,'controller_fixture_isolated':True,'cloud_contract':cloud_contract,'pp_history_role':pp_history_role,'pp_receipt_grants':pp_receipt_grants,'pp_storage_policy':pp_storage_policy,'receipt_contract':receipt_contract,'production_access':False,'cloud_writes':False,'representative_capacity':'NOT_PERFORMED'},sort_keys=True))
+            phase('ordinary_resource_accounting')
+            ordinary_sizes=resource_accounting()
+            print(json.dumps({'result':'PASS_GENERATED_POSTGRES_INTEGRATION','elapsed_seconds':round(time.monotonic()-started,3),'baseline':baseline,'sizes':sizes,'resource_accounting_scope':'completed_controller_fixture_before_disposal','ordinary_fixture_sizes':ordinary_sizes,'fixture_sequence':fixture_sequence,'runtime':acceptance,'controller':controller_proof,'benchmark_pg_memory_profile':memory_proof,'controller_fixture_isolated':True,'cloud_contract':cloud_contract,'pp_history_role':pp_history_role,'pp_receipt_grants':pp_receipt_grants,'pp_storage_policy':pp_storage_policy,'receipt_contract':receipt_contract,'production_access':False,'cloud_writes':False,'representative_capacity':'NOT_PERFORMED'},sort_keys=True))
         finally:
+            phase_exit('failed' if sys.exc_info()[0] else 'passed')
             f.DEADLINE=time.monotonic()+90
             try:
                 if runtime_env:

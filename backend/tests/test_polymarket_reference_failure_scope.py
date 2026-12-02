@@ -146,7 +146,7 @@ class NativeReferenceCustody(unittest.TestCase):
         from uuid import uuid4
         from postgres.connection import connect
         from postgres.lifecycle import LifecycleRepository
-        from postgres.live_contract import polymarket_bbo
+        from postgres.quote_session import QuotePipeline
         from postgres.reference_prices import BUCKET, published_buckets
         from postgres.store import StorageHold, Store
 
@@ -172,10 +172,15 @@ class NativeReferenceCustody(unittest.TestCase):
                 'asset':{'symbol':'btc'},'marketType':'ASSET_PRICE_MARKET_TYPE_UP_DOWN','horizon':'15m',
                 'windowStart':opening.isoformat(),'windowEnd':(opening + timedelta(minutes=15)).isoformat(),
                 'priceToBeat':'60000'}}, timestamp)
-        store.ingest(market)
         frame = {'marketData':{'marketSlug':'fixture','transactTime':timestamp,'bids':[{'px':{'value':'0.46'}}]}}
-        quote = polymarket_bbo(frame, market, timestamp, route='book')
-        quote['provenance']['feed'] = 'polymarket_us_websocket'
+        async def accepted_book():
+            pipe = QuotePipeline(store, Mock())
+            await pipe.market(market)
+            await pipe.book(frame, received_at=timestamp)
+            return pipe.queue.get_nowait(), pipe.queue.get_nowait()
+        metadata, quote = asyncio.run(accepted_book())
+        store.ingest(metadata)
+        self.assertTrue(quote['event_id'].startswith('ws-'))
         book = store.ingest(quote)
         self.assertEqual(book['generation_id'], generation)
         with self.admin() as db:

@@ -128,9 +128,10 @@ class TransitionGateTests(unittest.TestCase):
             outcome = gate.transition(leave, Path('/trusted/controller.pyz'))
             self.assertEqual(outcome['gate'], 'PP_GENERATED_RESTORED')
             self.assertEqual(active['state'], 'generated_restored')
-            active['deployment_budget'] = {**active['deployment_budget'], 'recovery_seconds': 180}
-            with self.assertRaisesRegex(DeploymentHold, 'invalid_active_transition_binding'):
-                gate.transition(leave, Path('/trusted/controller.pyz'))
+            for value in (180, 300.0):
+                active['deployment_budget'] = {**active['deployment_budget'], 'recovery_seconds': value}
+                with self.subTest(value=value), self.assertRaisesRegex(DeploymentHold, 'invalid_active_transition_binding'):
+                    gate.transition(leave, Path('/trusted/controller.pyz'))
         self.assertEqual(limits, [600, 300, 300])
 
     def test_transition_command_has_exact_host_source_artifact_controller_and_image(self):

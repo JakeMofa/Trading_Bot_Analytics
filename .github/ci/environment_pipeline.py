@@ -438,7 +438,9 @@ def blocked_controller_diagnostic(raw, role, sha, digest):
     stage = report.get('failed_stage')
     if type(stage) is str and stage in CONTROLLER_STAGES:
         safe['stage'] = stage
-    if role == BENCHMARK and (bound and 'recovery' in report or 'deployment_budget' in report):
+    if role != BENCHMARK and 'deployment_budget' in report:
+        return generic
+    if role == BENCHMARK and ('deployment_budget' in report or (bound and 'recovery' in report)):
         if not matches_benchmark_budget(report.get('deployment_budget')):
             return generic
         safe['deployment_budget'] = BENCHMARK_BUDGET.copy()
@@ -453,7 +455,9 @@ def blocked_controller_diagnostic(raw, role, sha, digest):
 def transport(profile, role, sha, digest, bundle, env):
     # No fallback to repository production credentials or the operator's human key.
     if role == BENCHMARK:
-        require(profile['timeout_seconds'] == BENCHMARK_BUDGET['transport_seconds'], 'benchmark transport budget mismatch')
+        timeout = profile.get('timeout_seconds')
+        require(type(timeout) is int and timeout == BENCHMARK_BUDGET['transport_seconds'],
+                'benchmark transport budget mismatch')
     prefix = DEPLOY_KEYS[role]
     key = env.get(prefix + '_DEPLOY_KEY', '')
     known = env.get(prefix + '_DEPLOY_KNOWN_HOSTS', '')

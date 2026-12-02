@@ -330,7 +330,9 @@ def _bound_transition(request, controller_path, recovery_limit, limits):
     active = _read_active()
     _same_active(active, request)
     if limits:
-        require(active.get('deployment_budget') == limits['deployment_budget'], 'invalid_active_transition_binding')
+        recorded = active.get('deployment_budget')
+        require(recorded == limits['deployment_budget'] and all(type(n) is int for n in recorded.values()),
+                'invalid_active_transition_binding')
     if active['state'] == 'generated_restored':
         actions._runtime(context, budget)
         actions._host_api()

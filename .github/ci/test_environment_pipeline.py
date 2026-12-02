@@ -218,8 +218,9 @@ class EnvironmentTests(unittest.TestCase):
                     actual = p.transport(profile, p.BENCHMARK, SHA, DIGEST, bundle, env)
                 self.assertEqual(actual['deployment_budget'], limits)
                 self.assertEqual(send.call_args.args[-1], 930)
-                with self.assertRaisesRegex(p.PipelineHold, 'transport budget mismatch'):
-                    p.transport({**profile, 'timeout_seconds': 810}, p.BENCHMARK, SHA, DIGEST, bundle, env)
+                for timeout in (810, 930.0):
+                    with self.subTest(timeout=timeout), self.assertRaisesRegex(p.PipelineHold, 'transport budget mismatch'):
+                        p.transport({**profile, 'timeout_seconds': timeout}, p.BENCHMARK, SHA, DIGEST, bundle, env)
         with self.assertRaises(p.PipelineHold):
             p.validate_result({**accepted(), 'deployment_budget': limits}, 'preprod', SHA, DIGEST)
         workflow = Path('.github/workflows/cd-pp-benchmark.yml').read_text().split('  deploy:', 1)[1]
@@ -236,6 +237,9 @@ class EnvironmentTests(unittest.TestCase):
         for fields in ({}, {'deployment_budget': {**limits, 'recovery_seconds': 180}}):
             self.assertEqual(diagnostic(fields)['reason'], 'controller_report_unavailable')
         self.assertEqual(diagnostic({'deployment_budget': limits})['deployment_budget'], limits)
+        mixed = {**report, 'instance': p.TARGETS['preprod'], 'deployment_budget': limits}
+        legacy = p.blocked_controller_diagnostic(json.dumps(mixed).encode(), 'preprod', SHA, DIGEST)
+        self.assertEqual(legacy['reason'], 'controller_report_unavailable')
 
     def test_qualified_pp_profile_matches_installed_controller_and_actual_host_evidence(self):
         targets=json.loads(Path('.github/deploy/targets.json').read_text())

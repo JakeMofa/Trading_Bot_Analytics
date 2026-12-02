@@ -77,6 +77,8 @@ The success notes below are dated short-window evidence, not current health.
 
 ### December 1 offline supervisor fault checks
 
+- [x] Isolated effective-feed status writes from desired-state enforcement. Offline tests keep a healthy book running through a failed status write, enforce pause, then recover the reporter. The active session labels pending reports unconfirmed. Benchmark acceptance is pending.
+
 - [x] Reproduced two OFF callbacks waiting behind occupied default-executor work, a failed feed-status write draining healthy readers, and a BTC reference persistence failure closing a subscribed book after a quote was saved in the fixture.
 - [ ] Verify that each proposed isolation change preserves the session fence, source-specific integrity errors and healthy quote collection. The recorded Benchmark incident remains an ownership timeout. [Failure-path audit](PLAN/OWNERSHIP_TIMEOUT_RECOVERY_2026-11-28.md#december-1--broader-failure-path-audit)
 

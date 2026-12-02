@@ -6,6 +6,7 @@ import logging
 from websockets.exceptions import InvalidHandshake
 
 from .live_diagnostics import LiveDiagnostic
+from .watch_status_reporter import EffectiveStatusReporter
 
 LOG = logging.getLogger(__name__)
 
@@ -42,8 +43,12 @@ async def run_watch_sources(store, stop, runners, desired=None, effective=None, 
     retry_at = {}
     failures = {}
     clock = asyncio.get_running_loop().time
+    reports = EffectiveStatusReporter(store, effective, retry_min=retry_min)
+    reporter_task = asyncio.create_task(reports.run())
     try:
         while not stop.is_set():
+            if reporter_task.done():
+                reporter_task.result()
             enabled = await asyncio.to_thread(desired, store)
             if set(enabled) != {'polymarket', 'coinbase', 'robinhood'} or any(
                 type(x) is not bool for x in enabled.values()
@@ -78,16 +83,16 @@ async def run_watch_sources(store, stop, runners, desired=None, effective=None, 
                                 reason,
                                 delay,
                             )
-                            await asyncio.to_thread(effective, store, name, 'retrying')
+                            reports.set(name, 'retrying')
                         else:
                             LOG.warning(
                                 'pp_watch_feed_held source=%s reader=%s reason=%s', source, name, reason
                             )
                             held.add(name)
-                            await asyncio.to_thread(effective, store, name, 'held')
+                            reports.set(name, 'held')
                 if not enabled[source]:
                     if name not in while_paused:
-                        await asyncio.to_thread(effective, store, name, 'paused')
+                        reports.set(name, 'paused')
                     while_paused.add(name)
                     continue
                 if name in while_paused:
@@ -98,12 +103,16 @@ async def run_watch_sources(store, stop, runners, desired=None, effective=None, 
                 if name not in held and clock() >= retry_at.get(name, 0):
                     signal = asyncio.Event()
                     active[name] = (signal, asyncio.create_task(runner(signal), name='benchmark-' + name))
-                    await asyncio.to_thread(effective, store, name, 'running')
+                    reports.set(name, 'running')
             try:
                 await asyncio.wait_for(stop.wait(), timeout=interval)
             except TimeoutError:
                 pass
     finally:
+        # An in-flight native write still carries the immutable session UUID.
+        # Cancel retry scheduling before releasing producer ownership.
+        reporter_task.cancel()
+        await asyncio.gather(reporter_task, return_exceptions=True)
         for signal, _ in active.values():
             signal.set()
         tasks = [task for _, task in active.values()]

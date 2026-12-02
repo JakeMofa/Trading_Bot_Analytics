@@ -51,8 +51,13 @@ async def receive(state, path=SOCKET_PATH):
                                 if (packet['origin'] == ORIGIN and state.health_session
                                         and packet.get('session') == state.health_session
                                         and valid_counts(packet.get('counts'))):
-                                    state.source_health = {'session': state.health_session, 'observed_at': state.clock().timestamp(),
-                                                           'counts': packet['counts']}
+                                    from .feed_controls import COMPONENTS
+                                    pending = packet.get('unconfirmed_components', [])
+                                    allowed = {part for group in COMPONENTS.values() for part in group}
+                                    if (isinstance(pending, list) and len(pending) <= len(allowed)
+                                            and all(isinstance(part,str) and part in allowed for part in pending)):
+                                        state.source_health = {'session': state.health_session, 'observed_at': state.clock().timestamp(),
+                                                               'counts': packet['counts'], 'unconfirmed_components': pending}
                             elif packet.get('type') == 'robinhood_reference':
                                 state.publish_robinhood(packet['reference'])
                             else:

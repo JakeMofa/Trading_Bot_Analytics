@@ -6,11 +6,138 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#december-1-2026--dashboard-restored-memory-profile-in-qualification)
+- [Current PP checkpoint](#december-2-2026--benchmark-17-collecting-live-acceptance-in-progress)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## December 2, 2026 — Benchmark .17 collecting; live acceptance in progress
+
+Benchmark **v0.2.0-pp.benchmark.17** is deployed from exact source
+`d5e188fa6a637baf8ba795651a8132bf03242fb5`. Source CI `46817392804`,
+publication `46818422125` and CD Benchmark `46820820237` passed. Collection
+was authenticated ON at **07:01:00.596 UTC**. By 07:07 UTC, the lifecycle
+had selected **B**, generation `524e0b64-5679-4242-81f9-1a8551d6af6a`,
+with a valid renewed lease. This is live collection evidence, not retirement
+or a completed 72-hour rotation.
+
+- [x] Merge restoration and ownership-control fixes, test-only ownership
+  evidence (#275), and the Benchmark-only recovery contract (#284).
+- [x] Qualify the actual **300-second** Benchmark recovery profile: two complete
+  inventories matched in **150.552 s**; independent stock pre-migration service
+  restoration passed in **56.836 s**. These are separate recovery cases.
+  Legacy PP limits, the two-second ownership deadline and full integrity
+  checks remain unchanged. Current-size headroom is not a 72-hour size proof.
+- [x] Keep PostgreSQL at **1 GiB**, the same postmaster/container/volume and CPU
+  quota, with zero kernel swap allowance. All 20 retained generations and
+  the previous current A matched before live admission. No retained deletion.
+- [x] Verify scoped archive authentication, SELECT-only reader restrictions
+  and hidden foreign-origin rows; bind the proof to the accepted .17 image.
+- [x] Refresh production OFF before admission, start structured sync and
+  collection, then remove the temporary production SSH /32. Production's
+  original rules are restored; production application settings did not change.
+- [x] Verify fresh Coinbase, Robinhood and Polymarket WebSocket envelopes
+  byte-for-byte against authenticated Supabase reads. Receipt-to-ACK samples
+  were **4.153 s / 1.789 s / 1.791 s**, respectively; these are three samples,
+  not latency percentiles. Collector ownership/lease remained valid across
+  the readback at 07:07:26–07:07:30 UTC.
+- [x] Open the real dashboard: at 07:09:51 UTC all three BTC references,
+  WebSocket book, official target, countdown, live estimate and last saved
+  prediction were visible. Coinbase was 1 s old; Polymarket book 0 s;
+  Robinhood receipt 0 s. No A/B selector is shown on the user dashboard.
+- [x] Read the same pinned 500 rows while B collects: **1.373 s** first
+  observed and **3.161 s** repeat, including verification; both responses
+  match the November 28 baseline byte-for-byte (**547,007 bytes**). These
+  are Coinbase BTC reference events in retained local A, not 500 hosted
+  book messages. Request-to-headers was 1.167 / 2.902 s, body transfer
+  0.186 / 0.246 s, decode 0.006 / 0.004 s and verification 0.012 / 0.009 s.
+  SQL/API/tunnel time overlaps before headers and is not isolated. This
+  local-page pass does not justify a hosted RPC or prove archive-only reads.
+- [x] Complete 121 resource samples over 07:05:26–07:15:26 UTC: same
+  PostgreSQL/operator/API processes, minimum **2675.49 MiB available**,
+  zero swap/OOM. Operator 0.25-CPU quota shows 94.274 s CPU-full PSI over
+  600 s; API 0.5 CPU shows 62.929 s. PostgreSQL's 1 GiB is mostly file
+  cache, with reclaim and 0.962 s memory-full PSI. Fresh ACKs succeeded
+  during measured pressure. These counters do not isolate each query
+  phase or establish the historical ownership timeout's cause; no live
+  quota/cache changes were made.
+- [x] Cross the earlier 77m25s failure: final authenticated database check
+  at **08:19:36.802 UTC**, **78m36.206s** after ON, still the same owner/B,
+  valid lease and no session error. All 68 sampled statuses reported ON/running;
+  15 native owner checks matched. B had **103,269 verified ACKs / 31 pending**,
+  oldest 1.737 s. Sampling is not continuous proof of zero missed ticks.
+  Collection is left ON. Actual 72-hour retirement remains unqualified.
+  At **08:22:09 UTC (81m09s)** a fresh post-threshold WebSocket quote again
+  matched all **9,949 canonical bytes** in PostgreSQL and authenticated
+  Supabase readback; receipt-to-ACK was **2.675 s**, same owner/valid lease.
+- [x] Record the recovered load burst rather than calling it issue-free:
+  pending peaked at **1,951**, oldest at **58.737 s**, returning to 109 / 2.066 s
+  by 08:12. SQL-bracketed ACK rate averaged **22.415/s** against **22.419/s**
+  arrivals. Coinbase provider age reached **44.808 s** despite fresh PP receipt
+  times. Existing timing logs show local parser/dequeue/persistence delays as
+  well as source-to-parser time; their separate maxima are not additive.
+- [x] Observe resources across the threshold through 08:20 UTC: same processes,
+  no cumulative swap/OOM counter increase, minimum **2672.48 MiB available**
+  in the late 1,005 s sample. There is a 07:15–08:03 sampling gap. Operator
+  saturated its 0.25-CPU quota during the burst (0.2472 cores / 97.1% periods
+  throttled over 80 s), while the host retained CPU headroom. A separate
+  20 s archive-worker sample averaged 0.1591 cores of its own 0.25 quota;
+  increasing that worker's quota is not yet justified by this sample.
+- [ ] Profile and qualify burst headroom, as specified below; this is a
+  stability checkpoint with a recovered freshness/archiving excursion.
+- [ ] Verify current Grafana panel values. The authenticated dashboard loads
+  but its trial-ending plan notice covers the panels; no plan/billing changes
+  were made. The notice states automatic Free downgrade at trial end.
+  This does not prove a metrics-sender failure.
+
+[Sanitized .17 acceptance evidence](evidence/benchmark-17-live-acceptance-2026-12-02.json).
+The prior checkpoint below is historical; its OFF status no longer describes
+this installed release.
+
+### Next bounded performance qualification
+
+1. Use the existing Coinbase recv/parser/queue/save timing summaries with exact
+   source and receipt time. Qualify a **Benchmark-only 0.25 versus 0.5 operator
+   CPU** comparison using identical three-feed bursts, preserving source IDs,
+   ownership deadlines, writer integrity and archive limits. The deployed
+   controller has no audited operator CPU updater; do not manually alter the
+   live quota or imply this experiment has run.
+2. Measure archive local preparation, hosted import, independent authenticated
+   readback and local ACK separately. The observed 200-page recovery segment
+   ACKed 9,650 rows; 142 pages reached the 50-row ceiling, page p50/p95 were
+   1.407/1.834 s, with no retry/hold. A 50-row ceiling is not a Supabase server
+   limit, but larger pages may hit the unchanged **256 KiB** byte ceiling.
+   Prepare an **inactive, exact-watch-only 50 versus 100 row** experiment with
+   packed-byte, retry, revision and complete readback/ACK tests. Keep nonwatch
+   recurring 50, one-shot 25, request/time/byte limits and 10k guard unchanged.
+   Qualify complete verified cycles; no RPC, skipped readback or broad cap raise.
+3. Preserve source-bound component ownership for any later rollout. There is
+   currently no independent archive-worker code-swap workflow for a different
+   image while the accepted collector stays live. Offline qualification does
+   not authorize manual image replacement or a second archive writer.
+
+### Gate before indefinite 72-hour rotation
+
+The current watch has sealed A and collecting B. Raw retirement remains OFF.
+At `B.started_at + 72 hours`, an occupied, nonretired watch A causes
+`other_slot_not_retired`: collection is disabled and its lease cleared while
+both generations are preserved. The catalog records B started
+**December 2 at 07:01:06.661753 UTC**, reaching 72-hour age **December 5 at
+07:01:06.661753 UTC**. A space-triggered action or resource guard can act earlier.
+The 20 retained generations of other origins do not consume these watch slots.
+
+Before enabling recurring retirement, finish the linked
+[long-window qualification](LONG_WINDOW_QUALIFICATION.md): complete real-scale
+raw and structured readback under concurrent collection; stable hosted versions
+and permissions through local removal; identical normalized history and saved
+predictions from cold storage; deterministic replay using exact decision-time
+inputs; disk budgeting for acknowledged outbox, protected inputs, predictions
+and deduplication records that remain after a raw partition is removed.
+The generated 195-page resumable test is offline evidence, not live removal
+permission. The earlier hosted 500-envelope test (3.852 / 2.715 s) and this
+local 500-row pass support retaining the present query path; an RPC is not
+justified without a representative slow cold read and avoidable round-trip cost.
 
 ## December 1, 2026 — Dashboard restored; memory profile in qualification
 

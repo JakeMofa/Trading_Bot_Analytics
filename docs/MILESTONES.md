@@ -1,3 +1,52 @@
+## December 2 — Benchmark .17 live acceptance
+
+- [x] Merge recovery, ownership controls and test-only evidence; qualify exact
+  source `d5e188f` and deploy .17 through CD Benchmark `46820820237`.
+- [x] Test actual 300 s recovery: independent full inventories 150.552 s;
+  separate stock restoration 56.836 s. No reduction in integrity checks.
+- [x] Preserve the same PostgreSQL process/volume at 1 GiB and all 20 retained
+  generations plus old current A before admission. Retirement remains OFF.
+- [x] Verify scoped hosted roles and exact-image archive proof, refresh production
+  OFF, start structured sync and collector at 07:01:00.596 UTC; restore original
+  production SSH rules afterward.
+- [x] Confirm live B, valid ownership and three fresh records matching Supabase
+  byte for byte (Coinbase, Robinhood, Polymarket WebSocket).
+- [x] Visually confirm all three BTC cards, current book, countdown and predictions
+  on the live dashboard at 07:09:51 UTC, without an A/B selector.
+- [x] Read identical pinned 500 local-A BTC reference rows while B collects:
+  1.373 / 3.161 s including verification, 547,007 bytes, baseline-identical.
+  SQL/API/tunnel time is combined; no hosted RPC benefit measured.
+- [x] Complete 10-minute/121-sample resource observation: minimum 2675.49 MiB
+  available, no swap/OOM, same PG/operator/API processes; ACKs succeeded during
+  measured CPU quota pressure. No historical-cause claim or quota change.
+- [x] Reproduce a generated-fixture clock race: expiry between calculation and
+  forecast correctly returns no prediction. Capture one time per repeated
+  storage iteration and retain an expiry/no-save regression; all 3 focused
+  tests pass on disposable PostgreSQL 17. Exact CI's failed iteration was not
+  timestamped, so reproduction is not proof of that run's cause.
+- [x] Pass exact source CI for the fixture correction (`46832064024`) and
+  combined infrastructure revision (`46833022159`). No live redeployment.
+- [x] Still ON/running at authenticated 08:19:36 UTC, 78m36s after ON: 68
+  sampled statuses, 15 native owner checks, same B/owner. 103,269 verified
+  ACKs / 31 pending / oldest 1.737 s; collection left ON. This is not 72h proof.
+- [x] Reprove post-threshold freshness at 08:22:09 UTC (81m09s): one new
+  WebSocket envelope matches all 9,949 local/hosted bytes, receipt-to-ACK 2.675 s;
+  collector remains enabled with same owner and renewed lease.
+- [x] Record recovered burst (peak 1,951 pending / oldest 58.737 s) and
+  Coinbase provider age up to 44.808 s. Late resource sample through 08:20
+  finds no swap/OOM; collector saturated its .25 CPU quota during the burst.
+- [ ] Qualify collector CPU headroom and inactive exact-watch archive 50/100-row
+  batching under unchanged byte/integrity/ACK limits; no live quota/image change.
+- [ ] Recheck Grafana panels after the blocking trial-plan notice is resolved;
+  no billing changes made and no current-panel verification claimed.
+
+- [ ] Before B reaches 72h, qualify complete archive readback, cold normalized
+  history/prediction replay and remaining-ledger disk retention. With raw
+  retirement OFF and old watch A occupied, the next switch safely stops with
+  `other_slot_not_retired`; indefinite rotation is not accepted.
+
+[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--benchmark-17-collecting-live-acceptance-in-progress).
+
 ## December 1 — Applied Benchmark memory profile; recovery headroom qualification
 
 - [x] Publish exact `.16` resource candidate (#272, source `0f24a01`, CI

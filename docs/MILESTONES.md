@@ -2243,3 +2243,37 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   policy, data or collector state has changed.
 
 [Actual page profile](PLAN/evidence/benchmark-outbox-page-profile-2026-12-02.json).
+
+### December2 — Final native-outbox read-only two-pass measurement
+
+- [x] Both actual full11-table inventories and22 catalog records match the
+  prior snapshot.171.877s and180.180s passes;383.989s complete diagnostic
+  under480s. Old300s acceptance remains false. No fencing/restoration occurred.
+- [x] Report narrow384s target margin honestly:0.011456s; hard-limit margin
+ 96.011456s. This single run does not establish repeatability or growth.
+- [x] Final92f6f45 sourceCI46934751657 all7 PASS; actual Linux metadata11/11
+  passed with zero skips. Preserve experimental0216 provenance and separate
+  exact tree/19-member equivalence; do not relabel it as a release receipt.
+- [ ] Required integration, exact release, fresh operational preservation,
+  real recovery/restoration and live3-feed acceptance remain before ON.
+
+[Recovery plan](PLAN/BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).
+
+### December2 — Merge accepted source; hold publication on CI-index evidence
+
+- [x] Merge#302 at0d22323f normally after source and full merge-tree suites
+  passed. Exact merged push46936413149 all7 PASS; metadata11/11, zero skips.
+  Native generated qualification476.263s under600s; late native75.719s under90s.
+- [x] Stage controller20760890 locally; all19 members equal merged source,
+ 291522 expanded bytes within294912. Private v5 packet26/26 tests and
+ independent review pass. No executing/installing authority from these tests.
+- [x] Preserve publication46938929656 failure: prepare hold, all external
+  package/tag/release steps skipped. Log reports a generic required-check hold;
+  canonical CI listing still omits the passing run. No blind retry.
+- [ ] Main controls#303, canonical CI evidence recovery, exact publication,
+ fresh operational preservation and real recovery/restoration before deployment.
+- [ ] Resume Benchmark collection only after accepted CD/readiness and fresh
+ production OFF; verify3 feeds, saved/hosted records and dashboard while live.
+
+Collector remains OFF at the last verified observation; all22 generations are
+retained. No database, source-role, production or live-policy changes occurred.

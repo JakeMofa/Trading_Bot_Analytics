@@ -83,8 +83,9 @@ core and cleanup/restoration phases and their outer supervisor deadline.
 - [x] Finish bounded outbox profiling; reject the slower serializer and preserve
  the original native full-row hash. Report timing limits honestly.
 - [ ] Qualify the coordinated policy through exact new source and integrationCI.
-- [ ] Complete the separately reviewed read-only two-scan480s measurement,
- comparing every full inventory and all22 catalog records with prior evidence.
+- [x] Complete the read-only two-scan480s measurement:383.988544s, both
+ inventories and all22 records match. Narrow384s target margin0.011456s;
+ this is one current-size diagnostic, not actual recovery/restoration.
 - [ ] Publish exact successor. Use the OLD controller to leave the old exact
  transition; never rewrite its journal to impersonate the new policy.
 - [ ] On fresh generated container identities, qualify actual recovery paths,
@@ -108,3 +109,20 @@ rotation or indefinite retirement. Compact sorting is qualified only through
 2,097,152-row admission bound. Representative distribution/growth and scalable
 custody must be qualified before the long-window rollout. Dashboard queries,
 archive readback and deterministic replay retain their own acceptance targets.
+
+## Publication handoff at18:28UTC
+
+#302 merged at0d22323f; exact source and merge CI passed. The main CI/CD
+session owns#303 and GitHub evidence availability. Publication46938929656
+stopped in prepare with no external package/tag/release step run. Its generic
+hold is preserved; an empty canonical source-run lookup is separately observed.
+Root owns Benchmark operations and must keep preprod0d pinned through accepted
+publication and CD. Do not rerun source CI or retry publication without a new
+verified evidence change. The actual release20 inputs do not yet exist.
+
+Private recovery tools passed26 offline tests and independent review. PRE
+is fresh at the rehearsal's point of fence. Installation verifies its exact
+historical PRE through the successful durable rehearsal/snapshot/restoration
+chain, and requires a later matching POST no more than900s old at intake and
+immediately before mutation. This preserves original freshness semantics; it
+does not extend900s or recycle a historical receipt as a current observation.

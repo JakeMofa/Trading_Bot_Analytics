@@ -14,6 +14,29 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Release checkpoint18:28UTC:**#302 merged normally at0d22323f after source
+and full merge-integration CI passed. Exact merged pushCI46936413149 also
+passed all7 jobs; all11 mandatory native metadata cases ran with zero skips.
+Candidate.20 publication46938929656 stopped in prepare; package upload, tag
+and release steps were skipped. Its log reports a generic required-check
+hold. The canonical Actions listing still returns no source run for0d22323f
+despite direct run/check evidence of success. Keep the release gate; do not
+rerun source CI, manufacture a status or retry publication without new evidence.
+Main CI/CD controls#303 remain with the CI session. The tested private v5
+packet is ready but locked pending actual publication. No host has changed.
+
+**Latest measurement18:01UTC:** final native-outbox candidate completed two
+full inventories and all22 catalog records in383.988544s under the proposed
+480s diagnostic clock. Both matched the earlier exact digest. The384s target
+was met by only0.011456s; one run is not repeatability or growth headroom.
+Final source92f6f45 passed all7 CI jobs in46934751657, including all11 native
+metadata tests with zero skips. Actual fencing/recovery and restoration still
+require separate qualification. No installed policy, collector or data changed.
+The experimental0216 provenance remains recorded; its complete tree and19
+bundle members equal92f6f45. New normal-deployment hashing projections from
+these native passes are655–687s before other work. Required integration is
+still absent during GitHub's incident; release adoption remains blocked.
+
 **Current state: collection OFF; no new deployment or deletion.** The existing
 .17 collector stopped at15:09:57UTC after a renewal409 held its supervisor and
 the lease expired. The separate .18 dashboard API and PostgreSQL stayed running.

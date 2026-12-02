@@ -1,4 +1,35 @@
-## December 1 — Dashboard restored; Benchmark memory profile candidate
+## December 1 — Applied Benchmark memory profile; recovery headroom qualification
+
+- [x] Publish exact `.16` resource candidate (#272, source `0f24a01`, CI
+  `46806843303`) and apply PostgreSQL 1 GiB with the same container/postmaster,
+  volume and CPU quota; kernel swap allowance remains zero.
+- [x] Match full fingerprints for all 20 retained generations plus A before
+  migration, afterward and after restoration (latest capture
+  `2026-12-02T05:02:33.487697Z`). No retained data was removed.
+- [x] Finish two independent complete recovery inventories in 148.852 seconds
+  under 180 seconds. Preserve the 31.148-second nominal margin honestly.
+- [x] Isolate API/operator startup readiness race. Initial restoration failed;
+  corrected bounded readiness procedure restored original services in 63.684
+  seconds. Application remains `.14`, generated/OFF; no new live acceptance.
+- [x] Complete disposable ownership lock/event-loop and Linux resource tests;
+  controlled signatures are candidates, not historical incident attribution.
+- [x] Merge CI ordering #282 after exact Linux qualification passed in 414.688
+  seconds under the unchanged 600-second budget and retained all original suites.
+- [ ] Merge restoration regressions and finish test-only #275 on that base.
+- [ ] Qualify Benchmark-only 300-second recovery and matching deployment bounds;
+  leave ownership, SQL, integrity and legacy PP limits unchanged.
+- [ ] Deploy qualified successor, verify archive permissions and fresh production
+  OFF, then start Benchmark and measure live feeds, ACKs and real history.
+- [x] Finish disposable inventory growth study: bounded digest-page prototype
+  matched every full inventory and reduced median elapsed 13.25% at current
+  synthetic size, 20.01% with 25% more rows. No live optimization deployed.
+- [ ] After recovery adoption, qualify digest transport on Linux with restricted
+  roles, native collation, duplicate/page-edge/corruption/cancellation cases and
+  unchanged independent full readbacks; keep this outside the ON critical path.
+
+See the [latest master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#latest-operational-checkpoint).
+
+## December 1 — Earlier memory-profile candidate checkpoint
 
 - [x] Implement a 300-second recovery allowance for the 4 GB Benchmark and verify it through the installed controller identity, deployment receipt and transition journal. The earlier rehearsal used 148.852 of 180 seconds. Its separate readiness failure remains recorded. [Deployment and recovery deadlines](../deploy/preprod/BENCHMARK_WATCH.md#deployment-and-recovery-deadlines)
 - [ ] Qualify the new controller and matching deployment controls, then measure recovery and restoration against the current retained data.
@@ -1806,6 +1837,21 @@ planning on a disposable table with 2,000,000 acknowledged rows and nine
 pending rows. It visited nine outbox index entries and looked up one generation
 ACK checkpoint and explicit operator intent by their primary keys. The missing historical counter returned
 unknown. [Query plan](PLAN/evidence/pp-benchmark-telemetry-pending-index-2026-11-27.json).
+
+## December 1 — Native ownership lock and loop-delay comparison
+
+An offline PostgreSQL 17.2 fixture exercised the actual shared reader and
+supervisor with the two-second deadline. A normal uncommitted writer UPDATE
+allowed the ownership read. An exclusive relation lock produced the PostgreSQL
+`Lock/relation` wait and SQLSTATE `55P03`. A separate test delayed the event
+loop only after native ownership returned true. The supervisor rejected that
+proof after the deadline. Both failed checks kept all feed callbacks closed,
+and a subsequent borrow ended idle and read-only.
+
+On the local arm64 macOS fixture, the diagnostic probe observed 253.224 ms
+native time and 0.225 ms resume delay for the lock case. The loop-delay case
+observed 0.344 ms native time and 2,103.414 ms resume delay. These controlled
+cases distinguish two signatures and leave the historical cause open.
 
 ### Independent Benchmark feed controls
 

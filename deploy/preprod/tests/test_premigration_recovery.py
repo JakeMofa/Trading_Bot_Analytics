@@ -90,15 +90,38 @@ class RecoveryTests(unittest.TestCase):
         self.assertTrue(all(self.budget.running.values()))
         self.assertTrue(all(value=='unless-stopped' for value in self.budget.policy.values()))
 
-    def recover(self):
+    def recover(self,operator=None):
         with patch.object(self.actions,'_ids',side_effect=self.ids), \
              patch.object(self.actions,'_inspect',side_effect=self.inspect), \
              patch.object(self.actions,'_postgres'), \
              patch.object(self.actions,'_schema_ledger',return_value=SCHEMA), \
              patch.object(self.actions,'_ack_state',return_value=ACK_STATE), \
              patch.object(self.actions,'_runtime',side_effect=self.runtime), \
-             patch.object(self.actions,'_host_api'),patch.object(self.actions,'_host_operator'):
+             patch.object(self.actions,'_host_api'),patch.object(self.actions,'_host_operator',side_effect=operator):
             return self.actions.recover(self.context,self.budget)
+
+    def test_api_health_does_not_imply_operator_route_is_ready(self):
+        calls=[]
+        def operator():
+            calls.append(True)
+            if len(calls)==1:raise c.DeploymentHold('host_operator_loopback_unavailable')
+        with patch.object(a.time,'sleep'):
+            result=self.recover(operator=operator)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(result['strategy'],'prior_runtime_restored_pre_migration')
+        self.assertTrue(all(self.budget.running.values()))
+
+    def test_wrong_reachable_operator_state_fences_without_retry(self):
+        calls=[]
+        def operator():
+            calls.append(True)
+            raise c.DeploymentHold('operator_not_default_off')
+        with patch.object(a.time,'sleep') as sleep:
+            with self.assertRaisesRegex(c.DeploymentHold,'generated_operator_state_check_failed'):
+                self.recover(operator=operator)
+        self.assertEqual(len(calls),1);sleep.assert_not_called()
+        self.assertFalse(any(self.budget.running.values()))
+        self.assertTrue(all(value=='no' for value in self.budget.policy.values()))
 
     def test_inventory_failure_restores_exact_prior_containers_and_reports_failed_release(self):
         result=self.recover()

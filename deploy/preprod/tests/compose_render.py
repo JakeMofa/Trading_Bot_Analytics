@@ -60,6 +60,25 @@ def _compose_version(env):
     return match.group(1) if match else 'unrecognized'
 
 
+def verify_installed_tool():
+    """Allow cold CLI startup separately; never extend or retry config tests."""
+    started = time.monotonic()
+    try:
+        code, stdout, stderr, timed_out = _run(['docker', 'compose', 'version'], os.environ.copy(), 15)
+    except OSError:
+        raise ComposeRenderError('compose_tool_unavailable') from None
+    except subprocess.TimeoutExpired:
+        raise ComposeRenderError('compose_tool_cleanup_unproven') from None
+    version = stdout.decode('ascii', errors='replace').strip()
+    details = dict(timeout_seconds=15, elapsed_seconds=round(time.monotonic()-started, 3),
+                   exit_code=code, stdout_bytes=len(stdout), stderr_bytes=len(stderr))
+    if timed_out:
+        raise ComposeRenderError('compose_tool_startup_timeout '+json.dumps(details, sort_keys=True))
+    if code or not re.fullmatch(r'Docker Compose version v?[0-9][0-9A-Za-z.+_-]{0,63}', version):
+        raise ComposeRenderError('compose_tool_version_unrecognized '+json.dumps(details, sort_keys=True))
+    return version
+
+
 def render_config(command, *, env, timeout):
     """Keep the caller's exact config command and its 5/10-second work limit.
 

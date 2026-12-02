@@ -1,0 +1,162 @@
+{
+  "collations": [
+    "C",
+    "ICU en-u-kn-true"
+  ],
+  "current_full_inventory_improvement_percent_by_medians": 13.25,
+  "current_size": {
+    "all_pending_by_origin": {
+      "generated-pp": 1,
+      "pp-live-pp": 2,
+      "pp-live-pp-benchmark-watch": 78
+    },
+    "controls_s": [
+      3.7117,
+      3.6093,
+      3.5755
+    ],
+    "fixture_bytes": 819825811,
+    "identical_complete_inventories": 5,
+    "inventory_tables": [
+      "archive.generated_outbox_storage",
+      "core.candles",
+      "core.current_prices",
+      "core.feature_snapshots",
+      "core.markets",
+      "core.outcomes",
+      "core.predictions",
+      "core.protected_evidence",
+      "core.snapshot_evidence",
+      "ops.outbox",
+      "raw.events"
+    ],
+    "manifested_origins": [
+      "generated-pp",
+      "pp-live-pp",
+      "pp-live-pp-benchmark-watch"
+    ],
+    "mean_physical_outbox_row_bytes": 1095,
+    "prototype_raw_compact_json_payload_bytes": 23024,
+    "prototype_raw_replies": 79,
+    "prototype_s": [
+      3.1015,
+      3.1605
+    ],
+    "raw_digest_pages": 309,
+    "rows": {
+      "ops.outbox": 334597,
+      "raw.events": 315557
+    },
+    "stock_outbox_plan_ms": 2272.672,
+    "stock_raw_native_plan_ms": 722.088,
+    "stock_raw_replies": 618,
+    "stock_raw_return_payload_bytes": 21142319,
+    "stock_raw_temp_sort_kib": 22240
+  },
+  "evidence_sha256": {
+    "controls.json": "d540182c7398193c64484f9aa17ddda0ae37ae14a244e765b4ea2f361dbc5de0",
+    "controls.py": "04dbf3bd306929d0e58a55b00c85c33c495a7204d69a93bfe0698094c984c087",
+    "fold-measured.json": "eaf032538233ca1cf12a05c634b0c1b91a5ffca5a7ae640dc3d456fc56223034",
+    "fold.py": "4cd07f81f8d57ce49644904535d394504cd9540fce8bb88aeb412e9211890374",
+    "growth-measured.json": "37cda43cafedb8e3a81a47c45fe96e70a01d19ba295a6a0ef1ff06f9736866ba",
+    "growth.py": "53118e10d01b85950a0e457e524437a177cfe487359fc75d94db36baa66e02d6",
+    "measure-fold.py": "a5e4bd8faf0da71407b5115204c528e5e6f8a7bea54455f0d678a3ba2117a4ee",
+    "measure.py": "14582183398ebce4ecfbf84c99ebbb028b9dd5564f0ba636ca44f6846a030fb5",
+    "measured.json": "411379ffc0bc4117aa7519785e148c18e46cb4786c87b6fb4653de1d8461f0ac",
+    "summarize.py": "00be7578c8d897dc23b200ad72bba6fbc9c9b22af467341abd0ca6485b6cf24c"
+  },
+  "follow_up": "Prototype only. If testing after recovery, preserve original complete before/after independent scans, native text collation, duplicate identity multiplicity, count manifest and EOF, 1024-fold ordering, all ACK and metadata checks, 19s/20s/packet/physical lane limits. Add native non-superuser PG17/Linux false manifest, rollback, timeout/cancel, corrupt/extra/missing page regressions. Compare unchanged versus candidate on frozen read-only data while OFF, evaluate elapsed and memory before rollout. No index/setting/deployment change recommended solely from this trial.",
+  "growth_full_inventory_improvement_percent_by_medians": 20.01,
+  "isolated_outbox_sequential_native_ms": {
+    "read": [
+      119.706,
+      110.607
+    ],
+    "serialize": [
+      1596.161,
+      1729.742
+    ],
+    "serialize_sha": [
+      1950.297,
+      1974.076
+    ]
+  },
+  "method": "One host; independent fresh fixture/cluster per experiment. Repeated native-cursor inventory controls alternated with prototype. Linux staging identity, physical flock, Docker execution and the real 20 retained generations are outside these fixture measurements. PG shared_buffers=128MB, work_mem=4MB, temp_file_limit=64MB, 19s statement timeout, 20s response cap and 180s scan budget. Most metadata tables are empty in this generated shape. Page fold leaves outbox SQL and the second independent full verification unchanged.",
+  "native_fixture": "PostgreSQL 17.2 (Homebrew) on aarch64-apple-darwin23.6.0, compiled by Apple clang version 16.0.0 (clang-1600.0.26.4), 64-bit",
+  "operational_scope": "user-supplied 148.85s Benchmark result from original controller, unchanged",
+  "oracle": "Two algorithms agree with independent ordered SQL rows + application oracle for both collations at all seven counts. Duplicates retained; native orders verified to differ for all five sizes above 61.",
+  "oracle_cardinalities": [
+    0,
+    1,
+    1023,
+    1024,
+    1025,
+    4096,
+    4097
+  ],
+  "plus25_percent_rows": {
+    "all_pending_by_origin": {
+      "generated-pp": 1,
+      "pp-live-pp": 2,
+      "pp-live-pp-benchmark-watch": 99
+    },
+    "controls_s": [
+      5.6059,
+      4.5998,
+      5.0007
+    ],
+    "fixture_bytes": 1025641619,
+    "identical_complete_inventories": 5,
+    "inventory_tables": [
+      "archive.generated_outbox_storage",
+      "core.candles",
+      "core.current_prices",
+      "core.feature_snapshots",
+      "core.markets",
+      "core.outcomes",
+      "core.predictions",
+      "core.protected_evidence",
+      "core.snapshot_evidence",
+      "ops.outbox",
+      "raw.events"
+    ],
+    "manifested_origins": [
+      "generated-pp",
+      "pp-live-pp",
+      "pp-live-pp-benchmark-watch"
+    ],
+    "mean_physical_outbox_row_bytes": 1095,
+    "prototype_raw_compact_json_payload_bytes": 28760,
+    "prototype_raw_replies": 98,
+    "prototype_s": [
+      4.0375,
+      3.9624
+    ],
+    "raw_digest_pages": 386,
+    "rows": {
+      "ops.outbox": 418246,
+      "raw.events": 394446
+    },
+    "stock_outbox_plan_ms": 2955.421,
+    "stock_raw_native_plan_ms": 1126.453,
+    "stock_raw_replies": 772,
+    "stock_raw_return_payload_bytes": 26427882,
+    "stock_raw_temp_sort_kib": 27808
+  },
+  "prototype_relative_growth_percent": 27.75,
+  "result_limits": "Compact JSON bytes exclude whitespace, psql framing and input commands. Counts compare response exchanges, not internet round trips. PG separately timed native plans and same-row serial controls include overlapping SQL work and are not additive components of end-to-end elapsed. Timings cannot be extrapolated to VM cache, concurrency or future data sizes. A 25% row increment is a bounded growth observation, not 72h qualification.",
+  "scope": "Offline generated-only Apple arm64 PostgreSQL 17.2, Unix socket, three generated origins, 11 inventory tables; measured exact all-origin raw/order/outbox/pending contents in fixture. No Benchmark, SSH, CDN, Supabase or actual controller fence/recovery timings measured here.",
+  "small_alternatives_s": {
+    "combined": 3.513,
+    "current-first": 3.642,
+    "current-warm": 3.63,
+    "larger-fetch": 3.591,
+    "outbox-inline": 3.546
+  },
+  "stock_files_sha256": {
+    "linux_actions.py": "6f2d13efdd32a1756697207d9e1686139a78cf5f4ae2c242ee26b997b2a504fa",
+    "metadata_inventory.py": "f9f0cee1add775f70b8f0620fa71dbb9f6ccb329c688c04e881349dbd92de254",
+    "outbox_inventory.py": "fb652bf2163fe86241eaf96bf7e00b1570d37816eb59c419d5d6c8b695ac38f8"
+  },
+  "stock_relative_growth_percent": 38.55
+}

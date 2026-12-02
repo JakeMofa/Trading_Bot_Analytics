@@ -1,0 +1,67 @@
+{
+  "scope": "4 GB PP Benchmark memory migration and OFF recovery; no live acceptance",
+  "candidate_source": "0f24a01bb02ec9ac143146088c75a1731ac96ad1",
+  "candidate_release": "v0.2.0-pp.benchmark.16",
+  "exact_ci_run": "46806843303",
+  "candidate_controller_sha256": "2e878988e6afa8fee7da62e343916e00c253608f9000c38852e38f82ce722a4b",
+  "installed_application": "v0.2.0-pp.benchmark.14",
+  "collection": "OFF",
+  "memory_migration": {
+    "postgres_bytes_before": 536870912,
+    "postgres_bytes_after": 1073741824,
+    "kernel_swap_allowance_bytes_after": 0,
+    "container_and_postmaster_unchanged": true,
+    "volume_and_cpu_quota_unchanged": true,
+    "profile_receipt_sha256": "b4ecfb403ba40d1f8b2fdd00b87453ec364b0325e0577348527d66f605a22016",
+    "same_value_docker_update_preceded_migration": true,
+    "reason": "Docker-declared no-swap limit initially disagreed with kernel swap allowance; stock verifier refused before migration"
+  },
+  "preservation": {
+    "retained_generations": 20,
+    "current_a_in_addition": true,
+    "full_fingerprints_match_before_and_after": true,
+    "post_restoration_capture_started_utc": "2026-12-02T05:02:33.487697Z",
+    "post_restoration_projection_sha256": "b74e1e27e1f36eee80b594ab70238c9c46aa12f0e94b0d9c570e8e27bb0a6c86",
+    "current_a_raw_rows": 315557,
+    "current_a_acknowledged_outbox_rows": 334597,
+    "current_a_pending_rows": 0,
+    "current_a_outbox_high_water": 660573,
+    "retained_data_deleted": false
+  },
+  "recovery_core": {
+    "passed": true,
+    "budget_seconds": 180,
+    "elapsed_seconds": 148.85237,
+    "nominal_remaining_seconds": 31.14763,
+    "full_independent_inventories": 2,
+    "inventory_fingerprints_equal": true,
+    "steps_seconds": {
+      "fence": 20.821235,
+      "inventory_one": 61.413126,
+      "inventory_two": 66.081297,
+      "anchor": 0.17535,
+      "postgres": 0.358222,
+      "cleanup": 8e-06
+    }
+  },
+  "restoration": {
+    "original_attempt_passed": false,
+    "original_attempt_elapsed_seconds": 64.424987,
+    "original_error": "host_operator_loopback_unavailable",
+    "corrected_separate_attempt_passed": true,
+    "corrected_elapsed_seconds": 63.684488,
+    "correction": "Existing bounded generated-route readiness wait, with invalid reachable state still rejected",
+    "original_application_container_ids_preserved": true,
+    "does_not_retroactively_pass_original_attempt": true
+  },
+  "remaining": [
+    "Qualify and integrate restoration readiness regression",
+    "Qualify Benchmark-only 300-second recovery profile with matching transport and evidence",
+    "Normal successor deployment and fresh scoped archive authentication",
+    "Fresh production-OFF check followed by Benchmark collection admission",
+    "Live feeds, verified ACKs and pinned 500-row history acceptance",
+    "Sustained collection beyond prior 77-minute failure"
+  ],
+  "historical_ownership_timeout_cause_proved": false,
+  "production_changed": false
+}

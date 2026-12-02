@@ -104,6 +104,18 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+      - name: Verify installed Compose tool before bounded config tests
+        timeout-minutes: 1
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, 'deploy/preprod/tests')
+          from compose_render import ComposeRenderError, verify_installed_tool
+          try:
+              print(verify_installed_tool())
+          except ComposeRenderError as error:
+              raise SystemExit(str(error)) from None
+          PY
       - run: python3 -m unittest discover -s deploy/preprod/tests -v
       - name: Qualify isolated database and container recreation
         run: sudo env GITHUB_ACTIONS=true python3 deploy/preprod/foundation.py ci > postgres-foundation.json

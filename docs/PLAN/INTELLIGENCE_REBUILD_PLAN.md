@@ -14,6 +14,60 @@ environment named in each note before applying its operational steps.
 
 ## December 1, 2026 — Dashboard restored; memory profile in qualification
 
+### Latest operational checkpoint
+
+Benchmark PostgreSQL now has the qualified **1 GiB** limit. Its container,
+postmaster, volume and CPU quota stayed unchanged, kernel swap allowance is
+zero, and all **20 retained generations plus current A** matched full
+fingerprints after migration and after service restoration. The latest
+preservation capture is `2026-12-02T05:02:33.487697Z`. Old A and B remain intact.
+Installed application `.14` is restored in generated mode; **collection is OFF**.
+
+- [x] Qualify and publish the exact memory candidate: #272, merged source
+  `0f24a01`, successful exact CI `46806843303`, release `.16`.
+- [x] Apply the guarded, OFF-only memory profile without recreating PostgreSQL.
+  Docker's declared no-swap limit initially disagreed with its kernel setting;
+  an ownership-checked same-value Docker update converged the setting before
+  the stock migration accepted it. No direct kernel override was used.
+- [x] Complete both independent full inventory reads: **148.852 seconds** under
+  the original **180-second** recovery budget. This leaves **31.148 seconds**
+  overall and less useful scan headroom after the internal cleanup reserve.
+- [x] Diagnose service restoration separately: API readiness preceded operator
+  readiness. The initial restoration failed honestly and fenced services;
+  a bounded retry of the existing generated-route readiness checks restored
+  the original services in **63.684 seconds**. This is a separate corrected
+  restoration, not a retroactive pass of the initial attempt.
+- [x] Run controlled ownership tests outside Benchmark: relation locks and
+  delayed event-loop delivery produce distinct failure signatures. CPU/GIL
+  stress can fence startup; CPU-only stress did not reproduce that result.
+  These tests do not establish the cause of the historical `.14` incident.
+- [ ] Merge the restoration regression fix and finish exact-source CI.
+- [ ] Qualify a **Benchmark-only 300-second recovery profile**, including its
+  transport, job and evidence contracts. Preserve legacy PP limits, the
+  two-second ownership deadline, SQL limits and complete preservation checks.
+  The 148.852-second result remains evidence for the original 180-second test.
+- [x] Merge CI harness ordering (#282). Exact-source Linux qualification passed
+  in 414.688 seconds under the unchanged 600-second budget, with every original
+  suite and fresh default-quota fixture replacement verified.
+- [ ] Qualify the remaining test-only ownership evidence (#275) on this base.
+- [ ] Deploy the qualified successor, recheck scoped archive access, obtain a
+  fresh production-OFF receipt, and turn Benchmark collection back ON.
+- [ ] While collecting, verify all three feeds, dashboard freshness, hosted
+  acknowledgments and the pinned real 500-row history page; continue beyond
+  the previous 77-minute failure before claiming sustained reliability.
+
+[Sanitized operation evidence](evidence/benchmark-memory-recovery-2026-12-01.json)
+separates the core rehearsal, initial restoration failure and corrected restore.
+An [offline inventory study](evidence/benchmark-inventory-disposable-study-2026-12-01.json)
+found a follow-up candidate: return bounded digest pages instead of individual
+sorted fingerprints. Complete inventories matched at the current synthetic row
+count and at 25% more rows, with median reductions of 13.25% and 20.01% on local
+PostgreSQL. This is not a Benchmark speedup or 72-hour capacity proof; Linux,
+restricted-role and cancellation/corruption qualification remain before rollout.
+The outbox query already uses its primary-key index; row serialization and
+hashing dominated the measured outbox work. Larger fetch sizes alone helped little.
+The earlier checkpoint below records the state before these operations.
+
 The 4 GB Benchmark VM is healthy on installed `.14`, with PostgreSQL and API
 running, zero container restarts/OOM, and approximately 2.68 GiB host RAM
 available at the check. Its live transition remains `generated_restored`:

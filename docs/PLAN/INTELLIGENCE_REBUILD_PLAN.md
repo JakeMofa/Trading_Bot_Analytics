@@ -6,11 +6,59 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#december-1-2026--dashboard-restored-memory-profile-in-qualification)
+- [Current PP checkpoint](#december-2-2026--benchmark-17-collecting-live-acceptance-in-progress)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## December 2, 2026 — Benchmark .17 collecting; live acceptance in progress
+
+Benchmark **v0.2.0-pp.benchmark.17** is deployed from exact source
+`d5e188fa6a637baf8ba795651a8132bf03242fb5`. Source CI `46817392804`,
+publication `46818422125` and CD Benchmark `46820820237` passed. Collection
+was authenticated ON at **07:01:00.596 UTC**. By 07:07 UTC, the lifecycle
+had selected **B**, generation `524e0b64-5679-4242-81f9-1a8551d6af6a`,
+with a valid renewed lease. This is live collection evidence, not retirement
+or a completed 72-hour rotation.
+
+- [x] Merge restoration and ownership-control fixes, test-only ownership
+  evidence (#275), and the Benchmark-only recovery contract (#284).
+- [x] Qualify the actual **300-second** Benchmark recovery profile: two complete
+  inventories matched in **150.552 s**; independent stock pre-migration service
+  restoration passed in **56.836 s**. These are separate recovery cases.
+  Legacy PP limits, the two-second ownership deadline and full integrity
+  checks remain unchanged. Current-size headroom is not a 72-hour size proof.
+- [x] Keep PostgreSQL at **1 GiB**, the same postmaster/container/volume and CPU
+  quota, with zero kernel swap allowance. All 20 retained generations and
+  the previous current A matched before live admission. No retained deletion.
+- [x] Verify scoped archive authentication, SELECT-only reader restrictions
+  and hidden foreign-origin rows; bind the proof to the accepted .17 image.
+- [x] Refresh production OFF before admission, start structured sync and
+  collection, then remove the temporary production SSH /32. Production's
+  original rules are restored; production application settings did not change.
+- [x] Verify fresh Coinbase, Robinhood and Polymarket WebSocket envelopes
+  byte-for-byte against authenticated Supabase reads. Receipt-to-ACK samples
+  were **4.153 s / 1.789 s / 1.791 s**, respectively; these are three samples,
+  not latency percentiles. Collector ownership/lease remained valid across
+  the readback at 07:07:26–07:07:30 UTC.
+- [x] Open the real dashboard: at 07:09:51 UTC all three BTC references,
+  WebSocket book, official target, countdown, live estimate and last saved
+  prediction were visible. Coinbase was 1 s old; Polymarket book 0 s;
+  Robinhood receipt 0 s. No A/B selector is shown on the user dashboard.
+- [ ] Finish the same pinned 500-row history query while collecting, including
+  ordered identity/value hashes and the four-second end-to-end target.
+- [ ] Align kernel/cgroup observations with actual quote, ACK and query times.
+  Early samples show CPU quota throttling and PostgreSQL file-cache reclaim;
+  neither alone proves the historical ownership timeout's cause.
+- [ ] Observe beyond the earlier 77m25s failure, through at least **08:19 UTC**
+  (02:19 Central), before claiming this sustained checkpoint. Leave the
+  healthy collector running afterward. Actual 72-hour retirement and
+  archive-only history coverage remain separate acceptance gates.
+
+[Sanitized .17 acceptance evidence](evidence/benchmark-17-live-acceptance-2026-12-02.json).
+The prior checkpoint below is historical; its OFF status no longer describes
+this installed release.
 
 ## December 1, 2026 — Dashboard restored; memory profile in qualification
 

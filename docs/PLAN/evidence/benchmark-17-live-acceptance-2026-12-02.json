@@ -1,0 +1,104 @@
+{
+  "scope": "benchmark-17-initial-live-acceptance",
+  "source": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+  "release": "v0.2.0-pp.benchmark.17",
+  "source_ci": 46817392804,
+  "publication": 46818422125,
+  "cd": 46820820237,
+  "controller_sha256": "07988e1b7aedd37380de4d4e09c5b1fafc7a015fcc044c803bafbbc5944dba6a",
+  "image": "sha256:89223427644eeb5579ac517def37720020a403b675c8415c799a4ede3602cee5",
+  "collector_on_utc": "2026-12-02T07:01:00.596068Z",
+  "recovery": {
+    "core_budget_seconds": 300,
+    "core_passed": true,
+    "core_seconds": 150.552276,
+    "restore_budget_seconds": 300,
+    "restore_passed": true,
+    "restore_seconds": 56.835983,
+    "inventory_one_sha256": "ebc0e16dc42b618eabc1f3420511d666bf38223ff03fe1716a615afc6dad37e5",
+    "inventory_two_sha256": "ebc0e16dc42b618eabc1f3420511d666bf38223ff03fe1716a615afc6dad37e5",
+    "tables": 11,
+    "origins": 15
+  },
+  "preservation": {
+    "retained_generations": 20,
+    "old_current_a_preserved": true,
+    "postgres_recreated": false,
+    "retirement_enabled": false
+  },
+  "hosted_readback": {
+    "accepted": true,
+    "before_db_utc": "2026-12-02T07:07:26.6743+00:00",
+    "after_db_utc": "2026-12-02T07:07:30.733371+00:00",
+    "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+    "slot": "B",
+    "epoch": 13,
+    "proof_sha256": "bd56a649a3ac4435e4eacd673c7e3838fbbd2fd23ce45fdd751b7927ef053eed",
+    "records": [
+      {
+        "acknowledged_at": "2026-12-02T07:07:25.028477+00:00",
+        "bytes": 2023,
+        "event_id": "exchange-trade-1154134243",
+        "id": 668059,
+        "kind": "price",
+        "market_id": null,
+        "outbox_created_at": "2026-12-02T07:07:22.684105+00:00",
+        "received_at": "2026-12-02T07:07:20.875347+00:00",
+        "sha256": "30cb22e4eb4fc5a287d77f2a62c764da6e1a272f8ec561f29080c6b6f3cb38a0",
+        "source": "coinbase",
+        "source_time": "2026-12-02T07:07:20.834126Z"
+      },
+      {
+        "acknowledged_at": "2026-12-02T07:07:25.513007+00:00",
+        "bytes": 1809,
+        "event_id": "rh-v1-b5c484e54f635f363858a66953ce29ce04a63f3252c2e843fc9064fb5815c2ee",
+        "id": 668081,
+        "kind": "reference_quote",
+        "market_id": null,
+        "outbox_created_at": "2026-12-02T07:07:23.741546+00:00",
+        "received_at": "2026-12-02T07:07:23.723724+00:00",
+        "sha256": "139559f903912878fabd705b2855d07b42dbd6d1dee6c1a88462a0de6efe3585",
+        "source": "robinhood_crypto",
+        "source_time": "2026-12-02T07:07:23.71033388Z"
+      },
+      {
+        "acknowledged_at": "2026-12-02T07:07:25.522417+00:00",
+        "bytes": 9920,
+        "event_id": "ws-dc12aa88a38a7e71c8c2a4d1ac52694e2b9987ccdd4d2a26a8d0fe93529b8405",
+        "id": 668082,
+        "kind": "quote",
+        "market_id": "3125818",
+        "outbox_created_at": "2026-12-02T07:07:23.749568+00:00",
+        "received_at": "2026-12-02T07:07:23.731285+00:00",
+        "sha256": "e06bfaa96700cb2e5ec5f70cb2a2270c906273ef83646beaf39e8d9412e12862",
+        "source": "polymarket_us",
+        "source_time": "2026-12-02T07:07:23.635056923Z"
+      }
+    ]
+  },
+  "dashboard_observed_utc": "2026-12-02T07:09:51Z",
+  "dashboard": {
+    "three_btc_feeds_visible": true,
+    "market_book_visible": true,
+    "official_target_visible": true,
+    "live_and_saved_prediction_visible": true,
+    "ab_selector_visible": false
+  },
+  "remaining": [
+    "Pinned 500-row query while collecting",
+    "Aligned resource analysis",
+    "Sustained observation beyond 77m25s",
+    "72-hour retirement and archive-only history coverage"
+  ],
+  "claims": {
+    "historical_timeout_cause_proven": false,
+    "sustained_77m_passed": false,
+    "seventy_two_hour_rotation_passed": false
+  },
+  "production": {
+    "off_verified_before_admission": true,
+    "temporary_ssh_rule_removed": true,
+    "original_ssh_rules_restored": true,
+    "application_changed": false
+  }
+}

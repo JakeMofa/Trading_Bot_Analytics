@@ -1,3 +1,25 @@
+## December 2 — Benchmark .17 live acceptance
+
+- [x] Merge recovery, ownership controls and test-only evidence; qualify exact
+  source `d5e188f` and deploy .17 through CD Benchmark `46820820237`.
+- [x] Test actual 300 s recovery: independent full inventories 150.552 s;
+  separate stock restoration 56.836 s. No reduction in integrity checks.
+- [x] Preserve the same PostgreSQL process/volume at 1 GiB and all 20 retained
+  generations plus old current A before admission. Retirement remains OFF.
+- [x] Verify scoped hosted roles and exact-image archive proof, refresh production
+  OFF, start structured sync and collector at 07:01:00.596 UTC; restore original
+  production SSH rules afterward.
+- [x] Confirm live B, valid ownership and three fresh records matching Supabase
+  byte for byte (Coinbase, Robinhood, Polymarket WebSocket).
+- [x] Visually confirm all three BTC cards, current book, countdown and predictions
+  on the live dashboard at 07:09:51 UTC, without an A/B selector.
+- [ ] Complete pinned 500-row history acceptance while collecting.
+- [ ] Complete aligned CPU/RAM/I/O and feed/ACK measurements.
+- [ ] Observe beyond 77m25s (08:19 UTC target), retain healthy collection; do not
+  equate this checkpoint with successful 72-hour retirement.
+
+[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--benchmark-17-collecting-live-acceptance-in-progress).
+
 ## December 1 — Applied Benchmark memory profile; recovery headroom qualification
 
 - [x] Publish exact `.16` resource candidate (#272, source `0f24a01`, CI

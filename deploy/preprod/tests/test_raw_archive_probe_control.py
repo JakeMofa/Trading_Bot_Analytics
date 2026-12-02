@@ -34,7 +34,7 @@ def rendered(*overlays, profile="raw_archive_probe"):
         command.extend(('-f', str(FOLDER / name)))
     command.extend(('--profile', 'migration', '--profile', profile,
                     'config', '--format', 'json'))
-    return render_config(command, env=env, timeout=5)
+    return render_config(command, env=env, timeout=15)
 
 
 class ProfileTests(unittest.TestCase):

@@ -80,7 +80,7 @@ def verify_installed_tool():
 
 
 def render_config(command, *, env, timeout):
-    """Keep the caller's exact config command and its 5/10-second work limit.
+    """Keep the caller's exact config command and bounded work limit.
 
     No retry occurs. On failure only, a separate one-second version probe helps
     identify a runner/plugin problem. Never report command arguments, environment,

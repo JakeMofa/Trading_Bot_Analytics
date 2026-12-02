@@ -54,6 +54,8 @@ Installed application `.14` is restored in generated mode; **collection is OFF**
   acknowledgments and the pinned real 500-row history page; continue beyond
   the previous 77-minute failure before claiming sustained reliability.
 
+[Sanitized operation evidence](evidence/benchmark-memory-recovery-2026-12-01.json)
+separates the core rehearsal, initial restoration failure and corrected restore.
 The earlier checkpoint below records the state before these operations.
 
 The 4 GB Benchmark VM is healthy on installed `.14`, with PostgreSQL and API

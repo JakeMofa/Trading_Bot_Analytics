@@ -7060,3 +7060,15 @@ running before the existing one-use permit can be consumed. OFF/leave recovery
 never depends on optional reader evidence. Generated profile/guard tests pass,
 including actual Compose normalization. No collector ON or deployment occurred
 in this source milestone. [Proof schema and limits](PP_TRIAL_CLOUD_HOST_2026-11-19.md).
+
+### Branch CI and PR integration (December 1, 2026)
+
+Full source CI runs on main, preprod and codex branch pushes, preserving exact-commit
+evidence for environment pipelines. PR integration compares Git trees and runs the
+suite for an uncovered head or a different merge tree. Merge groups retain full CI.
+A skipped integration suite is not evidence of a successful push. Check the push
+result for the current head. Existing branches need the workflow update.
+
+In Actions run 46807298513, PostgreSQL qualification took 375 seconds. The runner
+reported 125 seconds for 263 lifecycle tests, 16 seconds for terminal archive
+recovery, and 48 seconds for failed trial recovery. No test or timeout was removed.

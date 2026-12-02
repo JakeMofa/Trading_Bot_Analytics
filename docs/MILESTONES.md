@@ -2008,8 +2008,10 @@ Identical PR trees require the exact branch push to pass. Changed merge trees re
   exact source/content guards, local-only Docker context, actual profile
   validation and sanitized failure capture. Local native tests do not prove
   Docker CPU behavior. Review corrected the temporary-init TCP readiness race.
-- [ ] Run all four Linux cases (0.25/0.5/0.5/0.25 CPU); preserve failed results and
-  inspect actual trace pressure, ownership latency, queue/commit tails and
-  identical logical records before proposing an exact live profile.
+- [x] Linux run `46852459457` passed all four cases and owned cleanup with
+  identical logical records and fresh ownership checks under 10 ms. Normalized
+  persistence used only 0.056–0.058 cores, so it did not reproduce live pressure
+  or justify a quota increase. Keep current quota; profile full-feed parser and
+  concurrent work next. [Results](PLAN/evidence/benchmark-linux-cpu-comparison-2026-12-02.json).
 
 [Experiment scope and limits](../deploy/preprod/cpu_burst/README.md).

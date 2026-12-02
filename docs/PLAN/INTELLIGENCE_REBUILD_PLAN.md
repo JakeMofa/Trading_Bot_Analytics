@@ -163,9 +163,14 @@ actual kernel quota/memory/no-swap observations and owned cleanup. The
 standalone GitHub-hosted job has no service credentials, ports or host access;
 existing application CI and recovery budgets stay unchanged.
 
-- [ ] Execute and inspect all four Linux quota cases, including trace-only CPU
-  counters and commit/queue tails. If pressure is not reproduced, report that
-  limitation rather than infer a higher quota is effective.
+- [x] Execute all four Linux quota cases: run `46852459457` passed with
+  identical raw/outbox records, all 200 events per case, three retained sessions,
+  fresh ownership checks under 10 ms and proven owned cleanup. Trace used only
+  **0.056–0.058 CPU cores**; three cases had no throttling and the final
+  quarter-CPU case had one 776-us throttle. Live pressure was **not reproduced**.
+  Native-to-commit p95 was 11.97 / 12.18 / 7.56 / 10.93 ms in trial order.
+  No consistent quota benefit is established; do not change live CPU from this
+  result. [Linux evidence](evidence/benchmark-linux-cpu-comparison-2026-12-02.json).
 - [ ] Combine the isolated result with live full-feed load and Lightsail credit
   trend before qualifying any collector quota change. No live quota change is
   authorized by an offline result alone; retain the normal deployment gates.

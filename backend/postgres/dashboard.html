@@ -460,7 +460,8 @@
     function researchHoldDirection(forecast) {
       if (forecast?.decision_hold_direction) return forecast.decision_hold_direction;
       const value = forecast?.ensemble_probability_up;
-      if (forecast?.decision_action !== 'HOLD' || value == null ||
+      if (forecast?.decision_action !== 'HOLD' ||
+          (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) ||
           !Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 1) return '';
       return Number(value) >= 0.5 ? 'HOLD_UP' : 'HOLD_DOWN';
     }
@@ -469,7 +470,8 @@
       const now = serverNowMs();
       set('server-clock', 'UTC ' + new Date(now).toLocaleTimeString('en-GB', {timeZone:'UTC',hour12:false}));
       const candidate = latest.forecast?.model_version === 'ensemble_v1' ? latest.forecast : savedModels.ensemble_v1;
-      const f = currentEnsemble(candidate, latest.market) || latest.baseline_forecast;
+      const baseline = latest.baseline_forecast;
+      const f = currentEnsemble(candidate, latest.market) || (baseline?.model_version === 'ensemble_v1' ? null : baseline);
       const m = latest.market, s = latest.snapshot, q = latest.market_quote, t = latest.latest_coinbase_tick, e = latest.live_estimate;
       const remaining = m ? Math.max(0, Math.ceil((Date.parse(m.end) - now) / 1000)) : null;
       if (m && remaining === 0) set('market-state', 'Market ended · awaiting next saved market');

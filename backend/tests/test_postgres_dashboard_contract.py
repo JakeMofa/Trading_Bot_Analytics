@@ -25,7 +25,7 @@ for (const change of [{as_of:null},{as_of:undefined},{as_of:'invalid'},
                       {as_of:'2026-12-02T11:58:29Z'},{market_id:'previous'}]) {
   assert.equal(currentEnsemble({...fresh,...change},market),null);
 }
-for (const p of [null,undefined,'invalid',-0.1,1.1]) {
+for (const p of [null,undefined,'','   ',false,[],{},'invalid',-0.1,1.1]) {
   assert.equal(researchHoldDirection({decision_action:'HOLD',ensemble_probability_up:p}),'');
 }
 assert.equal(researchHoldDirection({decision_action:'HOLD',ensemble_probability_up:0}),'HOLD_DOWN');

@@ -2112,3 +2112,21 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   adoption separately; never turn intentional OFF or source pause back ON.
 
 [Recovery evidence](PLAN/evidence/benchmark-existing-watch-recovery-2026-12-02.json).
+
+
+### December 2 — Repeated renewal409 and fresh retry repair
+
+- [x] Preserve second-stop evidence: same B, epoch16, renewed through15:09:47.838,
+  then false_owner in4.737ms and session stop15:09:57.982UTC. No deployment caused
+  either stop. Internal409 cause remains unknown.
+- [x] Implement fresh next-tick retry for renewal HTTP409 only. Retain exact
+  UUID, expiry, explicit OFF, capacity and authenticated-status checks; never
+  treat an opaque response as confirmed renewal.
+- [x] Pass21 focused watch/native PostgreSQL tests, zero skips,1.846s, including
+  expiry, ownership transfer, OFF, capacity and server-committed opaque response.
+- [ ] Exact source CI, integration and qualified release adoption before another
+  live restart. Automatic recovery and no-stop component adoption remain separate.
+- [ ] Fix missing CI environment evidence in a parallel lane without concealing
+  the original qualification failure or manufacturing a passing report.
+
+[Current evidence](PLAN/evidence/benchmark-second-renewal-stop-2026-12-02.json).

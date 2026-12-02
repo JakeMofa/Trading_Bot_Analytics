@@ -14,14 +14,26 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Market layout and collection-preserving updates
 
-**Latest operational update: existing collector recovered ON.** At
-**08:44:11 Central /14:44:11 UTC**, the existing .17 watch resumed on the same
-B, epoch15, through its established OFF acknowledgement/arm/admission controls.
-Fresh production-OFF proof was verified at14:44:05UTC. No new deployment ran.
-At14:47:10UTC it was still ON with a renewed lease through14:48:59UTC, new
-Polymarket quotes saved and archived; local receipt ages were1.57s Coinbase,
-0.11s Polymarket and0.06s Robinhood. Coinbase source freshness still held the
-baseline at that sample. The approximately17-minute collection gap is real.
+**Latest operational update: collector OFF again; renewal repair under qualification.**
+The earlier recovery below lasted until **09:09:57 Central /15:09:57 UTC**.
+A second renewal HTTP409 again held subsequent watch ticks; the last confirmed
+lease expired at15:09:47.838UTC. Ownership returned false in4.737ms, then the
+session stopped. This repeats the renewal-control failure, not an observed
+2-second ownership timeout. Same B is retained at epoch16; no deployment caused
+the stop. The internal reason for the HTTP409 remains unknown.
+[Second-stop evidence](evidence/benchmark-second-renewal-stop-2026-12-02.json).
+
+The narrow repair retries fresh after renewal HTTP409 on a later timer tick.
+It never claims renewal succeeded, clears OFF/failure, changes expiry, or
+bypasses exact ownership/capacity checks. Persistent failure still expires and
+fences collection. Local21tests passed with zero skips (1.846s); exact CI,
+reviewed adoption and live proof remain pending. Do not blindly cycle unchanged
+.17 again or treat the separate automatic-recovery prototype as deployed.
+
+**Earlier recovery:** at08:44:11Central /14:44:11UTC the established controls
+resumed the same B/epoch15. Production-OFF proof was refreshed; no deployment ran.
+At14:47:10UTC it was ON with new saved and archived quotes. The approximately
+17-minute gap before that recovery is real; its ON evidence is historical.
 [Recovery evidence](evidence/benchmark-existing-watch-recovery-2026-12-02.json).
 
 **Incident: unexpected collector OFF after lease loss.** At

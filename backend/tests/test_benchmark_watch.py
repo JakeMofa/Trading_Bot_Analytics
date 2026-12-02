@@ -48,6 +48,7 @@ class BenchmarkLease(unittest.TestCase):
             DISPLAY_ORIGIN,
             session_id=session,
             expected_generation_id=active,
+            watch_anchor=self.anchor,
             max_seconds=WATCH_LEASE_SECONDS,
         )
         self.watch.session_id = session

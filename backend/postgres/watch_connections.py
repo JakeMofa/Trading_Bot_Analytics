@@ -13,7 +13,7 @@ class LocalAdmissionBusy(OperationalError):
 
 
 class _AdmittedConnection(Connection):
-    # The allocator sets the callback only after startup and identity checks.
+    # The ticket belongs to the physical handle, including validation and cleanup.
     _return_slot = None
 
     def __init__(self, *args, **kwargs):
@@ -48,18 +48,26 @@ class SessionBudget:
         phase('admission')
         if not self._slots.acquire(timeout=wait):
             raise LocalAdmissionBusy('bounded local database admission busy')
-        db = None
+        opened = None
+
+        def physical(dsn, **kwargs):
+            nonlocal opened
+            opened = _AdmittedConnection.connect(dsn, **kwargs)
+            opened._return_slot = self._slots.release
+            return opened
+
         try:
-            db = connect(self._dsn, readonly=readonly, factory=_AdmittedConnection.connect)
-            if db.info.user != self.login or db.read_only is not readonly:
-                raise EnvironmentMismatch('Benchmark local database login or transaction mode mismatch')
-            db._return_slot = self._slots.release
-            return db
+            db = connect(self._dsn, readonly=readonly, factory=physical)
         except BaseException:
-            if db is not None:
-                db.close()
-            self._slots.release()
+            # connect() closes a handle which failed environment validation.
+            # An unproven close keeps its slot reserved, including during startup.
+            if opened is None:
+                self._slots.release()
             raise
+        if db.info.user != self.login or db.read_only is not readonly:
+            db.close()
+            raise EnvironmentMismatch('Benchmark local database login or transaction mode mismatch')
+        return db
 
 
 class WatchOperatorStore(Store):

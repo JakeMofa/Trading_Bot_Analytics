@@ -143,7 +143,7 @@ class LifecycleRepository:
 
     def enable_collector(self, origin_id: str, *, session_id: str,
                          expected_generation_id: str, max_seconds: int, rehearsal_anchor=None,
-                         rehearsal_window_seconds=None) -> dict:
+                         rehearsal_window_seconds=None, watch_anchor=None, watch_guard=None) -> dict:
         """Enable one finite PP writer lease after separate host admission.
 
         The operator runtime calls this only after its host control gate;
@@ -152,6 +152,9 @@ class LifecycleRepository:
         if self.environment != 'preprod' or not origin_id.startswith('pp-live-') or \
                 len(origin_id) <= len('pp-live-') or len(origin_id) > 128:
             raise LifecycleHold('unsupported collector enable scope')
+        from .cloud_origin_binding import DISPLAY_ORIGIN
+        if (origin_id == DISPLAY_ORIGIN) != (watch_anchor is not None):
+            raise LifecycleHold('watch enable requires its initial A binding')
         try:
             cap = lease_cap(rehearsal_anchor)
             profile = elapsed_cycle_binding(origin_id, rehearsal_window_seconds)
@@ -186,6 +189,12 @@ class LifecycleRepository:
                 FROM ops.writer_state WHERE origin_id=%s FOR UPDATE''', (origin_id,)).fetchone()
             if writer is None or writer['collector_enabled'] or str(writer['generation_id']) != expected_generation_id:
                 raise LifecycleHold('collector writer unavailable or generation changed')
+            if watch_anchor is not None:
+                # Marker writes lock this same writer row first. Recheck the
+                # initial A after admission, even when the writer is now on B.
+                from .watch_lease import stopped_at_anchor
+                if stopped_at_anchor(connection, canonical_anchor(watch_anchor)):
+                    raise LifecycleHold('Benchmark operator requested OFF')
             generation = connection.execute('''SELECT state,slot,hold_reason FROM archive.generations
                 WHERE origin_id=%s AND generation_id=%s''',
                 (origin_id, expected_generation_id)).fetchone()
@@ -225,6 +234,8 @@ class LifecycleRepository:
                     WHERE generation_id=%s AND hold_reason IN
                     ('pp_filesystem_reserve','pp_filesystem_sample_unavailable')''',
                     (expected_generation_id,))
+            if watch_guard is not None:
+                watch_guard()
             result = connection.execute('''UPDATE ops.writer_state SET collector_enabled=true,
                 collector_session_id=%s::uuid,
                 collector_lease_expires_at=clock_timestamp()+(%s * interval '1 second'),
@@ -242,10 +253,12 @@ class LifecycleRepository:
                         'lease_expires_at':result['collector_lease_expires_at'].isoformat(),
                         'admitted_at':result['updated_at'].isoformat(),
                         'initial_a':rehearsal_anchor,'lease_seconds':cap, **profile})
+            if watch_guard is not None:
+                watch_guard()
         return {'collector_enabled': True, 'epoch': result['epoch'],
                 'lease_expires_at': result['collector_lease_expires_at']}
 
-    def disable_collector(self, origin_id: str, now: datetime | None = None) -> dict:
+    def disable_collector(self, origin_id: str, now: datetime | None = None, *, watch_anchor=None) -> dict:
         """Stop writes, or prove a never-bootstrapped PP live origin is empty.
 
         This method does not grant an ON lease. Host ownership and operator
@@ -253,6 +266,11 @@ class LifecycleRepository:
         """
         if self.environment != 'preprod' or not origin_id or len(origin_id) > 160:
             raise LifecycleHold('unsupported collector stop scope')
+        if watch_anchor is not None:
+            from .cloud_origin_binding import DISPLAY_ORIGIN
+            if origin_id != DISPLAY_ORIGIN:
+                raise LifecycleHold('unsupported watch OFF scope')
+            canonical_anchor(watch_anchor)
         now = now or utcnow()
         with self.transaction() as connection:
             # Bootstrap uses this same lock before creating either row. In the
@@ -273,6 +291,11 @@ class LifecycleRepository:
                 # No writer or generation exists for this exact live origin.
                 # Do not bootstrap a file, invent an epoch, or grant an ON lease.
                 return {'collector_enabled': False, 'epoch': None}
+            if watch_anchor is not None:
+                # Single commit for durable operator intent and the actual
+                # fence, even if the source task cannot acknowledge shutdown.
+                self._checkpoint(connection, {'origin_id': origin_id, 'generation_id': watch_anchor},
+                                 'watch:operator-off', {'stopped': True})
             if writer['collector_enabled'] or writer['collector_session_id'] is not None or \
                     writer['collector_lease_expires_at'] is not None:
                 updated = connection.execute('''UPDATE ops.writer_state

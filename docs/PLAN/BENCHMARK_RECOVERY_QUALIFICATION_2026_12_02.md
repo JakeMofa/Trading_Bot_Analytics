@@ -82,7 +82,8 @@ core and cleanup/restoration phases and their outer supervisor deadline.
  qualify the later budget patch.
 - [x] Finish bounded outbox profiling; reject the slower serializer and preserve
  the original native full-row hash. Report timing limits honestly.
-- [ ] Qualify the coordinated policy through exact new source and integrationCI.
+- [x] Qualify the coordinated policy through exact source and full integrationCI.
+ Merged push46936413149 passed all7 jobs; main controls#303 also merged.
 - [x] Complete the read-only two-scan480s measurement:383.988544s, both
  inventories and all22 records match. Narrow384s target margin0.011456s;
  this is one current-size diagnostic, not actual recovery/restoration.
@@ -126,3 +127,14 @@ historical PRE through the successful durable rehearsal/snapshot/restoration
 chain, and requires a later matching POST no more than900s old at intake and
 immediately before mutation. This preserves original freshness semantics; it
 does not extend900s or recycle a historical receipt as a current observation.
+
+## Publication recovered at19:47UTC
+
+Canonical listing now returns exact passing push46936413149. Fresh publication
+[46955449059](https://github.com/JakeMofa/Trading_Bot_Analytics/actions/runs/46955449059)
+passed under main92f27718, publishing.20 source0d22323f. Archive SHA-256
+`1a1cade414eca683922c9b6ba1e4e5e8896d8e352e9bd6133d4e79748eda5ac0`
+and manifest`b3dd87aeba9679b5bb6cdd91d9bea000071cedb9b854331a33b3ce489387d13e`
+match downloaded assets. All19 controller members match the tested bundle.
+The exact publication-bound read-only capture is running. No leave, fence,
+restoration, controller install, CD or collector start has occurred.

@@ -14,6 +14,15 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Publication checkpoint19:47UTC:** canonical source-run listing recovered,
+#303 merged at92f27718, and fresh create-only publication46955449059 passed.
+Release`v0.2.0-pp.benchmark.20` binds source0d22323f and CI46936413149.
+Downloaded checksums, archive and all19 controller members match the tested
+20760890 bundle. The publication-bound read-only preservation check is now
+running; no host policy, application or data mutation has occurred. Actual
+recovery/restoration qualification and accepted CD remain before collection ON.
+The18:28 hold below is historical, not the current publication state.
+
 **Release checkpoint18:28UTC:**#302 merged normally at0d22323f after source
 and full merge-integration CI passed. Exact merged pushCI46936413149 also
 passed all7 jobs; all11 mandatory native metadata cases ran with zero skips.

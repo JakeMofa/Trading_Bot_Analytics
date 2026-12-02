@@ -2277,3 +2277,14 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
 
 Collector remains OFF at the last verified observation; all22 generations are
 retained. No database, source-role, production or live-policy changes occurred.
+
+### December2 — Exact successor publication recovered
+
+- [x] Canonical source-run listing recovered; main controls#303 merged.
+- [x] Fresh create-only.20 publication46955449059 passed with source0d22323f,
+ sourceCI46936413149 and controls92f27718. Downloaded checksums and all19
+ controller members independently verified; no runtime deployment implied.
+- [ ] Fresh publication-bound preservation capture (running), actual recovery
+ and restoration, controller adoption, accepted CD, then live3-feed acceptance.
+
+Collection remains OFF; retained A/B and all20 older generations remain intact.

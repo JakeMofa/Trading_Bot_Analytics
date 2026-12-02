@@ -29,6 +29,15 @@ from outbox_inventory import RELAY, outbox_digests, psql_channel
 from metadata_inventory import metadata_digest
 from benchmark_pg_memory import resolve_profile, validate_public_evidence
 
+
+def canonical_mounts(mounts):
+    """Compare complete inspect mount records without depending on API list order."""
+    if mounts is None:
+        return None
+    require(isinstance(mounts,list) and all(isinstance(item,dict) for item in mounts),
+            'invalid_container_mount_evidence')
+    return sorted(json.dumps(item,sort_keys=True,separators=(',',':')) for item in mounts)
+
 PROJECT='tradebot-pp-foundation'
 PG_VOLUME='tradebot_pp_pgdata'
 PG_MEMORY_OVERLAY=b'services:\n  postgres:\n    mem_limit: 1g\n    memswap_limit: 1g\n'
@@ -948,7 +957,8 @@ class LinuxActions:
         def fixed_host(row):
             return {key:value for key,value in row.get('HostConfig',{}).items() if key!='RestartPolicy'}
         return (current.get('Id')==prior.get('Id') and current.get('Image')==prior.get('Image')
-                and current.get('Config')==prior.get('Config') and current.get('Mounts')==prior.get('Mounts')
+                and current.get('Config')==prior.get('Config')
+                and canonical_mounts(current.get('Mounts'))==canonical_mounts(prior.get('Mounts'))
                 and fixed_host(current)==fixed_host(prior)
                 and set(current.get('NetworkSettings',{}).get('Networks',{}))==set(prior.get('NetworkSettings',{}).get('Networks',{})))
 

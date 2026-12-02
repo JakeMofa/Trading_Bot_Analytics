@@ -11,7 +11,7 @@ import foundation
 import benchmark_pg_memory as memory
 from benchmark_pg_memory_migrate import _kernel
 from controller import BENCHMARK_INSTANCE, Budget, Context, DeploymentHold, HostBinding, Request, require
-from linux_actions import LinuxActions, PG_VOLUME, validate_config
+from linux_actions import LinuxActions, PG_VOLUME, validate_config, canonical_mounts
 
 
 def _qualify(root, diagnostic):
@@ -92,7 +92,7 @@ def _qualify(root, diagnostic):
         require(limits == original['HostConfig'], 'memory_ci_unexpected_container_change')
         identity = _identity_facts(original, changed, after.pg_id == cid, after.pg_volume == PG_VOLUME)
         diagnostic.identity = identity
-        require(all(value for key,value in identity.items() if key != 'mount_members_equal'),
+        require(all(value for key,value in identity.items() if key != 'mount_order_equal'),
                 'memory_ci_postgres_recreated')
         diagnostic.stage("increased_kernel")
         require(_kernel(changed['State']['Pid'],memory.BENCHMARK_BYTES)==kernel_before,
@@ -153,8 +153,7 @@ def _identity_facts(original, changed, container_equal, volume_equal):
         restart_count_equal=changed['RestartCount']==original['RestartCount'],
         config_equal=changed['Config']==original['Config'],
         mount_order_equal=changed['Mounts']==original['Mounts'],
-        mount_members_equal=sorted(json.dumps(m,sort_keys=True) for m in changed['Mounts'])==
-                            sorted(json.dumps(m,sort_keys=True) for m in original['Mounts']))
+        mount_members_equal=canonical_mounts(changed['Mounts'])==canonical_mounts(original['Mounts']))
 
 
 class _Diagnostic:

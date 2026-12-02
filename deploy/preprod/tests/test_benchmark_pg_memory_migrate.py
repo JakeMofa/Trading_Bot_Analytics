@@ -102,6 +102,15 @@ class MemoryMigration(unittest.TestCase):
         with self.assertRaises(m.DeploymentHold):self.perform()
         self.budget.run.assert_called_once()
 
+    def test_reordered_identical_mounts_keep_migration_identity(self):
+        def mounts(row):
+            secret=dict(Type='bind',Source='/secret',Destination='/run/secret',RW=False)
+            row['Mounts'].append(secret)
+            if self.quota==m.memory.BENCHMARK_BYTES:row['Mounts'].reverse()
+            return row
+        self.row_mutator=mounts
+        self.assertEqual(self.perform()['profile_id'],m.memory.BENCHMARK_PROFILE)
+
     def test_unexpected_old_quota_cpu_or_volume_cannot_create_attempt(self):
         for key,value in [('Memory',m.memory.BENCHMARK_BYTES),('MemorySwap',-1),('NanoCpus',500000000)]:
             with self.subTest(field=key):

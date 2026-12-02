@@ -31,16 +31,13 @@ acceptance or the pinned real-market page.
   preservation evidence, available-RAM guard and no automatic shrink/restart/ON.
 - [ ] Complete independent review and exact-source Linux qualification, including
   a real generated PostgreSQL 512 MiB-to-1 GiB comparison in disposable CI.
-  Independent review and the PR-merge Linux case passed, but the exact-source
-  push case failed twice inside the new memory-profile phase. Its original
-  output hid the underlying reason. Fixed-stage, sanitized diagnostics now
-  preserve the original exception and unchanged limits for the next run;
-  neither a cause nor actual Benchmark acceptance is established yet.
-  The next diagnostic run identified `memory_ci_postgres_recreated` after
-  1.619 s in the post-update identity comparison. This is a failed assertion,
-  not proof that Docker actually recreated PostgreSQL. Fixed boolean fields
-  now distinguish process, configuration and mount-order differences without
-  exposing inspect values. The assertion still rejects every original mismatch.
+  Independent review and an earlier PR-merge Linux case passed. The failing
+  push case is now diagnosed: all identities and complete mount records matched;
+  only the order of Docker's mount list changed. The candidate now compares
+  complete, canonically ordered mount records (including multiplicity) in
+  migration/recovery checks. Changed paths, volume names, permissions and other
+  fields remain rejected. All 403 local controller tests passed (29 expected
+  skips); actual Linux requalification and Benchmark migration remain pending.
 - [ ] Capture fresh retained/current fingerprints, apply the qualified profile
   only to Benchmark and measure the same two complete recovery proofs under
   the unchanged 180 s budget. No VM quota has been changed yet.

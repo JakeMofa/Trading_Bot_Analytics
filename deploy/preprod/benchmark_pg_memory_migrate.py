@@ -19,7 +19,7 @@ import uuid
 import benchmark_pg_memory as memory
 from controller import BENCHMARK_INSTANCE, Budget, DeploymentHold, HostBinding, _secure_file, require
 from install_controller import AUTHORITY, LIB, PROBE_AUTHORITY, RAW_ARCHIVE_AUTHORITY, STAGING
-from linux_actions import LinuxActions, PG_COMMAND, PG_IMAGE, PROJECT
+from linux_actions import LinuxActions, PG_COMMAND, PG_IMAGE, PROJECT, canonical_mounts
 from structured_probe_control import ARCHIVE_STATE, SYNC_STATE
 from transition_control import (DISPLAY_ORIGIN, ENTER_AUTHORITY, HEX64, ON_AUTHORITY, TransitionRequest,
                                 _candidate, _read_active, require_no_trial_authority_rebind)
@@ -173,6 +173,7 @@ def state(actions, budget, proof, expected):
             and limits.pop('MemorySwap') == expected and len(mounts) == 1 and mounts[0]['Type'] == 'volume'
             and mounts[0]['Name'] == memory.POSTGRES_VOLUME, 'postgres_migration_runtime_changed')
     bound = {k:row[k] for k in ('Id','Name','Image','Config','Mounts','RestartCount')}
+    bound['Mounts'] = canonical_mounts(bound['Mounts'])
     bound['limits'] = limits
     bound['process'] = [state['Pid'], state['StartedAt'], _kernel(state['Pid'],expected)]
     bound['postmaster'] = _writer_check(actions,budget,proof)

@@ -7,6 +7,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
+from psycopg.pq import TransactionStatus
+
 import test_postgres_shared_read_connection as shared_fixture
 from postgres.lifecycle import LifecycleRepository
 from postgres.live_diagnostics import LiveDiagnostic
@@ -116,8 +118,6 @@ class NativeOwnershipLockVsLoop(unittest.TestCase):
         self.assertGreaterEqual(attempt['resume_ms'], 2000)
         self.assertEqual(sqlstates, ['55P03'])
 
-        with fixture.admin() as observer:
-            row = observer.execute('SELECT state FROM pg_stat_activity WHERE pid=%s',
-                                   (fixture.backend_pid(),)).fetchone()
-        self.assertEqual(row['state'], 'idle')
+        fixture.backend_pid()
+        self.assertEqual(reader._db.info.transaction_status, TransactionStatus.IDLE)
         self.assertTrue(reader._db.read_only)

@@ -62,22 +62,69 @@ or a completed 72-hour rotation.
   during measured pressure. These counters do not isolate each query
   phase or establish the historical ownership timeout's cause; no live
   quota/cache changes were made.
-- [ ] Observe beyond the earlier 77m25s failure, through at least **08:19 UTC**
-  (02:19 Central), before claiming this sustained checkpoint. Leave the
-  healthy collector running afterward. Actual 72-hour retirement and
-  archive-only history coverage remain separate acceptance gates.
+- [x] Cross the earlier 77m25s failure: final authenticated database check
+  at **08:19:36.802 UTC**, **78m36.206s** after ON, still the same owner/B,
+  valid lease and no session error. All 68 sampled statuses reported ON/running;
+  15 native owner checks matched. B had **103,269 verified ACKs / 31 pending**,
+  oldest 1.737 s. Sampling is not continuous proof of zero missed ticks.
+  Collection is left ON. Actual 72-hour retirement remains unqualified.
+  At **08:22:09 UTC (81m09s)** a fresh post-threshold WebSocket quote again
+  matched all **9,949 canonical bytes** in PostgreSQL and authenticated
+  Supabase readback; receipt-to-ACK was **2.675 s**, same owner/valid lease.
+- [x] Record the recovered load burst rather than calling it issue-free:
+  pending peaked at **1,951**, oldest at **58.737 s**, returning to 109 / 2.066 s
+  by 08:12. SQL-bracketed ACK rate averaged **22.415/s** against **22.419/s**
+  arrivals. Coinbase provider age reached **44.808 s** despite fresh PP receipt
+  times. Existing timing logs show local parser/dequeue/persistence delays as
+  well as source-to-parser time; their separate maxima are not additive.
+- [x] Observe resources across the threshold through 08:20 UTC: same processes,
+  no cumulative swap/OOM counter increase, minimum **2672.48 MiB available**
+  in the late 1,005 s sample. There is a 07:15–08:03 sampling gap. Operator
+  saturated its 0.25-CPU quota during the burst (0.2472 cores / 97.1% periods
+  throttled over 80 s), while the host retained CPU headroom. A separate
+  20 s archive-worker sample averaged 0.1591 cores of its own 0.25 quota;
+  increasing that worker's quota is not yet justified by this sample.
+- [ ] Profile and qualify burst headroom, as specified below; this is a
+  stability checkpoint with a recovered freshness/archiving excursion.
+- [ ] Verify current Grafana panel values. The authenticated dashboard loads
+  but its trial-ending plan notice covers the panels; no plan/billing changes
+  were made. The notice states automatic Free downgrade at trial end.
+  This does not prove a metrics-sender failure.
 
 [Sanitized .17 acceptance evidence](evidence/benchmark-17-live-acceptance-2026-12-02.json).
 The prior checkpoint below is historical; its OFF status no longer describes
 this installed release.
+
+### Next bounded performance qualification
+
+1. Use the existing Coinbase recv/parser/queue/save timing summaries with exact
+   source and receipt time. Qualify a **Benchmark-only 0.25 versus 0.5 operator
+   CPU** comparison using identical three-feed bursts, preserving source IDs,
+   ownership deadlines, writer integrity and archive limits. The deployed
+   controller has no audited operator CPU updater; do not manually alter the
+   live quota or imply this experiment has run.
+2. Measure archive local preparation, hosted import, independent authenticated
+   readback and local ACK separately. The observed 200-page recovery segment
+   ACKed 9,650 rows; 142 pages reached the 50-row ceiling, page p50/p95 were
+   1.407/1.834 s, with no retry/hold. A 50-row ceiling is not a Supabase server
+   limit, but larger pages may hit the unchanged **256 KiB** byte ceiling.
+   Prepare an **inactive, exact-watch-only 50 versus 100 row** experiment with
+   packed-byte, retry, revision and complete readback/ACK tests. Keep nonwatch
+   recurring 50, one-shot 25, request/time/byte limits and 10k guard unchanged.
+   Qualify complete verified cycles; no RPC, skipped readback or broad cap raise.
+3. Preserve source-bound component ownership for any later rollout. There is
+   currently no independent archive-worker code-swap workflow for a different
+   image while the accepted collector stays live. Offline qualification does
+   not authorize manual image replacement or a second archive writer.
 
 ### Gate before indefinite 72-hour rotation
 
 The current watch has sealed A and collecting B. Raw retirement remains OFF.
 At `B.started_at + 72 hours`, an occupied, nonretired watch A causes
 `other_slot_not_retired`: collection is disabled and its lease cleared while
-both generations are preserved. This is approximately December 5 at 07:01 UTC;
-the precise deadline must use B's catalog timestamp, not this rounded estimate.
+both generations are preserved. The catalog records B started
+**December 2 at 07:01:06.661753 UTC**, reaching 72-hour age **December 5 at
+07:01:06.661753 UTC**. A space-triggered action or resource guard can act earlier.
 The 20 retained generations of other origins do not consume these watch slots.
 
 Before enabling recurring retirement, finish the linked

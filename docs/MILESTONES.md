@@ -24,10 +24,21 @@
   storage iteration and retain an expiry/no-save regression; all 3 focused
   tests pass on disposable PostgreSQL 17. Exact CI's failed iteration was not
   timestamped, so reproduction is not proof of that run's cause.
-- [ ] Pass exact source CI for this fixture-only correction; do not redeploy
-  the live collector for documentation/test changes.
-- [ ] Observe beyond 77m25s (08:19 UTC target), retain healthy collection; do not
-  equate this checkpoint with successful 72-hour retirement.
+- [x] Pass exact source CI for the fixture correction (`46832064024`) and
+  combined infrastructure revision (`46833022159`). No live redeployment.
+- [x] Still ON/running at authenticated 08:19:36 UTC, 78m36s after ON: 68
+  sampled statuses, 15 native owner checks, same B/owner. 103,269 verified
+  ACKs / 31 pending / oldest 1.737 s; collection left ON. This is not 72h proof.
+- [x] Reprove post-threshold freshness at 08:22:09 UTC (81m09s): one new
+  WebSocket envelope matches all 9,949 local/hosted bytes, receipt-to-ACK 2.675 s;
+  collector remains enabled with same owner and renewed lease.
+- [x] Record recovered burst (peak 1,951 pending / oldest 58.737 s) and
+  Coinbase provider age up to 44.808 s. Late resource sample through 08:20
+  finds no swap/OOM; collector saturated its .25 CPU quota during the burst.
+- [ ] Qualify collector CPU headroom and inactive exact-watch archive 50/100-row
+  batching under unchanged byte/integrity/ACK limits; no live quota/image change.
+- [ ] Recheck Grafana panels after the blocking trial-plan notice is resolved;
+  no billing changes made and no current-panel verification claimed.
 
 - [ ] Before B reaches 72h, qualify complete archive readback, cold normalized
   history/prediction replay and remaining-ledger disk retention. With raw

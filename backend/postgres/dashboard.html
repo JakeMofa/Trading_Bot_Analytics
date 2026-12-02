@@ -529,7 +529,7 @@
       const usable = latest.feed_controls?.polymarket?.enabled !== false && venue?.status === 'fresh' && venueAge >= 0 && venueAge <= 10;
       const distance = usable && m?.active && remaining > 0 && m.target_usd != null && venue.price_usd != null
         ? Number(venue.price_usd) - Number(m.target_usd) : null;
-      set('venue-distance', !venue ? 'Reference unavailable' : (latest.feed_controls?.polymarket?.enabled === false ? 'Paused · last update ' : usable ? 'Updated ' : 'Stale · ') + age(venueAge)
+      set('venue-distance', !venue ? 'Reference unavailable' : (latest.feed_controls?.polymarket?.enabled === false ? 'Paused · last update ' : venue.status === 'held' ? 'Reference held · last update ' : usable ? 'Updated ' : 'Stale · ') + age(venueAge)
         + (distance == null ? '' : ' · ' + money(Math.abs(distance)) + (distance < 0 ? ' below target' : distance > 0 ? ' above target' : ' from target')));
       set('market-up', cents(q?.best_bid));
       set('market-down', cents(q?.best_ask));

@@ -11,7 +11,7 @@ from .live_diagnostics import READ_CAPACITY_BACKOFF, connection_capacity
 
 ORIGIN = 'pp-live-pp-benchmark-watch'
 FEEDS = ('polymarket','coinbase','robinhood')
-COMPONENTS = {'polymarket': ('polymarket',), 'coinbase': ('coinbase_stream','coinbase_candles'),
+COMPONENTS = {'polymarket': ('polymarket','polymarket_reference'), 'coinbase': ('coinbase_stream','coinbase_candles'),
               'robinhood': ('robinhood',)}
 PREFERENCE = 'feed_desired:'
 ACTUAL = 'feed_actual:'

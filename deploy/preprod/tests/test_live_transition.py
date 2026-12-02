@@ -12,6 +12,8 @@ from live_transition import LiveTransition
 
 
 class Actions:
+    def _memory_profile(self):return SimpleNamespace(memory_bytes=512*1024**2,assert_unchanged=lambda:None)
+    def _memory_files(self,context,*,profile):return []
     def _live_filesystem(self,context,budget):self.calls.append('bound_filesystem')
     def __init__(self):
         self.calls=[]

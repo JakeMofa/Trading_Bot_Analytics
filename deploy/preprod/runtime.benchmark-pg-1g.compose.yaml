@@ -1,0 +1,6 @@
+# Selected only by the exact root-owned Benchmark memory profile.
+# Application deployment never recreates PostgreSQL to apply this overlay.
+services:
+  postgres:
+    mem_limit: 1g
+    memswap_limit: 1g

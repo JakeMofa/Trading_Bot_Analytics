@@ -24,12 +24,23 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from controller import CHECKS, DeploymentHold, HostBinding, require
+from controller import CHECKS, DeploymentHold, HostBinding, _secure_file, require
 from outbox_inventory import RELAY, outbox_digests, psql_channel
 from metadata_inventory import metadata_digest
+from benchmark_pg_memory import resolve_profile, validate_public_evidence
+
+
+def canonical_mounts(mounts):
+    """Compare complete inspect mount records without depending on API list order."""
+    if mounts is None:
+        return None
+    require(isinstance(mounts,list) and all(isinstance(item,dict) for item in mounts),
+            'invalid_container_mount_evidence')
+    return sorted(json.dumps(item,sort_keys=True,separators=(',',':')) for item in mounts)
 
 PROJECT='tradebot-pp-foundation'
 PG_VOLUME='tradebot_pp_pgdata'
+PG_MEMORY_OVERLAY=b'services:\n  postgres:\n    mem_limit: 1g\n    memswap_limit: 1g\n'
 NETWORK=PROJECT+'_database'
 API_NETWORK=PROJECT+'_api_loopback'
 SECRETS=Path('/etc/tradebot/pp-postgres')
@@ -257,8 +268,10 @@ def reviewed_secret_mapping(mapping,source,target):
             and mapping['source']==source and mapping['target'] in (target,'/run/secrets/'+target))
 
 
-def validate_config(config,source,image):
+def validate_config(config,source,image,*,postgres_memory_bytes=512*1024**2):
     """Validate normalized Compose, including hostile overrides in approved source."""
+    require(type(postgres_memory_bytes) is int and postgres_memory_bytes in (512*1024**2,1024*1024**2),
+            'invalid_postgres_memory_profile')
     require(config.get('name')==PROJECT and set(config.get('services',{}))==set(MEMORY),'unexpected_compose_project_or_services')
     require(set(config.get('networks',{}))=={'database','api_loopback'} and config['networks']['database'].get('internal') is True
             and config['networks']['database'].get('name')==NETWORK and not config['networks']['database'].get('external')
@@ -280,8 +293,9 @@ def validate_config(config,source,image):
                 for name,path in expected_secrets.items()),'unsafe_secret_path')
     for name,service in config['services'].items():
         require(service.get('image')==(PG_IMAGE if name=='postgres' else image),'unbound_service_image')
-        require(memory_bytes(service.get('mem_limit'))==MEMORY[name]*1024**2
-                and memory_bytes(service.get('memswap_limit'))==MEMORY[name]*1024**2,'resource_limit_mismatch')
+        limit=postgres_memory_bytes if name=='postgres' else MEMORY[name]*1024**2
+        require(memory_bytes(service.get('mem_limit'))==limit
+                and memory_bytes(service.get('memswap_limit'))==limit,'resource_limit_mismatch')
         if name in CPUS:require(float(service.get('cpus',0))==CPUS[name],'cpu_limit_mismatch')
         require(service.get('privileged',False) is False and not service.get('devices') and not service.get('cap_add')
                 and not service.get('pid') and not service.get('ipc') and not service.get('network_mode')
@@ -490,6 +504,43 @@ class LinuxActions:
         self.oneoffs={}
         self.oneoff_sequence=0
         self.smoke_phase='not_started'
+        self._pg_memory_profile=None
+
+    def _memory_profile(self):
+        if self._pg_memory_profile is None:
+            self._pg_memory_profile=resolve_profile()
+        self._pg_memory_profile.assert_unchanged()
+        return self._pg_memory_profile
+
+    def _memory_files(self,context,*,profile=None):
+        memory=profile or self._memory_profile()
+        if memory.memory_bytes!=1024*1024**2:
+            return []
+        # This is derived configuration outside the immutable source archive.
+        # It lets the qualified controller inspect a prior source context too;
+        # no arbitrary source-provided or externally supplied overlay is used.
+        parent=context.staging
+        info=parent.lstat()
+        require(stat.S_ISDIR(info.st_mode) and not parent.is_symlink()
+                and info.st_uid==os.geteuid() and not info.st_mode&0o022,
+                'postgres_memory_overlay_missing')
+        overlay=parent/'benchmark-pg-1g.compose.yaml'
+        try:
+            fd=os.open(overlay,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd,'wb') as stream:
+                stream.write(PG_MEMORY_OVERLAY);stream.flush();os.fsync(stream.fileno())
+            directory=os.open(parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+            try:os.fsync(directory)
+            finally:os.close(directory)
+        # Reject FIFOs/devices before the trusted-file reader can open them.
+        require(stat.S_ISREG(overlay.lstat().st_mode),'postgres_memory_overlay_missing')
+        raw,meta=_secure_file(overlay,expected_uid=os.geteuid())
+        require(raw==PG_MEMORY_OVERLAY and stat.S_IMODE(meta.st_mode)==0o600,
+                'postgres_memory_overlay_missing')
+        return [overlay]
 
     @staticmethod
     def _environment(image):
@@ -497,14 +548,18 @@ class LinuxActions:
                 'PP_SECRET_DIR':str(SECRETS),'PP_RUNTIME_SECRET_DIR':str(RUNTIME_SECRETS),'PP_APP_IMAGE':image}
 
     def _compose(self,context,budget,args,*,timeout=90,input=None,image=None):
+        memory=self._memory_profile()
         selected=image or context.image or 'sha256:'+'0'*64
         folder=context.source/'deploy/preprod'
+        overlays=[part for path in self._memory_files(context,profile=memory) for part in ('-f',str(path))]
         # Compose v5 omits inactive profile services from rendered config. Inspect
         # the explicit migration service too, without enabling it for normal up.
         profiles=['--profile','migration'] if args and args[0]=='config' else []
-        return budget.run(['docker','compose','--env-file','/dev/null','--project-name',PROJECT,
-            '--project-directory',str(folder),'-f',str(folder/'compose.yaml'),'-f',str(folder/'runtime.compose.yaml'),*profiles,*args],
+        result=budget.run(['docker','compose','--env-file','/dev/null','--project-name',PROJECT,
+            '--project-directory',str(folder),'-f',str(folder/'compose.yaml'),'-f',str(folder/'runtime.compose.yaml'),*overlays,*profiles,*args],
             cwd=context.source,env=self._environment(selected),timeout=timeout,input=input)
+        memory.assert_unchanged()
+        return result
 
     def _json(self,raw):
         try:return json.loads(raw)
@@ -692,12 +747,16 @@ class LinuxActions:
         require(shutil.disk_usage(pgpath).free >= 10 * 1024**3, 'pp_filesystem_reserve')
 
     def _postgres(self,context,budget):
+        memory=self._memory_profile()
         ids=self._ids(context,budget,['postgres'])
         require(len(ids)==1,'existing_postgres_required')
         row=self._inspect(budget,ids)[0]
         require(row['State'].get('Running') is True and row['State'].get('OOMKilled') is False
                 and row['Config'].get('Image')==PG_IMAGE and not row['HostConfig'].get('PortBindings'), 'unsafe_postgres_runtime')
-        require(row['HostConfig'].get('Memory')==512*1024**2 and row['HostConfig'].get('MemorySwap')==512*1024**2,'postgres_resource_mismatch')
+        require(row['HostConfig'].get('Memory')==memory.memory_bytes
+                and row['HostConfig'].get('MemorySwap')==memory.memory_bytes,'postgres_resource_mismatch')
+        if memory.postgres_id is not None:
+            require(ids[0]==memory.postgres_id and row.get('Id')==memory.postgres_id,'postgres_profile_container_mismatch')
         require(row['Config'].get('Labels',{}).get('com.docker.compose.project')==PROJECT,'wrong_postgres_project')
         require(set(row['NetworkSettings']['Networks'])=={NETWORK},'wrong_postgres_network')
         volumes=[mount for mount in row['Mounts'] if mount['Destination']=='/var/lib/postgresql/data']
@@ -717,12 +776,14 @@ class LinuxActions:
         require(identity.get('database')=='tradebot_pp' and identity.get('environment')=='preprod' and identity.get('foundation_version')==1
                 and identity.get('version','').startswith('17.12 '),'postgres_identity_mismatch')
         require(all(identity.get(key)=='on' for key in ('fsync','synchronous_commit','full_page_writes','autovacuum','data_checksums')),'postgres_durability_disabled')
+        memory.assert_unchanged()
 
     def preflight(self,context,budget):
         self._host()
         dockerfile=(context.source/'deploy/preprod/Dockerfile').read_text()
         require(re.findall(r'^FROM (.+)$',dockerfile,re.M)==[PYTHON_IMAGE],'unqualified_python_base')
-        self.config=validate_config(self._json(self._compose(context,budget,['config','--format','json'])),context.source,'sha256:'+'0'*64)
+        self.config=validate_config(self._json(self._compose(context,budget,['config','--format','json'])),context.source,'sha256:'+'0'*64,
+                                    postgres_memory_bytes=self._memory_profile().memory_bytes)
         self._postgres(context,budget)
         self._outbox_release_preflight(budget)
         self._inventory(budget,context.staging)  # Confirm the full scans fit before stopping services.
@@ -761,7 +822,8 @@ class LinuxActions:
         info=self._json(budget.run(['docker','image','inspect',image],env=self._environment(image),timeout=10))
         require(len(info)==1 and info[0].get('Id')==image and info[0]['Config'].get('User')=='10001:10001'
                 and info[0]['Config'].get('Labels',{}).get('tradebot.source_sha')==context.request.source_sha,'built_image_binding_mismatch')
-        validate_config(self._json(self._compose(context,budget,['config','--format','json'],image=image)),context.source,image)
+        validate_config(self._json(self._compose(context,budget,['config','--format','json'],image=image)),context.source,image,
+                        postgres_memory_bytes=self._memory_profile().memory_bytes)
         return image
 
     def _fence(self,context,budget):
@@ -895,7 +957,8 @@ class LinuxActions:
         def fixed_host(row):
             return {key:value for key,value in row.get('HostConfig',{}).items() if key!='RestartPolicy'}
         return (current.get('Id')==prior.get('Id') and current.get('Image')==prior.get('Image')
-                and current.get('Config')==prior.get('Config') and current.get('Mounts')==prior.get('Mounts')
+                and current.get('Config')==prior.get('Config')
+                and canonical_mounts(current.get('Mounts'))==canonical_mounts(prior.get('Mounts'))
                 and fixed_host(current)==fixed_host(prior)
                 and set(current.get('NetworkSettings',{}).get('Networks',{}))==set(prior.get('NetworkSettings',{}).get('Networks',{})))
 
@@ -1117,8 +1180,15 @@ class LinuxActions:
         self.smoke_phase='host_operator_postcheck'
         self._host_operator()
         self.smoke_phase='complete'
+        memory=self._memory_profile()
+        resource=validate_public_evidence({
+            'profile_id':memory.profile_id,'memory_bytes':memory.memory_bytes,
+            'memory_swap_bytes':memory.memory_bytes,'postgres_id':self.pg_id,
+            'postgres_volume':self.pg_volume,'receipt_sha256':memory.receipt_sha256},
+            context.request.instance)
         return {'checks':dict.fromkeys(CHECKS,'PASS'),'acceptance_scope':'generated_only','live_collector_enabled':False,
-                'paid_ai_enabled':False,'retention_enabled':False,'production_data_mounted':False}
+                'paid_ai_enabled':False,'retention_enabled':False,'production_data_mounted':False,
+                'postgres_memory_profile':resource}
 
     def _restore_prior_before_migration(self,context,budget):
         prior=self.prior_runtime

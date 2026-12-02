@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import selectors
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.parse
@@ -35,6 +36,7 @@ PP_INSTALLED_CONTROLLER = 'f49f875857277f3058d8f31d2eaa6281329a463783040de7dd400
 PP_IDENTITY_COMMIT = '6d0fa33d52f045345bdddead255a5f0c299e545c'
 PP_IDENTITY_RUN = 45692935316
 CONTROLLER_REASONS = frozenset({
+    'invalid_container_mount_evidence',
     'unexpected_live_quote_display_mode','wrong_quote_display_mount','unsafe_display_key_file',
     'watch_api_reader_binding_mismatch','unsafe_watch_api_reader_file',
     'unsafe_display_directory','quote_display_requires_benchmark_host',
@@ -52,6 +54,11 @@ CONTROLLER_REASONS = frozenset({
     'prior_runtime_evidence_invalid', 'recovery_not_proven',
     'existing_postgres_required', 'postgres_identity_mismatch',
     'postgres_durability_disabled', 'postgres_resource_mismatch',
+    'invalid_postgres_memory_profile', 'postgres_memory_overlay_missing',
+    'postgres_profile_container_mismatch', 'postgres_memory_receipt_unsafe',
+    'postgres_memory_receipt_changed', 'postgres_memory_receipt_invalid',
+    'postgres_memory_wrong_host', 'postgres_memory_profile_changed',
+    'postgres_memory_evidence_invalid',
     'unsafe_history_reader_credential', 'archive_history_runtime_flag_mismatch',
     'history_reader_proof_changed', 'unsafe_history_reader_proof',
     'incomplete_history_reader_proof', 'unsafe_history_reader_authority',
@@ -368,7 +375,16 @@ def validate_result(result, role, sha, digest):
             'checks', 'paid_ai_enabled', 'retention_enabled'}
     if role != 'production':
         safe.update({'live_collector_enabled', 'production_data_mounted', 'acceptance_scope', 'runtime_image_id'})
-    return {**{key: result[key] for key in safe}, 'environment': role}
+    validated={**{key: result[key] for key in safe}, 'environment': role}
+    if 'postgres_memory_profile' in result:
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'deploy/preprod'))
+        from benchmark_pg_memory import validate_public_evidence
+        try:
+            validated['postgres_memory_profile']=validate_public_evidence(
+                result['postgres_memory_profile'],TARGETS[role])
+        except (ValueError,RuntimeError):
+            raise PipelineHold('invalid PostgreSQL memory profile evidence') from None
+    return validated
 
 
 def blocked_controller_diagnostic(raw, role, sha, digest):

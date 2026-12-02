@@ -77,6 +77,12 @@ except (DeploymentHold,OSError,ValueError) as error:
     reason=str(error)
     if reason not in PUBLIC_FAILURE_CODES and reason not in (
                       'benchmark_watch_armed',
+                      'invalid_postgres_memory_profile', 'postgres_memory_overlay_missing',
+                      'postgres_profile_container_mismatch', 'postgres_memory_receipt_unsafe',
+                      'postgres_memory_receipt_changed', 'postgres_memory_receipt_invalid',
+                      'postgres_memory_wrong_host', 'postgres_memory_profile_changed',
+                      'postgres_memory_evidence_invalid',
+                      'invalid_container_mount_evidence',
                       'pp_filesystem_database_identity',
                       'pp_filesystem_volume_binding',
                       'pp_filesystem_source_binding',
@@ -105,7 +111,7 @@ except (DeploymentHold,OSError,ValueError) as error:
 def build(destination):
     target=Path(destination)
     files={'__main__.py':ENTRY.encode()}
-    for name in ('controller.py','linux_actions.py','outbox_inventory.py','metadata_inventory.py','live_profile.py','live_transition.py',
+    for name in ('controller.py','linux_actions.py','benchmark_pg_memory.py','benchmark_pg_memory_migrate.py','outbox_inventory.py','metadata_inventory.py','live_profile.py','live_transition.py',
                  'transition_control.py','structured_probe_profile.py','structured_probe_control.py',
                  'raw_archive_probe_profile.py','raw_archive_probe_control.py',
                  'trial_cloud_profile.py','trial_cloud_control.py','trial_history_reader.py',

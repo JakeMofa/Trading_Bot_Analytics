@@ -102,7 +102,8 @@ def _reader(context,anchor):
 
 def _compose(actions,context,budget,anchor,args,*,archive=False,reader=True,boundary_origin=None):
     folder=context.source/'deploy/preprod'
-    files=['compose.yaml','runtime.compose.yaml','runtime.live.compose.yaml']
+    memory=actions._memory_profile()
+    files=['runtime.live.compose.yaml']
     if boundary_origin:
         files.append('runtime.live-boundary.compose.yaml')
         if boundary_origin==DISPLAY_ORIGIN:
@@ -117,11 +118,15 @@ def _compose(actions,context,budget,anchor,args,*,archive=False,reader=True,boun
     if not boundary_origin:
         files.append(overlay(archive))
     command=['docker','compose','--env-file','/dev/null','--project-name',PROJECT,'--project-directory',str(folder)]
-    for name in files:command+=['-f',str(folder/name)]
+    paths=[folder/'compose.yaml', folder/'runtime.compose.yaml',
+           *actions._memory_files(context,profile=memory), *(folder/name for name in files)]
+    for path in paths:command+=['-f',str(path)]
     env=actions._environment(context.image)
     env.update(cycle_environment(anchor,boundary_origin or TRIAL_ORIGIN))
-    return budget.run([*command,'--profile','migration','--profile',profile_name(archive),*args],
+    result=budget.run([*command,'--profile','migration','--profile',profile_name(archive),*args],
                       cwd=context.source,env=env,timeout=30)
+    memory.assert_unchanged()
+    return result
 
 
 def preflight(installed,budget,*,archive=False):
@@ -152,7 +157,8 @@ def preflight(installed,budget,*,archive=False):
     child=actions._json(_compose(actions,context,budget,anchor,['config','--format','json'],
                                  archive=archive,boundary_origin=boundary_origin))
     validate_profile(base,cfg,child,context.source,context.image,anchor,archive=archive,
-                     trial_reader=not boundary_origin,boundary_origin=boundary_origin)
+                     trial_reader=not boundary_origin,boundary_origin=boundary_origin,
+                     postgres_memory_bytes=actions._memory_profile().memory_bytes)
     return context,actions,anchor,proof,base,origin
 
 
@@ -225,7 +231,8 @@ def require_ready(context,anchor,budget,*,boundary_origin=None):
         _require_stopped(ARCHIVE_STATE)
     else:
         proof=writer_proof(context,anchor);_reader(context,anchor)
-    base=LinuxActions()._json(LinuxActions()._compose(context,budget,['config','--format','json']))
+    actions=LinuxActions()
+    base=actions._json(actions._compose(context,budget,['config','--format','json']))
     workers=((False,SYNC_STATE),) if boundary_origin else ((False,SYNC_STATE),(True,ARCHIVE_STATE))
     for archive,path in workers:
         owner=json.loads(_secure_file(path)[0])

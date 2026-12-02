@@ -20,9 +20,9 @@ CLOUD_FILES = {
 EGRESS = 'raw_archive_probe_egress'
 
 
-def validate_raw_archive_profile(base: dict, live: dict, probe: dict, source, image):
-    validate_config(base, source, image)
-    validate_live_profile(base, live, source, image)
+def validate_raw_archive_profile(base: dict, live: dict, probe: dict, source, image, *, postgres_memory_bytes=512*1024**2):
+    validate_config(base, source, image, postgres_memory_bytes=postgres_memory_bytes)
+    validate_live_profile(base, live, source, image, postgres_memory_bytes=postgres_memory_bytes)
     require(set(probe.get('networks', {})) == set(live['networks']) | {EGRESS},
             'unexpected_raw_archive_network')
     network = probe['networks'][EGRESS]

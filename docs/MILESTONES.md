@@ -1,3 +1,29 @@
+## December 1 — Dashboard restored; Benchmark memory profile candidate
+
+- [x] Actual VM check: installed `.14`, same PostgreSQL process/container,
+  all five services running, no OOM/restarts. Live profile remains restored/OFF.
+- [x] Restore the loopback-only SSH tunnel and verify the visible dashboard.
+- [x] Query 500 saved generated predictions: HTTP 200, 0.464 s, 186,462 bytes.
+  This is not a real-market query during collection.
+- [x] Implement exact named 1 GiB profile, default 512 MiB, full live/archive
+  Compose propagation and sanitized resource receipts.
+- [x] Implement OFF-only guarded migration; no quota change, PostgreSQL
+  recreation, automatic rollback, collector ON or production action performed.
+- [x] Pass local controller discovery: 394 tests, 29 expected environment skips,
+  zero failures; all 59 CI-control unit tests passed. This is not native host acceptance.
+- [ ] Pass full exact-source qualification and the new isolated native-CI phase.
+  An earlier PR-merge native case passed the actual 1 GiB comparison. The push
+  case's identity failure is diagnosed below; exact-source requalification remains.
+- [x] Identify the native memory comparison's false replacement assertion:
+  same container/process/configuration and identical complete mounts, different
+  mount list order. Canonical full-record comparisons preserve every field and
+  duplicate count; changed-mount regressions pass. Controller discovery now
+  passes 403 tests with 29 expected skips. Linux/actual-host acceptance is pending.
+- [ ] Capture fresh preservation proofs and measure the actual Benchmark
+  recovery before normal successor CD and live 500-row acceptance.
+
+[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-1-2026--dashboard-restored-memory-profile-in-qualification).
+
 ## November 28 — Benchmark .14 stopped; sustained acceptance failed
 
 - [x] Capture actual `ownership.timeout` diagnostic at 14:30:04.056 UTC /

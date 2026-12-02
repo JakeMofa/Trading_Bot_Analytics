@@ -51,11 +51,16 @@ def _compose(actions, context, budget, files, args, timeout, *, profile="raw_arc
     command = ['docker', 'compose', '--env-file', '/dev/null',
                '--project-name', PROJECT,
                '--project-directory', str(folder)]
-    for name in ('compose.yaml', 'runtime.compose.yaml', *files):
-        command += ['-f', str(folder / name)]
-    return budget.run([*command, '--profile', 'migration', '--profile',
+    memory = actions._memory_profile()
+    paths = [folder / 'compose.yaml', folder / 'runtime.compose.yaml',
+             *actions._memory_files(context, profile=memory), *(folder / name for name in files)]
+    for path in paths:
+        command += ['-f', str(path)]
+    result = budget.run([*command, '--profile', 'migration', '--profile',
                        profile, *args], cwd=context.source,
                       env=actions._environment(context.image), timeout=timeout)
+    memory.assert_unchanged()
+    return result
 
 
 def preflight(installed: Path, budget: Budget):
@@ -75,7 +80,8 @@ def preflight(installed: Path, budget: Budget):
     probe = actions._json(_compose(actions, context, budget,
         ('runtime.live.compose.yaml', 'runtime.raw-archive-probe.compose.yaml'),
         ['config', '--format', 'json'], 15))
-    validate_raw_archive_profile(base, live, probe, context.source, context.image)
+    validate_raw_archive_profile(base, live, probe, context.source, context.image,
+                                 postgres_memory_bytes=actions._memory_profile().memory_bytes)
     return context, actions, digest
 
 

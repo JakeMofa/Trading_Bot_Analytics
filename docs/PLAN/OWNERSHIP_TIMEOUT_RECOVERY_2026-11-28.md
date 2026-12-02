@@ -1,6 +1,12 @@
 # Ownership timeout: diagnosis, repair and sustained acceptance
 
-Current status: the shared-reader fix merged in #270 and `.15` was published,
+December 1 update: the actual Benchmark remains `.14` generated/OFF; the
+dashboard tunnel has been restored. A named 1 GiB memory profile and guarded
+in-place migration are implemented, with native qualification and actual
+resource/performance checks pending. No host memory limit has changed.
+Follow the [latest checkpoint](INTELLIGENCE_REBUILD_PLAN.md#december-1-2026--dashboard-restored-memory-profile-in-qualification).
+
+November 28 status: the shared-reader fix merged in #270 and `.15` was published,
 but adoption is held after a failed current-size recovery rehearsal. The old
 `.14` generated OFF profile was restored through the normal controller at
 22:00:23 UTC. No `.15` deployment or new collection occurred. See the

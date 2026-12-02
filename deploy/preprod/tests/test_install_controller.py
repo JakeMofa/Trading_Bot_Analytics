@@ -1,21 +1,38 @@
 from pathlib import Path
 import importlib.util
+import hashlib
 import json
 import sys
 import stat
 from types import SimpleNamespace
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch,Mock
 
 HERE=Path(__file__).parents[1]
 sys.path.insert(0,str(HERE))
+from controller import DeploymentHold
 def load(name):
     spec=importlib.util.spec_from_file_location(name,HERE/(name+'.py'));module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 installer=load('install_controller');builder=load('controller_bundle')
 
 
 class InstallationControls(unittest.TestCase):
+    def test_expanded_bundle_contract_still_refuses_oversized_named_code(self):
+        with tempfile.TemporaryDirectory() as folder:
+            original=Path(folder)/'original.pyz';builder.build(original)
+            with zipfile.ZipFile(original) as source:
+                files={name:source.read(name) for name in source.namelist()}
+            files['controller.py']=b'x'*(288*1024+1)
+            oversized=Path(folder)/'oversized.pyz'
+            with zipfile.ZipFile(oversized,'w',compression=zipfile.ZIP_DEFLATED) as target:
+                for name,raw in files.items():target.writestr(name,raw)
+            self.assertLess(oversized.stat().st_size,256*1024)
+            digest=hashlib.sha256(oversized.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(DeploymentHold,'bundle_expanded_bound'):
+                installer.checked_bundle(oversized,digest)
+
     def test_raw_archive_authority_binds_exact_sealed_generation_without_dispatch(self):
         active={'state':'ready_off','environment':'preprod','instance':'tradebot-preprod-01',
                 'source_sha':'a'*40,'artifact_sha256':'b'*64,

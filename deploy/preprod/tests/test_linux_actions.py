@@ -778,7 +778,7 @@ class ActionTests(unittest.TestCase):
                 self.actions.smoke(self.context,self.budget)
 
     def test_smoke_proves_api_only_restart_freshness_and_ack_anchor(self):
-        self.actions.migrated=True;self.actions.pg_id=CID
+        self.actions.migrated=True;self.actions.pg_id=CID;self.actions.pg_volume=a.PG_VOLUME
         acceptance={'status':'pass','scope':'generated_local_api','generated_headroom_verified':True,'origin_id':'generated-pp','collector_enabled':False,
                     'sse_connections':2,'acknowledged_events':21,'api_max_seconds':.01,
                     **dict.fromkeys(('conflict_detected','exact_decimal_roundtrip','api_ram_after_commit','dashboard_contract','bounded_chart','prediction_history'),True)}
@@ -800,7 +800,7 @@ class ActionTests(unittest.TestCase):
         self.assertFalse(any('postgres' in args or 'calculation' in args or 'lifecycle' in args for args in calls))
 
     def test_smoke_reseeds_only_expired_generated_market_and_keeps_old_anchor(self):
-        self.actions.migrated=True;self.actions.pg_id=CID
+        self.actions.migrated=True;self.actions.pg_id=CID;self.actions.pg_volume=a.PG_VOLUME
         acceptance={'status':'pass','scope':'generated_local_api','generated_headroom_verified':True,'origin_id':'generated-pp','collector_enabled':False,
                     'sse_connections':2,'acknowledged_events':21,'api_max_seconds':.01,
                     **dict.fromkeys(('conflict_detected','exact_decimal_roundtrip','api_ram_after_commit',

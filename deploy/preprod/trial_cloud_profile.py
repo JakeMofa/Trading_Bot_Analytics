@@ -57,9 +57,11 @@ def child_service(base,initial_a,*,archive=False,boundary_origin=None):
     return service
 
 
-def validate_profile(base,live,actual,source,image,initial_a,*,archive=False,trial_reader=False,boundary_origin=None):
+def validate_profile(base,live,actual,source,image,initial_a,*,archive=False,trial_reader=False,boundary_origin=None,
+                     postgres_memory_bytes=512*1024**2):
     validate_live_profile(base,live,source,image,initial_a=initial_a,
-                          trial_origin=boundary_origin or TRIAL_ORIGIN,trial_reader=trial_reader)
+                          trial_origin=boundary_origin or TRIAL_ORIGIN,trial_reader=trial_reader,
+                          postgres_memory_bytes=postgres_memory_bytes)
     expected=deepcopy(live)
     files=boundary_files(boundary_origin) if boundary_origin else WRITER_AUTH if archive else WRITER_SQL
     for name,path in {**files,'probe_local_dsn':LOCAL_STAGED}.items():

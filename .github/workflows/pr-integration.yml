@@ -20,12 +20,31 @@ jobs:
           persist-credentials: false
       - id: compare
         env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_COVERED: ${{ github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'codex/') || github.head_ref == 'main' || github.head_ref == 'preprod') }}
         run: |
+          set -euo pipefail
           required=true
           if [[ "$PUSH_COVERED" == true && "$(git rev-parse HEAD^{tree})" == "$(git rev-parse "${HEAD_SHA}^{tree}")" ]]; then
-            required=false
+            # The merge verifier polls this listing. If GitHub omits the push,
+            # exercise the merge commit through the complete integration suite.
+            if gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/python-tests.yml/runs" \
+                -f event=push -f head_sha="$HEAD_SHA" -f branch="$BRANCH" |
+              jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$HEAD_SHA" --arg branch "$BRANCH" '
+                .workflow_runs | select(type == "array" and length > 0) | max_by(.id) |
+                (.id | type == "number" and . > 0) and
+                .path == ".github/workflows/python-tests.yml" and .event == "push" and
+                .repository.full_name == $repo and .head_repository.full_name == $repo and
+                .head_sha == $sha and .head_branch == $branch and
+                (.status as $status | ["queued","requested","waiting","pending","in_progress","completed"] | index($status) != null) and
+                (if .status == "completed" then
+                   (.conclusion as $result | ["success","failure","cancelled","timed_out","action_required","neutral","skipped","stale","startup_failure"] | index($result) != null)
+                 else .conclusion == null end)
+              ' >/dev/null; then
+              required=false
+            fi
           fi
           echo "required=$required" >> "$GITHUB_OUTPUT"
   integration:
@@ -50,12 +69,12 @@ jobs:
       - name: Require successful integration or exact branch push
         run: |
           set -euo pipefail
-          [[ "$COMPARED" == success ]]
+          [[ "$COMPARED" == success ]] || exit 1
           if [[ "$REQUIRED" == true ]]; then
             [[ "$INTEGRATION" == success ]]
             exit
           fi
-          [[ "$REQUIRED" == false && "$INTEGRATION" == skipped ]]
+          [[ "$REQUIRED" == false && "$INTEGRATION" == skipped ]] || exit 1
           while true; do
             run=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/python-tests.yml/runs" \
               -f event=push -f head_sha="$SHA" -f branch="$BRANCH" \

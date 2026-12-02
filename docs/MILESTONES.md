@@ -1896,3 +1896,7 @@ Run 46815172901 timed out rendering a probe configuration on Ubuntu after 5.285s
 Allow each of the two test-only probe renderers 15s. Preserve process-group
 cleanup, fail-on-error, the overall job timeout and all live controller budgets.
 Apply the successful-push prerequisite to the preprod workflow copies as well.
+
+### December 1 — Merge and qualification controls
+
+Identical PR trees require the exact branch push to pass. Changed merge trees require successful integration. A superseded automatic environment report records both SHAs as SKIPPED. Manual qualification and deployment still require the current revision.

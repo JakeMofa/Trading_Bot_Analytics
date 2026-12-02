@@ -2304,3 +2304,9 @@ Collection remains OFF; retained A/B and all20 older generations remain intact.
  kernel0 readback, then fresh custody/maintenance proofs. Never weaken guard.
 
 No OFF/leave, restart, controller installation or data mutation has occurred.
+
+- [x] Actual same-value quota reconciliation20:07:43UTC passed in3.510s with
+ exactly one Docker update. Stock kernel swap.max/current0, same original PG
+ identity/1GiB/1CPU and all other bindings unchanged; no container restart.
+- [ ] Post-fix full preservation capture (running), separate successor attempt
+ chain, actual recovery/restoration, controller adoption/CD and live acceptance.

@@ -14,6 +14,15 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Quota reconciliation20:07UTC: PASS.** One reviewed same-value Docker
+update restored actual kernel swap allowance0 on original PostgreSQL PID8976
+and cgroup. RAM remains1GiB and CPU1; all application/worker identities,
+held intent and global writer-OFF state match. No container restarted.
+The original refused OFF attempt remains immutable. A fresh publication-bound
+full capture is running after this correction; maintenance must use a distinct
+reviewed successor chain, then actual recovery/restoration and accepted CD.
+This correction does not establish the cause of earlier renewal409.
+
 **Maintenance checkpoint19:58UTC:** the reviewed preleave guard refused
 before sending OFF. PostgreSQL retains the same container/PID and Docker
 Memory/MemorySwap=1GiB, but actual Linux memory.swap.max is`max` rather than

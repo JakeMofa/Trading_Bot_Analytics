@@ -158,3 +158,15 @@ quota reconciliation for current1GiB/B16, with same identities, global OFF,
 zero pending, fresh complete custody proof, one-use attempt and literal kernel0
 readback. No PostgreSQL recreation, new authority or memory-limit increase.
 The older512MiB/epoch11 helper is inapplicable. Reconciliation has not run.
+
+## Same-value reconciliation at20:07UTC — PASS
+
+One reviewed Docker update reapplied Memory=MemorySwap=1073741824 to the
+original PostgreSQL CID. Stock kernel verification now proves swap.max0,
+swap.current0, same boot/PID8976/birth9304422/cgroup inode17275, RAM1GiB and
+CPU1. All physical/journal/profile/intent/worker hashes stayed equal.
+Actual operation3.510s, exactly one update; no restart, authority or data change.
+The source programme and seven offline tests were independently reviewed.
+The original failed OFF receipt is retained. A new full publication-bound
+capture started after successful reconciliation; new maintenance chain and
+actual recovery/restoration are still required before controller installation.

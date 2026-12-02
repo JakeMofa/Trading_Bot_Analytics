@@ -2096,3 +2096,19 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   deletion authority; old A/B stay intact. UI work remains separate.
 
 [Evidence](PLAN/evidence/benchmark-renewal-stop-2026-12-02.json).
+
+
+### December2 — Restore existing watch while fixes stay separate
+
+- [x] Preserve stop evidence and acknowledge the recorded failure via the
+  established private OFF control. Refresh production OFF independently.
+- [x] Resume original.17 on the same B/epoch15 at14:44:11UTC; no deployment,
+  migration, collector container restart or retained deletion. Roughly17minutes
+  were not collected; do not claim the gap was backfilled.
+- [x] At14:47:10UTC verify process ON, lease renewed through14:48:59,
+  fresh saved WS quote,1646session quotes saved/1296archived (cached count),
+  same B. Coinbase provider freshness still requires investigation.
+- [ ] Qualify narrow renewal409 retry, automatic recovery policy and live
+  adoption separately; never turn intentional OFF or source pause back ON.
+
+[Recovery evidence](PLAN/evidence/benchmark-existing-watch-recovery-2026-12-02.json).

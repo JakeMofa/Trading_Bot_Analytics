@@ -31,6 +31,10 @@ See the [latest master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#latest-oper
 
 ## December 1 — Earlier memory-profile candidate checkpoint
 
+- [x] Implement a 300-second recovery allowance for the 4 GB Benchmark and verify it through the installed controller identity, deployment receipt and transition journal. The earlier rehearsal used 148.852 of 180 seconds. Its separate readiness failure remains recorded. [Deployment and recovery deadlines](../deploy/preprod/BENCHMARK_WATCH.md#deployment-and-recovery-deadlines)
+- [ ] Qualify the new controller and matching deployment controls, then measure recovery and restoration against the current retained data.
+
+
 - [x] Actual VM check: installed `.14`, same PostgreSQL process/container,
   all five services running, no OOM/restarts. Live profile remains restored/OFF.
 - [x] Restore the loopback-only SSH tunnel and verify the visible dashboard.

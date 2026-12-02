@@ -54,6 +54,18 @@ def require(condition, code):
         raise DeploymentHold(code)
 
 
+def recovery_seconds(instance):
+    require(instance in PP_INSTANCES, 'wrong_target')
+    return 300 if instance == BENCHMARK_INSTANCE else 180
+
+
+def deployment_budget_fields(instance):
+    if instance != BENCHMARK_INSTANCE:
+        return {}
+    return {'deployment_budget': {'work_seconds': 600, 'recovery_seconds': recovery_seconds(instance),
+                                  'transport_seconds': 930}}
+
+
 def _instant(value):
     result = datetime.fromisoformat(value)
     require(result.tzinfo is not None, 'authority_timezone_required')
@@ -384,7 +396,7 @@ class Controller:
         self.binding,self.authority=binding,authority
         self.controller_path,self.staging_root=Path(controller_path),Path(staging_root)
         self.expected_uid,self.clock,self.wall_clock=expected_uid,clock,wall_clock
-        require(0<work_seconds<=600,'invalid_work_budget')
+        require(0<work_seconds<=600 and (binding.hostname!=BENCHMARK_INSTANCE or work_seconds==600),'invalid_work_budget')
         self.work_seconds=work_seconds
 
     @staticmethod
@@ -393,7 +405,7 @@ class Controller:
         temporary=context.staging/'controller-journal.tmp'
         descriptor=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
         with os.fdopen(descriptor,'w') as stream:
-            json.dump({**context.request.bindings(),**state},stream,sort_keys=True)
+            json.dump({**context.request.bindings(),**state,**deployment_budget_fields(context.request.instance)},stream,sort_keys=True)
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary,destination)
@@ -409,6 +421,7 @@ class Controller:
             request.validate()
             self.binding.validate()
             require(request.instance == self.binding.hostname, 'wrong_host_binding')
+            result.update(deployment_budget_fields(self.binding.hostname))
             content,_=_secure_file(self.controller_path,self.expected_uid,private=False)
             require(hashlib.sha256(content).hexdigest()==request.controller_sha256,'controller_digest_mismatch')
             self.authority.validate(request,self.wall_clock())
@@ -456,7 +469,7 @@ class Controller:
         except Exception as error:
             result.update(reason=str(error) if isinstance(error,DeploymentHold) else 'controller_action_failed',failed_stage=stage)
             if mutation_started and context:
-                recovery_budget=Budget(180,self.clock)
+                recovery_budget=Budget(recovery_seconds(self.binding.hostname),self.clock)
                 try:
                     recovered=actions.recover(replace(context,failed_stage=stage),recovery_budget)
                     recovery_budget.timeout()

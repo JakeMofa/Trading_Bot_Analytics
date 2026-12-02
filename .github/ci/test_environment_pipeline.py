@@ -63,6 +63,7 @@ class EnvironmentTests(unittest.TestCase):
     def test_postgres_memory_profile_is_sanitized_and_host_bound(self):
         proof=accepted()
         proof['instance']=p.TARGETS[p.BENCHMARK]
+        proof['deployment_budget'] = p.BENCHMARK_BUDGET.copy()
         profile={'profile_id':'benchmark-pg-1g-v1','memory_bytes':1024**3,
                  'memory_swap_bytes':1024**3,'postgres_id':'d'*64,
                  'postgres_volume':'tradebot_pp_pgdata','receipt_sha256':'e'*64}
@@ -75,6 +76,7 @@ class EnvironmentTests(unittest.TestCase):
             bad={**proof,'postgres_memory_profile':{**profile,key:value}}
             with self.subTest(key=key),self.assertRaises(p.PipelineHold):
                 p.validate_result(bad,p.BENCHMARK,SHA,DIGEST)
+        del proof['deployment_budget']
         proof['instance']=p.TARGETS['preprod']
         with self.assertRaises(p.PipelineHold):p.validate_result(proof,'preprod',SHA,DIGEST)
 
@@ -186,6 +188,58 @@ class EnvironmentTests(unittest.TestCase):
                         {'PP_DEPLOY_KEY': 'old', 'PP_DEPLOY_KNOWN_HOSTS': 'old'})
         with self.assertRaisesRegex(p.PipelineHold, 'controller result mismatch'):
             p.validate_result(accepted(), p.BENCHMARK, SHA, DIGEST)
+
+    def test_benchmark_rejects_mixed_budgets_before_ssh_upload(self):
+        benchmark = p.TARGETS[p.BENCHMARK]
+        limits = {'work_seconds': 600, 'recovery_seconds': 300, 'transport_seconds': 930}
+        env = {'PP_BENCHMARK_HOST': '192.0.2.7', 'PP_BENCHMARK_CONTROLLER_SHA256': DIGEST,
+               'PP_BENCHMARK_DEPLOY_KEY': 'fixture', 'PP_BENCHMARK_DEPLOY_KNOWN_HOSTS': 'fixture'}
+        profile = p.target_profile(p.BENCHMARK, '.github/deploy/targets.json', env)
+        result = {**accepted(), 'instance': benchmark, 'deployment_budget': limits}
+        identity = {'gate': 'IDENTITY_PASS', 'environment': 'preprod', 'instance': benchmark,
+                    'controller_sha256': DIGEST, 'runtime_qualified': False, 'database_changed': False}
+        with tempfile.TemporaryDirectory() as directory:
+            bundle = Path(directory) / 'source'
+            bundle.write_bytes(b'fixture')
+            with patch.object(p, 'bounded_process', return_value=subprocess.CompletedProcess(
+                    [], 0, json.dumps(result).encode(), b'')) as send:
+                for value in [None, {**limits, 'recovery_seconds': 180}, {**limits, 'transport_seconds': 810},
+                              {**limits, 'extra': 1}, {**limits, 'work_seconds': 600.0}]:
+                    response = identity if value is None else {**identity, 'deployment_budget': value}
+                    with self.subTest(value=value), patch.object(p.subprocess, 'run', return_value=
+                            subprocess.CompletedProcess([], 0, json.dumps(response).encode(), b'')):
+                        with self.assertRaisesRegex(p.PipelineHold, 'identity response mismatch'):
+                            p.transport(profile, p.BENCHMARK, SHA, DIGEST, bundle, env)
+                        with self.assertRaisesRegex(p.PipelineHold, 'deployment budget mismatch'):
+                            p.validate_result({**result, 'deployment_budget': value}, p.BENCHMARK, SHA, DIGEST)
+                send.assert_not_called()
+                with patch.object(p.subprocess, 'run', return_value=subprocess.CompletedProcess(
+                        [], 0, json.dumps({**identity, 'deployment_budget': limits}).encode(), b'')):
+                    actual = p.transport(profile, p.BENCHMARK, SHA, DIGEST, bundle, env)
+                self.assertEqual(actual['deployment_budget'], limits)
+                self.assertEqual(send.call_args.args[-1], 930)
+                for timeout in (810, 930.0):
+                    with self.subTest(timeout=timeout), self.assertRaisesRegex(p.PipelineHold, 'transport budget mismatch'):
+                        p.transport({**profile, 'timeout_seconds': timeout}, p.BENCHMARK, SHA, DIGEST, bundle, env)
+        with self.assertRaises(p.PipelineHold):
+            p.validate_result({**accepted(), 'deployment_budget': limits}, 'preprod', SHA, DIGEST)
+        workflow = Path('.github/workflows/cd-pp-benchmark.yml').read_text().split('  deploy:', 1)[1]
+        self.assertIn('    timeout-minutes: 18\n', workflow)
+
+    def test_benchmark_blocked_recovery_receipt_requires_matching_budget(self):
+        limits = {'work_seconds': 600, 'recovery_seconds': 300, 'transport_seconds': 930}
+        report = {**accepted(), 'gate': 'BLOCKED', 'instance': p.TARGETS[p.BENCHMARK],
+                  'reason': 'deadline_exceeded', 'failed_stage': 'migrate',
+                  'recovery': {'strategy': 'stop_candidate_keep_database'}}
+        def diagnostic(fields):
+            return p.blocked_controller_diagnostic(json.dumps({**report, **fields}).encode(),
+                                                   p.BENCHMARK, SHA, DIGEST)
+        for fields in ({}, {'deployment_budget': {**limits, 'recovery_seconds': 180}}):
+            self.assertEqual(diagnostic(fields)['reason'], 'controller_report_unavailable')
+        self.assertEqual(diagnostic({'deployment_budget': limits})['deployment_budget'], limits)
+        mixed = {**report, 'instance': p.TARGETS['preprod'], 'deployment_budget': limits}
+        legacy = p.blocked_controller_diagnostic(json.dumps(mixed).encode(), 'preprod', SHA, DIGEST)
+        self.assertEqual(legacy['reason'], 'controller_report_unavailable')
 
     def test_qualified_pp_profile_matches_installed_controller_and_actual_host_evidence(self):
         targets=json.loads(Path('.github/deploy/targets.json').read_text())

@@ -25,6 +25,7 @@ SHA = re.compile(r'[0-9a-f]{40}')
 DIGEST = re.compile(r'[0-9a-f]{64}')
 TARGETS = {'preprod': 'tradebot-preprod-01', 'production': 'tradebot-analytics-01'}
 BENCHMARK = 'pp-benchmark'
+BENCHMARK_BUDGET = {'work_seconds': 600, 'recovery_seconds': 300, 'transport_seconds': 930}
 TARGETS[BENCHMARK] = 'tradebot-preprod-benchmark-4gb'
 WORKFLOWS = {'preprod': 'cd-pp.yml', 'production': 'cd-prod.yml'}
 DEPLOY_KEYS = {'preprod': 'PP', 'production': 'PROD', BENCHMARK: 'PP_BENCHMARK'}
@@ -274,7 +275,7 @@ def target_profile(role, path, env=None):
         require(host not in {target.get('host') for target in old_targets.values()},
                 'benchmark host must differ from existing deployment hosts')
         return dict(instance=TARGETS[role], user='tradebot-preprod-deploy',
-                    host=host, timeout_seconds=810, controller_sha256=digest)
+                    host=host, timeout_seconds=BENCHMARK_BUDGET['transport_seconds'], controller_sha256=digest)
     profile = json.loads(Path(path).read_text())[role]
     require(profile.get('instance') == TARGETS[role] and profile.get('region') == 'us-east-2',
             'target identity mismatch')
@@ -356,6 +357,11 @@ def preprod_proof(api, run_id, sha, artifact_digest, policy_digest):
     return proof
 
 
+def matches_benchmark_budget(value):
+    return (value == BENCHMARK_BUDGET and isinstance(value, dict)
+            and all(type(number) is int for number in value.values()))
+
+
 def validate_result(result, role, sha, digest):
     require(result.get('gate') == 'PASS' and result.get('environment') == runtime_environment(role)
             and result.get('instance') == TARGETS[role] and result.get('source_sha') == sha
@@ -376,6 +382,11 @@ def validate_result(result, role, sha, digest):
     if role != 'production':
         safe.update({'live_collector_enabled', 'production_data_mounted', 'acceptance_scope', 'runtime_image_id'})
     validated={**{key: result[key] for key in safe}, 'environment': role}
+    if role == BENCHMARK:
+        require(matches_benchmark_budget(result.get('deployment_budget')), 'benchmark deployment budget mismatch')
+        validated['deployment_budget'] = BENCHMARK_BUDGET.copy()
+    else:
+        require('deployment_budget' not in result, 'unexpected benchmark deployment budget')
     if 'postgres_memory_profile' in result:
         sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'deploy/preprod'))
         from benchmark_pg_memory import validate_public_evidence
@@ -427,6 +438,12 @@ def blocked_controller_diagnostic(raw, role, sha, digest):
     stage = report.get('failed_stage')
     if type(stage) is str and stage in CONTROLLER_STAGES:
         safe['stage'] = stage
+    if role != BENCHMARK and 'deployment_budget' in report:
+        return generic
+    if role == BENCHMARK and ('deployment_budget' in report or (bound and 'recovery' in report)):
+        if not matches_benchmark_budget(report.get('deployment_budget')):
+            return generic
+        safe['deployment_budget'] = BENCHMARK_BUDGET.copy()
     recovery = report.get('recovery')
     if isinstance(recovery, dict):
         code = recovery.get('strategy', recovery.get('status'))
@@ -437,6 +454,10 @@ def blocked_controller_diagnostic(raw, role, sha, digest):
 
 def transport(profile, role, sha, digest, bundle, env):
     # No fallback to repository production credentials or the operator's human key.
+    if role == BENCHMARK:
+        timeout = profile.get('timeout_seconds')
+        require(type(timeout) is int and timeout == BENCHMARK_BUDGET['transport_seconds'],
+                'benchmark transport budget mismatch')
     prefix = DEPLOY_KEYS[role]
     key = env.get(prefix + '_DEPLOY_KEY', '')
     known = env.get(prefix + '_DEPLOY_KNOWN_HOSTS', '')
@@ -459,10 +480,12 @@ def transport(profile, role, sha, digest, bundle, env):
                 input=b'', capture_output=True, timeout=20, check=False,
             )
             require(proof.returncode == 0 and len(proof.stdout) <= 4096, 'benchmark identity check failed')
-            require(json.loads(proof.stdout) == {
+            identity = json.loads(proof.stdout)
+            require(isinstance(identity, dict) and matches_benchmark_budget(identity.get('deployment_budget'))
+                    and identity == {
                 'gate': 'IDENTITY_PASS', 'environment': 'preprod',
                 'instance': profile['instance'], 'controller_sha256': profile['controller_sha256'],
-                'runtime_qualified': False, 'database_changed': False,
+                'runtime_qualified': False, 'database_changed': False, 'deployment_budget': BENCHMARK_BUDGET,
             }, 'benchmark identity response mismatch')
         command.append('deploy-v1 ' + remote + ' ' + sha + ' ' + digest + ' ' + profile['controller_sha256'])
         with bundle.open('rb') as source:

@@ -6,6 +6,12 @@ collector maintains one PostgreSQL session identity across lease renewals and
 market rollovers. The separate structured worker writes and verifies history
 in Supabase. Raw events remain in the local generation.
 
+## Deployment and recovery deadlines
+
+On the 4 GB Benchmark, the qualified controller has 600 seconds for deployment work and a fresh 300 seconds for one recovery attempt after a mutation. Live-profile entry uses the same limits. A standalone return to the generated profile has 300 seconds. Benchmark CD verifies both the installed controller digest and its exact `deployment_budget` during the identity handshake, before sending the package. Its SSH command has 930 seconds and its deploy job has 18 minutes. Use controls containing the same profile as the installed controller. Private operator transports must allow 930 seconds for entry including fallback, or 330 seconds for leave alone.
+
+At the December 1 rehearsal size, the two-pass preservation check took 148.852 seconds of the then-configured 180. That receipt and the separate operator-route startup failure measure the previous controller. To accept a new controller, record its actual source, digest, configured limits, elapsed recovery and readiness results, both complete inventories and preservation of A and all retained generations. A deployment PASS records the configured policy. A real recovery observation is required to measure elapsed recovery. The SQL statement ceiling stays 19 seconds, the temporary file limit stays 64 MiB, and live ownership checks keep their two-second deadline.
+
 ## Starting and stopping
 
 Complete generated Benchmark CD first. Prepare the origin in the live profile

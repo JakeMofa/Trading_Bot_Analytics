@@ -82,6 +82,7 @@ except (DeploymentHold,OSError,ValueError) as error:
                       'postgres_memory_receipt_changed', 'postgres_memory_receipt_invalid',
                       'postgres_memory_wrong_host', 'postgres_memory_profile_changed',
                       'postgres_memory_evidence_invalid',
+                      'invalid_container_mount_evidence',
                       'pp_filesystem_database_identity',
                       'pp_filesystem_volume_binding',
                       'pp_filesystem_source_binding',

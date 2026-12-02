@@ -30,6 +30,28 @@ SSD, an OOM, or the cause of the earlier renewal409.
 
 [Measured failure and offline repair](evidence/benchmark-raw-inventory-sort-2026-12-02.json).
 
+**Measured combined result,17:30UTC: HOLD.** The first complete eleven-table
+inventory matched the previous exact digest in166.452s (raw25.994s, full
+outbox136.225s). The second raw scan completed26.692s, but its outbox scan
+reached the existing deadline. The22-generation post-catalog and restoration
+were not reached. Local outbox fixture gains did not carry over: the real
+outbox phase was only2.81% shorter across single passes; this is not a causal
+speedup proof. Do not deploy from this partial result.
+A bounded3-page actual profile then showed the proposed outbox serializer
+slower on all three sampled pages, with identical hashes. It is excluded from
+the release; retain the original native full-row serializer. The raw-sort fix
+and coordinated budget candidate remain.
+[Outbox profile](evidence/benchmark-outbox-page-profile-2026-12-02.json).
+Exact combined sourceCI46933213944 passed all7jobs for0bf543a1. GitHub still
+has not reported the required merge-candidate integration check after one
+normal reopen; the check remains required. Current work is a bounded outbox
+profile and a coherent recovery-budget proposal, with no live limit change.
+[Detailed plan and ownership](BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).
+[GitHub’s active Actions/Webhooks incident](https://www.githubstatus.com/incidents/121bhnw0ptrb),
+reported16:26UTC and updated17:02UTC, says workflows may be delayed or fail
+to start. This is consistent with the missing integration event; it does not
+prove the cause of this specific run. Preserve checks while GitHub mitigates.
+
 - [x] Preserve old A/B, all20 historical generations, failure evidence and the
   existing ownership, readback and resource guards. No new authority to delete.
 - [x] Fix CI evidence creation before checkout;#299 merged to trusted main.
@@ -1933,6 +1955,7 @@ outbox samples, then verify ACK rate during an archive workload.
 ## Plan map by workstream
 
 - [Benchmark collection recovery and growth checks](#december-2-2026--collection-recovery-and-inventory-growth).
+- [Measured Benchmark recovery policy and parallel acceptance plan](BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).
 
 Each smaller plan has a direct link here. When adding a plan or handoff under
 `docs/PLAN/`, add its link to the corresponding workstream and record any

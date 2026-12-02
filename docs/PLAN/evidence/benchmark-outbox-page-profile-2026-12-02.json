@@ -1,0 +1,120 @@
+{
+  "receipt_sha256": "76eb4efe108a54b6350db748f75b9d138ce52c13c84d3ffdc54c78c62cba9582",
+  "accepted": true,
+  "elapsed_seconds": 7.685919,
+  "fast_serializer_selected": true,
+  "scalar_roundtrip_seconds": [
+    0.001725,
+    0.001041,
+    0.000862
+  ],
+  "track_io_timing": false,
+  "buckets": [
+    {
+      "lo": 512000,
+      "hi": 513023,
+      "rows": 1023,
+      "page_hash": "aea360a40509b8a1f754a81335f0db466b941efaaa16ee05fa1c775f74f6ca72",
+      "payload_json_bytes": 6339389,
+      "variants": {
+        "native": {
+          "median_client_SQL_fetch_decode_ms": 180.094,
+          "median_independent_server_SQL_ms": 140.233,
+          "root_shared_reads": [
+            0,
+            0
+          ],
+          "root_temp_reads": [
+            0,
+            0
+          ]
+        },
+        "candidate": {
+          "median_client_SQL_fetch_decode_ms": 189.097,
+          "median_independent_server_SQL_ms": 271.684,
+          "root_shared_reads": [
+            0,
+            0
+          ],
+          "root_temp_reads": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "lo": 1024000,
+      "hi": 1025023,
+      "rows": 1023,
+      "page_hash": "bb8f2d7ad5a38373ec9a81b7ce296010077125f68974dad6d36055cd4e70313e",
+      "payload_json_bytes": 4076056,
+      "variants": {
+        "native": {
+          "median_client_SQL_fetch_decode_ms": 100.937,
+          "median_independent_server_SQL_ms": 86.383,
+          "root_shared_reads": [
+            0,
+            0
+          ],
+          "root_temp_reads": [
+            0,
+            0
+          ]
+        },
+        "candidate": {
+          "median_client_SQL_fetch_decode_ms": 183.691,
+          "median_independent_server_SQL_ms": 140.059,
+          "root_shared_reads": [
+            0,
+            0
+          ],
+          "root_temp_reads": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "lo": 1304576,
+      "hi": 1305599,
+      "rows": 1023,
+      "page_hash": "76914382b72a641f9f0e586efb9963db7c04be67549bde8bd106394685ee7de0",
+      "payload_json_bytes": 3555419,
+      "variants": {
+        "native": {
+          "median_client_SQL_fetch_decode_ms": 65.396,
+          "median_independent_server_SQL_ms": 51.722,
+          "root_shared_reads": [
+            0,
+            0
+          ],
+          "root_temp_reads": [
+            0,
+            0
+          ]
+        },
+        "candidate": {
+          "median_client_SQL_fetch_decode_ms": 89.392,
+          "median_independent_server_SQL_ms": 81.269,
+          "root_shared_reads": [
+            0,
+            0
+          ],
+          "root_temp_reads": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "decision": "Keep existing native complete-row serializer; candidate slower on all three sampled pages",
+  "limitations": [
+    "Three fixed buckets; not a full-ledger speedup estimate",
+    "EXPLAIN independent from timed fetch; not a one-way network split",
+    "Warm plans show PostgreSQL shared-buffer hits; cold/full-ledger I/O not established"
+  ],
+  "host_mutations": false
+}

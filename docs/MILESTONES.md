@@ -2200,3 +2200,46 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   adoption, then fresh collection/three-feed/archive/dashboard acceptance.
 
 [Master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).
+
+### December2 — Combined recovery measurement remains held
+
+- [x] Exact sourceCI46933213944 passed all7 jobs for0bf543a1.
+- [x] Actual combined read-only first pass166.452s matched every prior full
+  inventory record; raw25.994s/full outbox136.225s. Second pass reached the
+  unchanged deadline in outbox after raw26.692s; no SQLSTATE reported.
+- [ ] Two complete passes, post-catalog, restoration and adoption: NOT PASSED.
+  No deployment, restart, data mutation or retained-generation deletion.
+- [ ] Finish bounded outbox profiling and review coherent recovery budget
+  across controller, transport, job and rollback. Keep existing limits until
+  separately qualified. Required GitHub integration status is also missing;
+  one normal close/reopen recorded, no repeated trigger or status bypass.
+
+[Measured checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).
+
+### December2 — Coordinate the measured deployment and recovery budgets
+
+- [x] Review normal CD's three full inventories plus ACK scan:635.581s
+  projected from measured phases before other work; current600s is insufficient.
+- [x] Build offline Benchmark-only1200s work/480s recovery/1710s transport
+  candidate. Entry uses its advertised clock; one fresh recovery is bounded.
+  Core66 focused tests passed; root independently passed36 core tests and31
+  environment-pipeline tests. Stale policies are refused, oldPP unchanged.
+- [ ] New exactCI, complete actual path timings with20% reserve, reviewed
+  publication/adoption. This policy is not installed. Post-migration stop/preserve
+  and pre-DDL restoration are separate paths; each needs its own complete proof.
+
+[Parallel recovery plan](PLAN/BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).
+
+### December2 — Reject the unproven outbox serializer on real page evidence
+
+- [x] Three fixed1023-row Benchmark buckets passed read-only profiling and
+  ABBA exact-hash comparison. The candidate was selected but slower on all
+  three pages. Keep native complete-row serialization in the release.
+- [x] Preserve the failed fullscan and positive raw-sort results separately.
+  Empty-channel roundtrips about1ms; independent warm plans had no PostgreSQL
+  shared reads. No cold-I/O or one-way network claim is supported.
+- [x] Resource/protocol regressions17/17 pass after retaining native serializer.
+- [ ] New final candidate CI and measured480s two-scan qualification; no host
+  policy, data or collector state has changed.
+
+[Actual page profile](PLAN/evidence/benchmark-outbox-page-profile-2026-12-02.json).

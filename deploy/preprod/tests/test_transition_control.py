@@ -87,7 +87,7 @@ class TransitionGateTests(unittest.TestCase):
         self.assertEqual(recovery_calls, ['leave', 'leave'])
         consume.assert_called_once()
 
-    def test_benchmark_transition_uses_one_fresh_300s_recovery_then_bounded_leave(self):
+    def test_benchmark_transition_uses_advertised_work_one_fresh_recovery_and_bounded_leave(self):
         from controller import BENCHMARK_INSTANCE, Budget
         from dataclasses import replace
         digest = hashlib.sha256(b'controller').hexdigest()
@@ -101,10 +101,10 @@ class TransitionGateTests(unittest.TestCase):
                 limits.append(budget.timeout())
                 self.mutation_started = True
             def enter(self):
-                clock[0] += 601
+                clock[0] += 1200
                 return {'gate': 'PP_LIVE_READY_OFF', 'collector_enabled': False}
             def leave(self):
-                clock[0] += 301 if len(limits) == 2 else 181
+                clock[0] += 480 if len(limits) == 2 else 479
                 return {'gate': 'PP_GENERATED_RESTORED', 'collector_enabled': False}
         def write(_path, data, **_):
             active.clear()
@@ -122,17 +122,20 @@ class TransitionGateTests(unittest.TestCase):
             outcome = gate.transition(enter, Path('/trusted/controller.pyz'))
             self.assertEqual(outcome['reason'], 'pp_live_entry_recovery_unproven')
             self.assertEqual(active['state'], 'recovery_unproven')
-            self.assertEqual(active['deployment_budget']['recovery_seconds'], 300)
+            self.assertEqual(active['deployment_budget'], dict(work_seconds=1200, recovery_seconds=480, transport_seconds=1710))
             self.assertEqual(outcome['deployment_budget'], active['deployment_budget'])
             leave = replace(enter, operation='leave')
             outcome = gate.transition(leave, Path('/trusted/controller.pyz'))
             self.assertEqual(outcome['gate'], 'PP_GENERATED_RESTORED')
             self.assertEqual(active['state'], 'generated_restored')
-            for value in (180, 300.0):
-                active['deployment_budget'] = {**active['deployment_budget'], 'recovery_seconds': value}
-                with self.subTest(value=value), self.assertRaisesRegex(DeploymentHold, 'invalid_active_transition_binding'):
+            for stale in (dict(work_seconds=600, recovery_seconds=300, transport_seconds=930),
+                          {**outcome['deployment_budget'], 'recovery_seconds': 480.0},
+                          {**outcome['deployment_budget'], 'work_seconds': 600},
+                          {**outcome['deployment_budget'], 'transport_seconds': 930}):
+                active['deployment_budget'] = stale
+                with self.subTest(profile=stale), self.assertRaisesRegex(DeploymentHold, 'invalid_active_transition_binding'):
                     gate.transition(leave, Path('/trusted/controller.pyz'))
-        self.assertEqual(limits, [600, 300, 300])
+        self.assertEqual(limits, [1200, 480, 480])
 
     def test_transition_command_has_exact_host_source_artifact_controller_and_image(self):
         command = 'transition-v1 preprod tradebot-preprod-01 enter ' + 'a'*40 + ' ' + 'b'*64 + ' ' + 'c'*64 + ' sha256:' + 'd'*64

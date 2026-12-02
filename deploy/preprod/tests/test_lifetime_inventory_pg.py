@@ -263,47 +263,6 @@ class BoundedOutboxTests(unittest.TestCase):
                 writer.execute(f'DROP SCHEMA {schema} CASCADE')
 
 
-    def test_complete_bytes_and_page_hashes_match_native_oracle(self):
-        import psycopg
-        from outbox_inventory import _row_text
-        with psycopg.connect(os.environ['TRADEBOT_TEST_HISTORY_V2_DSN']) as db:
-            db.execute("""CREATE TEMP TABLE inventory_fixture (
-                id bigint PRIMARY KEY, origin_id text NOT NULL, generation_id uuid, entity_type text,
-                entity_id text, content_hash text, payload jsonb, created_at timestamptz, acknowledged_at timestamptz)""")
-            db.execute(r"""INSERT INTO inventory_fixture SELECT i,
-                CASE WHEN i%3=1 THEN 'pp-live-pp' ELSE 'generated-pp' END,
-                CASE WHEN i%2=0 THEN md5(i::text)::uuid END,'quote',
-                E'☃ "é",\n\\' || i,md5(i::text)||md5(i::text),
-                CASE WHEN i%5=0 THEN NULL WHEN i%5=1 THEN 'null'::jsonb
-                     WHEN i%5=2 THEN '["quote\"",null,3.0001,{"漢字":true}]'::jsonb
-                     WHEN i%5=3 THEN '3.70000'::jsonb
-                     ELSE jsonb_build_object('p',i,'book',
-                         (SELECT jsonb_agg(jsonb_build_array(n,repeat('123',50))) FROM generate_series(1,32)n)) END,
-                CASE WHEN i=1 THEN 'infinity'::timestamptz ELSE '2026-10-19T22:15:04.156321Z'::timestamptz END,
-                CASE WHEN i%3=0 THEN '2026-07-11T16:21:37.000001Z'::timestamptz END
-                FROM generate_series(-1050,2160) i""")
-            def check_parity(optimized):
-                with fixture_channel(db,'inventory_fixture',[]) as ex:
-                    expr=_row_text(ex)
-                    self.assertEqual(expr != 'to_jsonb(o)::text',optimized)
-                    mismatch=db.execute("SELECT count(*) FROM inventory_fixture o WHERE convert_to("+expr+
-                        ",'UTF8') IS DISTINCT FROM convert_to(to_jsonb(o)::text,'UTF8')").fetchone()[0]
-                    self.assertEqual(mismatch,0)
-                    result=outbox_digests(ex,{'pp-live-pp','generated-pp'})
-                self.assertEqual(result,{o:db.execute(ORIGINAL_DIGEST,(o,)).fetchone()[0] for o in result})
-                return result
-            for zone in ('UTC','America/Chicago','Asia/Kathmandu'):
-                db.execute("SELECT set_config('TimeZone',%s,true)",(zone,))
-                before=check_parity(True)
-            db.execute("""UPDATE inventory_fixture SET payload='{"changed":true}',
-                       acknowledged_at=timestamptz '2026-11-28Z' WHERE id=1024""")
-            self.assertNotEqual(before,check_parity(True))
-            db.execute("ALTER TABLE inventory_fixture ADD COLUMN future text DEFAULT 'additional evidence'")
-            before=check_parity(False)
-            db.execute("UPDATE inventory_fixture SET future='changed' WHERE id=1024")
-            self.assertNotEqual(before,check_parity(False))
-
-
 @unittest.skipUnless(os.getenv('TRADEBOT_TEST_INVENTORY_CONTAINER'),
                      'isolated Linux qualification container required')
 class ContainerOutboxChannelTests(unittest.TestCase):

@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-from controller import BENCHMARK_INSTANCE, Budget, Context, DeploymentHold, HostBinding, PP_INSTANCES, Request, _secure_file, require, deployment_budget_fields, recovery_seconds
+from controller import BENCHMARK_INSTANCE, Budget, Context, DeploymentHold, HostBinding, PP_INSTANCES, Request, _secure_file, require, deployment_budget_fields, deployment_work_seconds, recovery_seconds
 from linux_actions import (BOUNDARY_ORIGIN, DISPLAY_ORIGIN, RETAINED_DISPLAY_ORIGINS, BOUNDARY_SMOKE_ORIGIN, LinuxActions, RUNTIME_SECRETS, allowed_session_seconds,
                            cycle_environment, cycle_profile_binding, live_origin, TRIAL_ORIGIN,
                            RETAINED_TRIAL_ORIGIN, RETAINED_TRIAL_ORIGINS)
@@ -276,7 +276,7 @@ def _bound_transition(request, controller_path, recovery_limit, limits):
         require_no_trial_authority_rebind()
     raw, _ = _secure_file(controller_path, private=False)
     require(hashlib.sha256(raw).hexdigest() == request.controller_sha256, 'controller_digest_mismatch')
-    budget = Budget(600 if request.operation == 'enter' else recovery_limit)
+    budget = Budget(deployment_work_seconds(request.instance) if request.operation == 'enter' else recovery_limit)
     context = _candidate(request)
     actions = _image_binding(context, budget)
     _owned_runtime(actions, context, budget)

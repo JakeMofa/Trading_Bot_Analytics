@@ -112,6 +112,34 @@ class ControllerTests(unittest.TestCase):
                 c.Controller(self.binding,c.RootAuthorization(self.authority_path,os.geteuid()),
                              self.installed,self.stage,expected_uid=os.geteuid(),work_seconds=value)
 
+    def test_benchmark_requires_exact_integer_work_profile_and_legacy_allows_reduced_ci_budget(self):
+        binding = replace(self.binding, hostname=c.BENCHMARK_INSTANCE)
+        def construct(host, seconds):
+            return c.Controller(host, None, self.installed, self.stage, work_seconds=seconds)
+        self.assertEqual(self.controller(binding).work_seconds, 1200)
+        self.assertEqual(construct(binding, 1200).work_seconds, 1200)
+        for invalid in (0, 1, 600, 1199, 1200.0, 1201, True):
+            with self.subTest(seconds=invalid), self.assertRaisesRegex(c.DeploymentHold, 'invalid_work_budget'):
+                construct(binding, invalid)
+        self.assertEqual(self.controller().work_seconds, 600)
+        self.assertEqual(construct(self.binding, 399.5).work_seconds, 399.5)
+
+    def test_benchmark_passes_after_legacy_deadline_under_advertised_work_clock(self):
+        request = replace(self.request, instance=c.BENCHMARK_INSTANCE)
+        self.permit.update(request.bindings())
+        self.write_permit()
+        clocks = []
+        class Measured(Actions):
+            def preflight(self, context, budget):
+                clocks.append(budget.timeout())
+                super().preflight(context, budget)
+        actions = Measured(clock=self.clock, advance=1199)
+        result = self.deploy(actions, request=request, binding=replace(self.binding, hostname=request.instance))
+        self.assertEqual(result['gate'], 'PASS')
+        self.assertEqual(clocks, [result['deployment_budget']['work_seconds']])
+        self.assertEqual(result['deployment_budget'], dict(work_seconds=1200, recovery_seconds=480, transport_seconds=1710))
+        self.assertNotIn('recover', actions.calls)
+
     def test_before_migration_recovery_can_preserve_prior_runtime(self):
         actions=Actions(fail='build',recovery={'strategy':'prior_runtime_unchanged',
             'database_preserved':True,'new_acknowledgements_preserved':True,'database_restored':False})
@@ -264,7 +292,7 @@ class ControllerTests(unittest.TestCase):
                 clock.now += elapsed
                 return outcome
 
-        actions = DelayedRecovery(clock=clock, advance=601)
+        actions = DelayedRecovery(clock=clock, advance=1201 if instance == c.BENCHMARK_INSTANCE else 601)
         result = self.deploy(actions, request=request, binding=replace(self.binding, hostname=instance))
         self.assertEqual(result['gate'], 'BLOCKED')
         self.assertEqual(result['reason'], 'deadline_exceeded')
@@ -273,20 +301,20 @@ class ControllerTests(unittest.TestCase):
         journal = json.loads(next(self.stage.glob('candidate-*/controller-journal.json')).read_text())
         self.assertEqual(result['recovery'], journal['recovery'])
         if instance == c.BENCHMARK_INSTANCE:
-            expected = {'work_seconds': 600, 'recovery_seconds': 300, 'transport_seconds': 930}
+            expected = {'work_seconds': 1200, 'recovery_seconds': 480, 'transport_seconds': 1710}
             self.assertEqual(result['deployment_budget'], expected)
             self.assertEqual(journal['deployment_budget'], expected)
-            self.assertEqual(actions.recovery_seconds, 300)
+            self.assertEqual(actions.recovery_seconds, 480)
         else:
             self.assertNotIn('deployment_budget', result)
             self.assertNotIn('deployment_budget', journal)
             self.assertEqual(actions.recovery_seconds, 180)
 
-    def test_benchmark_completes_181_second_recovery(self):
-        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 181, True)
+    def test_benchmark_completes_479_second_recovery(self):
+        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 479, True)
 
-    def test_benchmark_refuses_301_second_recovery(self):
-        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 301, False)
+    def test_benchmark_refuses_exhausted_480_second_recovery(self):
+        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 480, False)
 
     def test_legacy_refuses_181_second_recovery(self):
         self.check_recovery_boundary(c.INSTANCE, 181, False)

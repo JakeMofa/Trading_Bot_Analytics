@@ -1,0 +1,110 @@
+# Benchmark recovery qualification — December 2, 2026
+
+Entry point: [master checkpoint](INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).
+Live progress: [milestones](../MILESTONES.md).
+
+## Current state
+
+Collection remains OFF on retained B, epoch16. The installed .17 collector,
+.18 API and existing controller are unchanged. Preserve A, B and all20 older
+generations. No retirement or production changes are authorized by this plan.
+The renewal retry is merged in#298; deploying it remains blocked on qualified
+preservation and recovery. Its diagnostics do not establish the original409 cause.
+
+## Measured evidence
+
+- The original raw sort failedSQLSTATE53400 at the64MiB temporary-file guard.
+- Native-range repair completed one actual full eleven-table inventory and
+ 22-generation catalog in237.260s: raw54.696s, full outbox140.163s.
+- Combined compact sorting and full-row serialization completed one inventory
+ in166.452s with the same exact inventory digest: raw25.994s, outbox136.225s.
+ The second pass hit the existing aggregate deadline during outbox hashing.
+ There was no post-catalog, second complete digest or restoration receipt.
+- Normal deployment makes three full inventories plus a separate ACK digest.
+ Applying measured phases projects635.581s for those checks alone. This is an
+ estimate, not a timed normal deployment. Earlier smaller-volume CD took315s;
+ individual build, startup and smoke timings were not separately recorded.
+
+[Sanitized measurements](evidence/benchmark-raw-inventory-sort-2026-12-02.json).
+
+The follow-up3-page profile selected the fast serializer but found it slower
+on every sampled page. Its page hashes matched. Keep the original native
+full-row serializer in the release. Empty-channel roundtrips were about1ms;
+independent SQL plans returned PostgreSQL buffer hits with no shared reads.
+This does not establish cold/full-ledger I/O or one-way network timing.
+[Profile results](evidence/benchmark-outbox-page-profile-2026-12-02.json).
+
+## Proposed bounded policy — offline candidate only
+
+| Clock | Existing Benchmark | Candidate Benchmark |
+|---|---:|---:|
+| Complete deployment work |600s|1200s|
+| One recovery attempt |300s|480s|
+| SSH deployment transport |930s|1710s|
+| CD job |18min|31min|
+
+Transport includes work+recovery+30s. Job overhead remains150s. Benchmark entry
+uses the actual1200s work clock and at most one fresh480s recovery. Standalone
+leave uses480s. Existing2GB PP remains600s work/180s recovery/810s transport.
+SQL19s,64MiB temporary files,2MiB work memory,1GiB PostgreSQL,2s ownership and
+240s archive readback stay separate. No running policy has changed.
+
+Recovery has mutually exclusive paths. After a migration attempt, it fences
+and takes two complete inventories and preserves the database with the
+candidate stopped; it cannot restart the old image. Before any migration
+attempt, it can recheck full ACK/schema evidence and restore the exact prior
+containers. Test each entire path against one480s deadline, targeting384s or
+less. Separate path timings cannot prove a combined operation fits one clock.
+Private maintenance rehearsal wall time must include its separate preparation,
+core and cleanup/restoration phases and their outer supervisor deadline.
+
+## Parallel ownership and order
+
+- Core agent: controller/transition clocks, exact integer policy, stale policy
+ refusal, one-use authority and failure-clock tests. Offline66 tests passed;
+ the packaged controller stays within the existing size cap.
+- CI session: matching preprod transport validation/tests and trusted-main
+ discovery-workflow timeout (#303). No variable or host changes.
+- Profiler agent: three bounded representative outbox buckets, native versus
+ candidate query plans, byte counts and channel overhead. Root alone executes
+ the reviewed read-only program, with no concurrent host probes.
+- Qualification agent: a separate480s diagnostic and private rehearsal tools,
+ strict same-frame full11/22 comparison, explicit deadline scopes and reserves.
+- Root: independent review, consolidated#302 updates, exact source/integration
+ CI, publication and all Benchmark operations. Another session independently
+ reviews actual custody evidence and the budget patch.
+
+## Gates before collection resumes
+
+- [x] Preserve original failure and partial-result evidence; no blind restart.
+- [x] Test native order, exact bytes, duplicate multiplicities and fallback.
+- [x] Pass sourceCI46933213944 for the earlier0bf543a candidate. This does not
+ qualify the later budget patch.
+- [x] Finish bounded outbox profiling; reject the slower serializer and preserve
+ the original native full-row hash. Report timing limits honestly.
+- [ ] Qualify the coordinated policy through exact new source and integrationCI.
+- [ ] Complete the separately reviewed read-only two-scan480s measurement,
+ comparing every full inventory and all22 catalog records with prior evidence.
+- [ ] Publish exact successor. Use the OLD controller to leave the old exact
+ transition; never rewrite its journal to impersonate the new policy.
+- [ ] On fresh generated container identities, qualify actual recovery paths,
+ restoration, reserves and complete preservation before installing anything.
+- [ ] Verify restricted controller identity, exact CD receipt and readiness.
+ Refresh production OFF and archive-worker evidence before admitting collection.
+- [ ] Resume the same B with a fresh fenced writer; record the real gap and
+ first new saved receipt. Verify all3 feeds, dashboard and exact hosted readback.
+- [ ] Observe renewal across rollovers and sustained collection beyond77min,
+ with saved/ACK progress, backlog, source ages and explicit telemetry gaps.
+
+GitHub has an active [Actions/Webhooks incident](https://www.githubstatus.com/incidents/121bhnw0ptrb).
+The required merge-candidate status is missing after one normal reopen. Keep
+the gate; do not create a passing status or repeatedly retrigger a green SHA.
+
+## Growth remains a separate milestone
+
+Full-history hashing is linear. This finite budget does not qualify72-hour
+rotation or indefinite retirement. Compact sorting is qualified only through
+1.25M raw rows; other eligible counts use native ranges, with the existing
+2,097,152-row admission bound. Representative distribution/growth and scalable
+custody must be qualified before the long-window rollout. Dashboard queries,
+archive readback and deterministic replay retain their own acceptance targets.

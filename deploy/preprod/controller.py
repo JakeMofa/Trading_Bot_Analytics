@@ -54,16 +54,22 @@ def require(condition, code):
         raise DeploymentHold(code)
 
 
+def deployment_work_seconds(instance):
+    return 1200 if instance == BENCHMARK_INSTANCE else 600
+
+
 def recovery_seconds(instance):
     require(instance in PP_INSTANCES, 'wrong_target')
-    return 300 if instance == BENCHMARK_INSTANCE else 180
+    return 480 if instance == BENCHMARK_INSTANCE else 180
 
 
 def deployment_budget_fields(instance):
     if instance != BENCHMARK_INSTANCE:
         return {}
-    return {'deployment_budget': {'work_seconds': 600, 'recovery_seconds': recovery_seconds(instance),
-                                  'transport_seconds': 930}}
+    work = deployment_work_seconds(instance)
+    recovery = recovery_seconds(instance)
+    return {'deployment_budget': {'work_seconds': work, 'recovery_seconds': recovery,
+                                  'transport_seconds': work + recovery + 30}}
 
 
 def _instant(value):
@@ -392,12 +398,16 @@ class Actions(Protocol):
 
 class Controller:
     def __init__(self,binding,authority,controller_path,staging_root,*,expected_uid=0,
-                 clock=time.monotonic,wall_clock=lambda:datetime.now(timezone.utc),work_seconds=600):
+                 clock=time.monotonic,wall_clock=lambda:datetime.now(timezone.utc),work_seconds=None):
         self.binding,self.authority=binding,authority
         self.controller_path,self.staging_root=Path(controller_path),Path(staging_root)
         self.expected_uid,self.clock,self.wall_clock=expected_uid,clock,wall_clock
-        require(0<work_seconds<=600 and (binding.hostname!=BENCHMARK_INSTANCE or work_seconds==600),'invalid_work_budget')
-        self.work_seconds=work_seconds
+        limit = deployment_work_seconds(binding.hostname)
+        self.work_seconds = limit if work_seconds is None else work_seconds
+        if binding.hostname == BENCHMARK_INSTANCE:
+            require(type(self.work_seconds) is int and self.work_seconds == limit, 'invalid_work_budget')
+        else:
+            require(0 < self.work_seconds <= limit, 'invalid_work_budget')
 
     @staticmethod
     def _journal(context,state):

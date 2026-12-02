@@ -14,7 +14,7 @@ from websockets.exceptions import ConnectionClosed, InvalidStatus
 from . import benchmark_telemetry as metrics
 from .boundary_trace import boundary_trace
 from .boundary_shadow import WS_URL, headers, signing_key
-from .contract import content_hash, source_timestamp
+from .contract import source_timestamp
 from .domain import timestamp
 from .live_contract import polymarket_bbo
 from .live_sources import MAX_RESPONSE_BYTES, discover_polymarket_15m, fetch_polymarket_bbo
@@ -107,12 +107,11 @@ class QuotePipeline:
         if not timestamp(event['payload']['start']) <= timestamp(now) < timestamp(event['payload']['end']):
             return
         # Transport request IDs change on reconnect. Use the venue book itself.
-        quote = polymarket_bbo({'marketData': data}, event, now, route='book')
+        quote = polymarket_bbo({'marketData': data}, event, now, route='book', websocket=True)
         if not quote:
             return
         quote['provenance']['feed'] = 'polymarket_us_websocket'
         if quote['source_time']:
-            quote['event_id'] = 'ws-' + content_hash([event['market_id'], data])
             if self.ws_quote and self.ws_quote['source_time'] and source_timestamp(quote['source_time'])[1] < source_timestamp(self.ws_quote['source_time'])[1]:
                 return
         self.received += 1

@@ -1,0 +1,214 @@
+{
+  "scope": "Read-only Benchmark Lightsail CPU follow-up; final CPU bucket may be partial",
+  "instance": "tradebot-preprod-benchmark-4gb",
+  "region": "us-east-2",
+  "requested_start_utc": "2026-12-02T08:45:00+00:00",
+  "requested_end_utc": "2026-12-02T09:48:10.705103+00:00",
+  "api_calls": [
+    {
+      "service": "lightsail",
+      "operation": "GetInstanceMetricData",
+      "status": "success",
+      "n_items": {
+        "metricData": 13
+      }
+    },
+    {
+      "service": "lightsail",
+      "operation": "GetInstanceMetricData",
+      "status": "success",
+      "n_items": {
+        "metricData": 13
+      }
+    }
+  ],
+  "metrics": {
+    "CPUUtilization": [
+      {
+        "average": 41.639044408535334,
+        "maximum": 45.08408473474557,
+        "minimum": 37.903091060985794,
+        "timestamp": "2026-12-02T08:45:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 46.0564743636685,
+        "maximum": 50.81852548836745,
+        "minimum": 41.63742690058479,
+        "timestamp": "2026-12-02T08:50:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 43.43009501609903,
+        "maximum": 44.4438884440886,
+        "minimum": 42.09377135523442,
+        "timestamp": "2026-12-02T08:55:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 43.607496572851105,
+        "maximum": 45.43559121311694,
+        "minimum": 42.68720553346476,
+        "timestamp": "2026-12-02T09:00:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 43.798529655767695,
+        "maximum": 45.65362198168193,
+        "minimum": 41.43692564745196,
+        "timestamp": "2026-12-02T09:05:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 44.591315810305574,
+        "maximum": 48.37661255375179,
+        "minimum": 37.4037403740374,
+        "timestamp": "2026-12-02T09:10:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 40.80747021492262,
+        "maximum": 43.18878741417238,
+        "minimum": 35.475,
+        "timestamp": "2026-12-02T09:15:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 40.98939808754814,
+        "maximum": 41.886081855752565,
+        "minimum": 39.63592192621928,
+        "timestamp": "2026-12-02T09:20:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 42.01446880785448,
+        "maximum": 44.43091397401037,
+        "minimum": 37.906739903501006,
+        "timestamp": "2026-12-02T09:25:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 42.093692408933066,
+        "maximum": 43.84954422518281,
+        "minimum": 40.75692625890281,
+        "timestamp": "2026-12-02T09:30:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 43.5955956336778,
+        "maximum": 45.46362909672262,
+        "minimum": 42.75833333333333,
+        "timestamp": "2026-12-02T09:35:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 44.548618510955535,
+        "maximum": 55.540716503622576,
+        "minimum": 39.7985054710435,
+        "timestamp": "2026-12-02T09:40:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 40.01473579991232,
+        "maximum": 42.112444052511606,
+        "minimum": 36.69602348545503,
+        "timestamp": "2026-12-02T09:45:00+00:00",
+        "unit": "Percent"
+      }
+    ],
+    "BurstCapacityPercentage": [
+      {
+        "average": 91.03415332175926,
+        "maximum": 91.03415332175926,
+        "minimum": 91.03415332175926,
+        "timestamp": "2026-12-02T08:45:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 90.6455309230324,
+        "maximum": 90.6455309230324,
+        "minimum": 90.6455309230324,
+        "timestamp": "2026-12-02T08:50:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 90.18506205150463,
+        "maximum": 90.18506205150463,
+        "minimum": 90.18506205150463,
+        "timestamp": "2026-12-02T08:55:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 89.78230085648147,
+        "maximum": 89.78230085648147,
+        "minimum": 89.78230085648147,
+        "timestamp": "2026-12-02T09:00:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 89.36713363715278,
+        "maximum": 89.36713363715278,
+        "minimum": 89.36713363715278,
+        "timestamp": "2026-12-02T09:05:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 88.93950655671296,
+        "maximum": 88.93950655671296,
+        "minimum": 88.93950655671296,
+        "timestamp": "2026-12-02T09:10:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 88.55725216724537,
+        "maximum": 88.55725216724537,
+        "minimum": 88.55725216724537,
+        "timestamp": "2026-12-02T09:15:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 88.17760785590278,
+        "maximum": 88.17760785590278,
+        "minimum": 88.17760785590278,
+        "timestamp": "2026-12-02T09:20:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 87.80938044270833,
+        "maximum": 87.80938044270833,
+        "minimum": 87.80938044270833,
+        "timestamp": "2026-12-02T09:25:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 87.42165218171296,
+        "maximum": 87.42165218171296,
+        "minimum": 87.42165218171296,
+        "timestamp": "2026-12-02T09:30:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 87.03886069444444,
+        "maximum": 87.03886069444444,
+        "minimum": 87.03886069444444,
+        "timestamp": "2026-12-02T09:35:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 86.63575441550925,
+        "maximum": 86.63575441550925,
+        "minimum": 86.63575441550925,
+        "timestamp": "2026-12-02T09:40:00+00:00",
+        "unit": "Percent"
+      },
+      {
+        "average": 86.22608895543982,
+        "maximum": 86.22608895543982,
+        "minimum": 86.22608895543982,
+        "timestamp": "2026-12-02T09:45:00+00:00",
+        "unit": "Percent"
+      }
+    ]
+  },
+  "decision": "Credits remain available but continue declining:91.034% at08:45 to86.226% at09:45. This is an observed interval, not an exact exhaustion forecast or72-hour capacity proof. No quota, billing, instance or network mutation."
+}

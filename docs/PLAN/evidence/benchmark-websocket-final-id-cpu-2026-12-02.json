@@ -1,0 +1,86 @@
+{
+  "source": "d5e188fa6a637baf8ba795651a8132bf03242fb5",
+  "kernel": "macOS, local PG17 private Unix socket",
+  "inputs": "Stored October 23 public market-data JSON, 150 legacy Coinbase BTC-USD tickers and 150 Polymarket US books per pass; exact venue wire whitespace unavailable",
+  "scope": "one parser thread, retained writer session per feed, fresh database each pass; excludes vendor network, API consumer, Linux cgroup, full supervisor, actual December traffic mix",
+  "order": [
+    "A1",
+    "B1",
+    "B2",
+    "A2"
+  ],
+  "regressions_passed": 26,
+  "full_stored_digests": {
+    "raw.events_all_rows_sha256": "10ac9c654652fa63bbf94f967ad39c5cd2a583b2c0594cf1da8e69f0f5ed286b",
+    "ops.outbox_all_rows_sha256": "eb8a5ae480ae3b081c4b3ba2374737f69a370f5f150417b29c9795cddda79631",
+    "stored_content_hash_set_sha256": "0b106ff4f76cea0cf46a4460b85c39d5f199fb62a864f362ac4e0ac85bb436ca"
+  },
+  "outbox_rows_per_pass": 301,
+  "raw_rows_per_pass": 301,
+  "per_run": {
+    "A1": {
+      "polymarket_us": {
+        "parse_cpu_ms": 1.184671,
+        "parse_wall_ms": 1.19037,
+        "write_cpu_ms": 0.614587,
+        "write_wall_ms": 1.308691
+      },
+      "coinbase": {
+        "parse_cpu_ms": 0.024267,
+        "parse_wall_ms": 0.024925,
+        "write_cpu_ms": 0.561029,
+        "write_wall_ms": 1.10487
+      }
+    },
+    "B1": {
+      "polymarket_us": {
+        "parse_cpu_ms": 0.88778,
+        "parse_wall_ms": 0.893171,
+        "write_cpu_ms": 0.61128,
+        "write_wall_ms": 1.314019
+      },
+      "coinbase": {
+        "parse_cpu_ms": 0.025038,
+        "parse_wall_ms": 0.025739,
+        "write_cpu_ms": 0.552508,
+        "write_wall_ms": 1.086609
+      }
+    },
+    "B2": {
+      "polymarket_us": {
+        "parse_cpu_ms": 0.899484,
+        "parse_wall_ms": 0.903104,
+        "write_cpu_ms": 0.648818,
+        "write_wall_ms": 1.380935
+      },
+      "coinbase": {
+        "parse_cpu_ms": 0.023894,
+        "parse_wall_ms": 0.02461,
+        "write_cpu_ms": 0.546117,
+        "write_wall_ms": 1.079823
+      }
+    },
+    "A2": {
+      "polymarket_us": {
+        "parse_cpu_ms": 1.210301,
+        "parse_wall_ms": 1.218207,
+        "write_cpu_ms": 0.705938,
+        "write_wall_ms": 1.517708
+      },
+      "coinbase": {
+        "parse_cpu_ms": 0.026747,
+        "parse_wall_ms": 0.027525,
+        "write_cpu_ms": 0.607183,
+        "write_wall_ms": 1.206044
+      }
+    }
+  },
+  "recorded_input_digests": {
+    "polymarket_us": "620c75361762bc85624c72ec59c0e2aa9d7dcb95a35fd35b8a014e0616d3972f",
+    "coinbase": "47b26400f057e2969e7429ea3aed5c7738b0f7538d7788c819f8292437009cb0"
+  },
+  "summary_sha256": "760e8225cc358d5a155f687edf07e118f89e3e5d39f8988ee75a86af2abddc3f",
+  "patch_sha256": "e329218ba84c5c328f33ec30a4279c1198d26de468d520a07257b6a328309236",
+  "deployed": false,
+  "decision": "Candidate only:25.37% lower Polymarket parse/predisplay thread CPU here, saving0.304ms/book; not25% full-platform CPU and no live capacity proof. Current collector remains.17; qualified preserving handoff is required before live adoption."
+}

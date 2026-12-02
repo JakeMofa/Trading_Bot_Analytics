@@ -327,3 +327,75 @@ and archive lag. A last-known-good value must not appear as current health.
 Parallel implementation can split native fault fixtures from runtime changes
 and dashboard/telemetry verification. One owner retains live Benchmark access
 to prevent concurrent probes or deployments from confounding measurements.
+
+## December 1 — Broader failure-path audit
+
+Connection reuse is one repair candidate, not a complete root-cause verdict.
+Three parallel reviews examined the ownership reader/SQL, scheduling/shutdown,
+and source/control workload boundaries. These findings distinguish the recorded
+`.14` failure from other reproducible or code-visible stop paths.
+
+| Candidate cause or failure path | Evidence and limits | Next action |
+| --- | --- | --- |
+| Connection capacity and setup | Incident recorded 334.640 ms in the branch entered only for ownership capacity retries, 203.287 ms admission and 595.981 ms accumulated connection setup. Local reader contention versus server role/global refusal is not distinguishable from that record. | Adopt the tested persistent private reader with owner priority; exercise mixed status/preferences/renewal and reconnect-capacity faults. |
+| Slow ownership SQL or locks | Recorded query phase totaled 85.105 ms. The ownership query is a plain single-origin primary-key read, not an archive scan or row-locking SELECT. Relation locks and transient server waits remain possible, not observed causes. | Test ordinary writer UPDATE versus an exclusive relation lock; keep statement deadlines and exact UUID/lease checks. No ownership index/RPC change is currently justified. |
+| CPU quota and event-loop scheduling | Operator had a 0.25-core ceiling and measured throttling/CPU pressure. Its dedicated ownership thread shares that cgroup and Python process. No per-attempt loop-lag profile proves which workload consumed the final delay. | Correlate per-attempt native completion/resumption and cgroup deltas after adoption. If repeated, qualify an operator-only CPU comparison separately from the PostgreSQL memory experiment. |
+| Late completion/cancellation | A native worker can outlive its async waiter. Existing code rejects a result delivered after the two-second deadline and retains the physical work ticket until real completion. Existing regressions cover late true results. | Preserve those guards; do not cache ownership or extend authority on a late result. |
+| Durable OFF queued behind unrelated work | Two new generated scheduling fixtures reproduce supervisor and OperatorSession OFF callbacks waiting for an occupied default thread pool, although ownership has a dedicated executor. This is a separate shutdown bottleneck, not proof of the `.14` trigger. | Qualify a bounded independent control lane, including physical lifecycle-connection accounting, cancellation and shutdown. A test pass documenting the problem is not a runtime fix. |
+| Status endpoint second read | Code review found the explicit-OFF checkpoint read uses a separate lifecycle connection outside the first status read's availability handler. A temporary failure can return HTTP 500; the host monitor holds on that result. The original incident instead logged ownership.timeout. | Prepare a scoped atomic, fresh, read-only writer/checkpoint status query and fault tests. Unknown state never renews or grants authority; actual explicit OFF remains enforced. |
+| Feed telemetry coupling | Effective-feed reporting and desired-feed reads execute in the selected-feeds supervisor. Their exceptions can end the aggregate task despite healthy provider connections. | Reproduce reporting-only failure separately from unreadable pause authority. Consider bounded/coalesced reporting with an explicit unknown state; never resume a paused feed from stale preferences. |
+| Optional reference persistence coupling | Polymarket reference persistence shares a TaskGroup with its book reader/writer. A reference write exception can cancel the book component. This is not the recorded `.14` ownership failure. | Fault-test reference-only persistence and book continuity before choosing component isolation. Preserve integrity failures and source provenance. |
+| Host RAM, swap, restart or AWS capacity exhaustion | Incident had at least 2,704 MiB available, no swap/OOM/restart, healthy AWS status and remaining burst capacity. PostgreSQL's 512 MiB cache churn separately affects the full recovery scan. | Keep the 1 GiB PostgreSQL experiment scoped to recovery. Do not claim it fixes the original ownership timeout or buy more VM capacity without new evidence. |
+| Dashboard/history or hosted network | Dashboard/API and archive workers are separate processes; they still share the local database/host. The recorded 500-row query was over an hour before the stop. Ownership reads local PostgreSQL, not Supabase over the Internet. | Test the normal history workload while collecting and measure local DB waits; neither Redis nor a hosted RPC is an established ownership repair. |
+
+The acceptance order remains: qualify current-size recovery, deploy the exact
+shared-reader successor, verify preserved and hosted data, then observe the same
+session beyond the previous 77-minute failure and across rollovers with normal
+history reads. Keep each additional repair independently testable. None of this
+audit starts collection, changes quotas or grants deletion authority.
+
+Relevant documented semantics: Docker [CPU quotas](https://docs.docker.com/engine/containers/resource_constraints/),
+Psycopg [serialized connection access](https://www.psycopg.org/psycopg3/docs/advanced/async.html),
+Python [running-future cancellation](https://docs.python.org/3.12/library/concurrent.futures.html),
+and PostgreSQL [wait/statistics evidence](https://www.postgresql.org/docs/17/monitoring-stats.html).
+
+### Independent review and the next controlled experiment
+
+An independent reviewer reported **22/22 passing tests** in a disposable
+`preprod` export: 13 ownership tests and nine native shared-reader tests.
+The reviewer used an isolated copy and did not touch the Benchmark VM or the
+shared checkout. This is the reviewer's result. The four experiments below
+remain proposals.
+
+The `.14` incident's 759.531 ms `worker_complete` and 85.105 ms `query`
+are cumulative phase measurements across attempts. Neither identifies the
+final attempt's native return time, a slow final statement, or a relation
+lock. A null event-loop resumption measurement after cancellation means
+the observation is missing. It cannot be converted into a zero or a delay.
+
+Run the real supervisor and shared-reader broker against disposable Linux
+PostgreSQL 17. Fix the source revision, data, writer session and lease,
+sequence and schedule of ownership/status/preference requests, role limits,
+container limits and two-second ownership deadline. Start with a warm,
+unperturbed control. Replay the identical sequence with one change per run.
+Record the attempt count and results, including successful controls between
+scenarios. Use a fixed number of attempts, an outer watchdog and bounded
+cleanup for the lock holder and load generators.
+
+| Single change | Evidence required for attribution in the fixture |
+| --- | --- |
+| Hold a conflicting relation lock in a separate fixture transaction. | Sample the ownership backend PID, its actual wait event and blocker. Capture statement duration and SQLSTATE if canceled. Compare with the unlocked control. Release the lock and verify the next fresh read. [PostgreSQL activity and wait events](https://www.postgresql.org/docs/17/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW) · [Client timeouts](https://www.postgresql.org/docs/17/runtime-config-client.html) |
+| Delay event-loop delivery only. | Use a synchronization barrier to establish that the native ownership call has returned true, then hold loop delivery past the deadline. Record the native return, loop resumption if observed, and the rejected late result. No source may open or renew on that result. |
+| Introduce CPU competition only inside the operator cgroup. | Align attempt timings with deltas in `cpu.stat` and CPU pressure. Record database waits and native duration alongside the scheduling delay. Leave PostgreSQL's working set and limits fixed. [Linux cgroup v2 counters](https://docs.kernel.org/admin-guide/cgroup-v2.html) |
+| Apply a bounded PostgreSQL working-set load in a separate run. | Sample PostgreSQL's cgroup `memory.events.local`, `memory.stat` file refaults, memory/I/O pressure, fresh `pg_stat_io` deltas and OS device or cgroup I/O. PostgreSQL reads can be served by the operating-system cache. Device I/O corroborates physical reads. Keep operator load fixed. [PostgreSQL statistics and caching](https://www.postgresql.org/docs/17/monitoring-stats.html) · [Linux pressure-stall accounting](https://docs.kernel.org/accounting/psi.html) |
+
+Use one monotonic host timeline for each attempt's submission, database borrow,
+native query start/end, native result and async delivery or cancellation.
+Bracket the same intervals with cgroup counter and PSI total deltas. Read
+database statistics in fresh snapshots and record sampling gaps, resets and
+counter scope. Each completed borrow must return an idle read-only connection
+or discard a failed connection and release its physical ticket after cleanup.
+Verify the next control can obtain a fresh transaction within the unchanged
+role cap. Keep any overlapping or indistinct signatures labeled inconclusive.
+A reproducible fixture signature can guide a repair; attributing the historical
+timeout still requires corresponding incident evidence.

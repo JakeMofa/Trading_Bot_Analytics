@@ -181,3 +181,21 @@ retirement_enabled=false, with original600/300/930 policy. Four application
 services returned to generated.17 mode. Exact leave result SHA-256
 `8adf28e4d238530353173b61f706f689741ab751a0ab135f46b32ca4ef998cef`.
 Generated full-preservation capture is running before real recovery rehearsal.
+
+## Generated capture completed; cross-state comparison held
+
+Actual generated observation e89bc00e9e2e6564725b3bdc298fb5e377859981a73addab147fec8a66195da5
+completed in197.093s transport /196.145s native at20:17:26UTC. Capture
+accepted=true means acquisition completed, not full cross-phase equality.
+Comparison correctly refused: all22 catalog entries and9/11 inventory
+entries match, and every retained outbox origin matches. Generated outbox
+count21369 is unchanged but pending45 became0; generated archive21324 became
+21369. No rehearsal was staged/launched.
+
+Next independently qualify a read-only exact45-row bridge: identify actual
+ACK/archive IDs in the transition bracket, verify canonical archived envelopes,
+reconstruct original generated outbox digest with ONLY those ACKs projected
+NULL, and original generated archive digest excluding ONLY those exact IDs.
+Both must equal historical recorded digests, while current digests equal the
+new capture and all other inventories remain equal. Counts alone are insufficient.
+No blanket generated exception, ACK rollback or rewritten baseline is allowed.

@@ -2316,3 +2316,9 @@ No OFF/leave, restart, controller installation or data mutation has occurred.
  cloud or retirement enabled. Dashboard is temporarily generated test mode.
 - [ ] Fresh generated custody capture (running), real recovery/restoration,
  candidate controller install/CD and live acceptance remain before ON.
+
+- [x] Generated custody capture completed197.093s; cross-phase comparison
+ correctly HELD on two generated entries. All22 catalog and retained origins match.
+ Generated45 pending rows became acknowledged and45 archive rows appeared.
+- [ ] Prove exact IDs/payload/ACK-only and append-only changes by reconstructing
+ both historical digests in one read-only snapshot before any rehearsal staging.

@@ -14,6 +14,16 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
+**Generated comparison: HOLD.** The197.093s capture completed, but full
+comparison correctly refused. Same PostgreSQL and all22 catalog records match;
+9/11 inventories and every retained outbox origin match. Generated outbox
+count stays21369 while pending45 becomes0, and generated archive grows
+21324 to21369. This is consistent with normal generated-worker drain during
+leave, not yet proof of the exact change. Verify all45 IDs/envelopes and
+reconstruct BOTH original full generated digests in a read-only snapshot.
+Do not ignore generated rows, rewrite receipts or stage the rehearsal before
+that custody bridge is independently qualified. Collection remains OFF.
+
 **Maintenance transition: PASS.** Installed old controller completed normal
 OFF, structured-worker stop/status, sealed-archive OFF status and exact old
 leave. Generated.17 application services are restored; PostgreSQL was not

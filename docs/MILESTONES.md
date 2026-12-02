@@ -2130,3 +2130,19 @@ CPU demand. [Candidate evidence](PLAN/evidence/benchmark-websocket-final-id-cpu-
   the original qualification failure or manufacturing a passing report.
 
 [Current evidence](PLAN/evidence/benchmark-second-renewal-stop-2026-12-02.json).
+
+
+### December 2 — Preserve CI evidence when checkout fails
+
+- [x] Trace CI Preprod46910261254: checkout used179s and hit the3min job
+  timeout; Python/report producer never ran. The later punycode warning did not
+  cause the missing environment.json.
+- [x] Prepare honest BLOCKED/not_started report before checkout in RUNNER_TEMP,
+  preserve authoritative producer results, reject missing/malformed/exit-mismatched
+  reports and retain uploader missing-file errors. Explicit4/1/2min setup/check
+  bounds fit a9min CI-only job; runtime limits and release gates are unchanged.
+- [x] Pass31 environment qualification tests and7 actual workflow-shell cases.
+- [ ] Exact source CI/integration and targeted trusted-main workflow adoption;
+  preprod-only merge cannot change workflow_run controls. Observe real artifact.
+
+[Failure and repair evidence](PLAN/evidence/preprod-ci-missing-report-2026-12-02.json).

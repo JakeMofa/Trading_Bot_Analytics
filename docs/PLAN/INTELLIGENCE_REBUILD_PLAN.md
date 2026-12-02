@@ -50,6 +50,15 @@ collector as ON based on the incident snapshot alone; the later recovery
 proof above establishes its subsequent state.
 [Stop evidence](evidence/benchmark-renewal-stop-2026-12-02.json).
 
+**Parallel CI repair:** CI Preprod46910261254 timed out during checkout before
+its report producer ran. Create an honest BLOCKED fallback outside the checkout,
+then preserve the authoritative qualification result and uploader failure policy.
+The9-minute CI job reserves time with bounded4/1/2-minute checkout/setup/check
+steps; no runtime/release guard changes.31 qualification tests and7 shell cases
+pass locally. Adopt the targeted workflow on trusted main as well as preprod;
+workflow_run uses main controls. Exact CI and a real artifact remain pending.
+[CI evidence](evidence/preprod-ci-missing-report-2026-12-02.json).
+
 Parallel lanes: a separate agent is implementing/testing bounded automatic
 recovery, with explicit OFF/source pauses preserved and fresh ownership,
 capacity/archive/admission proof required. Grafana is notification, not ON

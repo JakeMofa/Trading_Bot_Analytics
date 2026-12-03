@@ -479,6 +479,9 @@ def handler_for(path, quote_relay=None):
                 return
             if self.path == '/':
                 data, content_type = HTML.read_bytes(), 'text/html; charset=utf-8'
+            elif self.path == '/mofa':
+                data = (HTML.parent / 'public' / 'index.html').read_bytes()
+                content_type = 'text/html; charset=utf-8'
             elif self.path == '/api/plan_items':
                 # Prefer the plan saved by the Plan agent; fall back to the bundled sample.
                 root = Path(__file__).resolve().parents[2]

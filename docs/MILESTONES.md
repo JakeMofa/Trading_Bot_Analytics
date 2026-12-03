@@ -92,3 +92,7 @@ Work 1200s plus recovery 480s plus 30s transport margin gives 1710s, leaving
 
 ### MOFA session workspace
 - Restyled the existing local dashboard while retaining its plan dialog, charts, source streams and read-only routes. Verified the HTML and plan routes returned HTTP 200. The fresh checkout has no collection database.
+- Added the public site and customer/admin sample workspaces at /mofa. The original loopback dashboard at / retains its authorized read-only database, quote relay and tick stream. Static distribution contains synthetic observations only.
+- Public demo and customer preview share aligned contract/reference plots, session selection, replay and exact timestamp readouts. The sample result arrives 30 seconds after market close. Missing intervals remain visible.
+- Trial provisioning, production identity, server roles and cross-asset coverage remain pending. Local sample access is unsuitable for protecting operational data. No operational credentials or data are bundled.
+- Validation: 67 backend unit tests; original dashboard project-plan dialog and route integration; desktop and phone browser journeys through demo, trial preview and separate sample sign-ins.

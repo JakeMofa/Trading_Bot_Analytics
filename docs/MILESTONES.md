@@ -2443,3 +2443,11 @@ only legacy/trial scopes, and old A still occupies its unique slot. Existing
 24-request20s cycles and final192-request128MiB240s proof limits are unchanged.
 The64,000-row catalog figure describes500-row raw chunks×128 objects; the
 older diagnostic probe uses25-row chunks. Neither describes a Supabase row cap.
+
+- [x] Confirm actual provider versioning docs and project schema. Existing private
+ market-raw bucket isDISABLED/unchanged. Added a default-off version-pinned REST
+ reader candidate with fixed new bucket/origin, scoped credential sanity checks,
+ exact bytes/SHA and absolute async request/operation deadlines. No live calls.
+- [ ] Actual hosted private access, object-version retention/deletion denial,
+ policy/caching semantics and replay remain unqualified; alpha versioning is
+ not Object Lock or independent local-deletion authority.

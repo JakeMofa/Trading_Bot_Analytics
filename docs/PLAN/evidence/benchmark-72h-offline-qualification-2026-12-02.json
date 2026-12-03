@@ -9,7 +9,9 @@
     "backend/tests/test_postgres_sealed_manifest_reader.py": "524578b457f4ffdef48d574c0f429b29c64c8049ab4f6098aedc0e142819925b",
     "backend/tests/test_postgres_rotation_scope.py": "567a55baea6fd2f0a6a11df95e2ca8be175413ac1c6e6ef86d5f122b96523393",
     "backend/tests/test_postgres_raw_manifest_progress.py": "a6e1de10cc9c9be706024ecb67ca3ba3a71b7c5eca6e0515d6aca6f0daac6ce7",
-    "deploy/preprod/tests/test_generation_capacity.py": "a55345b3337673051ec37a9cfe22609319616484551b3386e3cc22f9b4ce6524"
+    "deploy/preprod/tests/test_generation_capacity.py": "a55345b3337673051ec37a9cfe22609319616484551b3386e3cc22f9b4ce6524",
+    "backend/postgres/versioned_storage_reader.py": "103f94499ea2612e742565db6ccecc1894837e78dcebd4760511a6221f4829c3",
+    "backend/tests/test_versioned_storage_reader.py": "d1a4a2b50fd7f8d48c05ff11f5f47be31c6491eb28e1b019b624c18780054906"
   },
   "validation": [
     {
@@ -41,6 +43,15 @@
       "skipped": 0,
       "passed": true,
       "seconds": 8.321
+    },
+    {
+      "suite": "Version-pinned Storage reader",
+      "mode": "Mock provider API and owned local slow HTTP server; no Supabase network/auth calls",
+      "tests": 16,
+      "skipped": 0,
+      "passed": true,
+      "seconds": 10.339,
+      "independent_root_seconds": 10.372
     }
   ],
   "scenarios": [
@@ -49,14 +60,15 @@
     "Altered gzip/body/types, origin/gen/version/policy/reader mismatch, expired/replayed requests and concurrent cursor advance",
     "Login reader switching effective role toapp refused;22 fixture protected IDs cannot be targets/successors",
     "Read-only metadata page shares one SQL snapshot with seal predicates; oversized metadata/manifestIDs held; successor writes continue",
-    "Capacity arithmetic distinguishes raw/shared/filesystem, total vs new growth, both slots, measured byte domains and existing10GiBreserve"
+    "Capacity arithmetic distinguishes raw/shared/filesystem, total vs new growth, both slots, measured byte domains and existing10GiBreserve",
+    "Exact pinned RESTinfo/download versions, scoped reader JWT sanity+publishable gateway key, raw gzipbody hash/bytes, no fallback/redirect/proxy; absolute async slowheaders/trickledbody cancellation"
   ],
   "fixture_cleanup": "Independent external harness reported exact equality for roles,memberships,objects+ACLs,schemas,databases and allapplicationtable counts; no residual new fixture tables",
   "limitations": [
     "Protected registry, source revisions and immutable object versions/policies are generated fixture inputs; real hosted bindings remain unqualified",
     "Manifest index compilation is still one catalog-wide transaction without a qualified aggregate generation-sized budget",
     "Resumable completion is not fresh final readback or deletion authority",
-    "No real hosted version adapter, new role grants, partition DROP permit, shared payload cleanup, collection-preserving adoption or72hloadrun performed",
+    "Version-pinned reader candidate has no genuine hosted principal/private-policy/version-retention proof; no new role grants, DROP permit, shared-payload cleanup, collection-preserving adoption or72hloadrun performed",
     "Existing `.20` image/source/controller, profiles, code guards and retained data unchanged"
   ],
   "admission": false,
@@ -64,6 +76,15 @@
   "live_changes": false,
   "local_test_log_sha256": {
     "standalone.log": "6a19c94fa4659b70f050626a720e3aa29d67af5cc8ccb9544732888fba0bd547",
-    "external.log": "ec0cfffb6843d1f3d11cbfef75750680426d77e9bac2245d6ad4a507e7e399b8"
+    "external.log": "ec0cfffb6843d1f3d11cbfef75750680426d77e9bac2245d6ad4a507e7e399b8",
+    "versioned-reader-final-tests.log": "0964435a81d41e27d29cfb996d41601eb758747bd1da02822a8879bb82c19585"
+  },
+  "provider_contract": {
+    "guide": "https://supabase.com/docs/guides/storage/buckets/object-versioning",
+    "status": "publicalpha",
+    "pinned_client": "https://github.com/supabase/supabase-js/blob/4804bc062079f6e39e867beb63820ad8a6257bcf/packages/core/storage-js/src/packages/StorageFileApi.ts#L909",
+    "pinned_server": "https://github.com/supabase/storage/blob/249d612fa6bfc050d5de4345b26d835ad7e62e56/src/http/routes/object/getObject.ts#L63",
+    "read_only_project_metadata": "Version columns present; private market-raw bucket versioning_statusDISABLED; unchanged",
+    "no_store_headers": "Requested on both GETs; actual provider caching/freshness semantics not proven"
   }
 }

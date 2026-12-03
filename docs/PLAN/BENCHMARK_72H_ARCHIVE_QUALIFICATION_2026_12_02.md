@@ -35,6 +35,11 @@ not qualify this run or a72-hour volume.
   identity/version inputs, signed durable cursor and compare-and-swap advance.
   A129-object/64,500-row fixture resumed from29,000 rows after interrupted read.
   Neither a checkpoint nor terminal completion grants deletion authority.
+- [x] Disabled-by-default [version-pinned Storage reader](../../backend/postgres/versioned_storage_reader.py):
+  fixed candidate bucket/project/origin, explicit version for info and GET, exact
+  bytes/SHA, bounded raw streaming and asynchronous4s/request20s operation clocks.
+  Separate publishable key and scoped reader-token sanity checks; the provider
+  still authenticates signatures. Mock and owned-loopback tests are not live auth.
 - [x] New [cycle planning scope](../../backend/postgres/rotation_scope.py): literal
   candidate `pp-live-pp-benchmark-cycle-01`, authenticated protected-registry
   input contract,22 protected IDs, exact new lineage, successor lease/epoch and
@@ -54,7 +59,8 @@ timeouts, role grants and controllers are unchanged. Passing generated fixtures
 does not activate cloud behavior or qualify a72-hour run.
 
 The three new native suites passed13/13 both standalone and on one shared
-CI-style restricted foundation, with zero skips. Capacity tests passed14/14.
+CI-style restricted foundation, with zero skips. Capacity tests passed14/14;
+version-pinned HTTP reader tests passed16/16, including real local cancellation.
 [Exact file hashes, scenarios and limitations](evidence/benchmark-72h-offline-qualification-2026-12-02.json).
 
 ## Storage proposal and measured limits
@@ -97,6 +103,27 @@ prove exact hosted replay before local payload cleanup. No generic DELETE or
 VACUUM FULL is authorized as a shortcut.
 
 [Capacity arithmetic, inputs and missing measurements](evidence/benchmark-72h-capacity-planning-2026-12-02.json).
+
+## Confirmed provider feature; not yet activated
+
+Supabase's [object versioning guide](https://supabase.com/docs/guides/storage/buckets/object-versioning)
+(updated November25) documents version IDs and explicit version reads. This is
+**public alpha**, not S3 Object Lock. Read-only project metadata confirms the
+supporting columns exist, but the existing private`market-raw` bucket has
+`versioning_status=DISABLED`. No bucket flag or policy changed. Use a separately
+qualified private bucket for the proposed series; do not enable or migrate the
+old archive bucket as an incidental side effect.
+
+Pinned [official client source](https://github.com/supabase/supabase-js/blob/4804bc062079f6e39e867beb63820ad8a6257bcf/packages/core/storage-js/src/packages/StorageFileApi.ts#L909)
+and [server route](https://github.com/supabase/storage/blob/249d612fa6bfc050d5de4345b26d835ad7e62e56/src/http/routes/object/getObject.ts#L63)
+confirm authenticated REST info/download with `?versionId=...`; the S3 protocol
+has no version-read semantics. An authenticated version ID plus SHA proves a
+specific body read, **not** permanent availability or permission to delete local
+records. Explicit version deletion and lifecycle cleanup remain possible. RLS
+must allow the intended reader to read noncurrent versions in its exact scope;
+ordinary writer/reader roles must not acquire permanent-delete rights. Existing
+alpha availability, policy stability and actual replacement/delete-marker reads
+still need a hosted qualification and post-removal replay.
 
 ## Required runtime work and acceptance gates
 

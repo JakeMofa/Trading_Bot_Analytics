@@ -26,7 +26,8 @@ PR304 has merged normally at`c0f73922`; its exact source/integration checks pass
   from code budgets. Hosted growth measured0.342GiB/hour over65min.
 - [x] Implement offline bounded manifest paging, resumable real raw-v1 verification,
   protected new-series planning and capacity arithmetic with adversarial native
-  PostgreSQL tests. These tools grant no runtime or deletion authority.
+  PostgreSQL tests. A disabled version-pinned Storage reader also has bounded
+  HTTP/cancellation tests. These tools grant no runtime or deletion authority.
 - [ ] Complete source CI/review for this additive qualification milestone.
 - [ ] Resolve the storage proposal:64GB would add about$7/month in disk charges,
   but disabling the organization spend cap also allows other usage overages.

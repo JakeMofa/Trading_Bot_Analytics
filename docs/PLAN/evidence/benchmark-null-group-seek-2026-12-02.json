@@ -1,0 +1,57 @@
+{
+  "base_module_sha256": "d440521431e7cef805b8c50a7332e38c47b59e87e37d8d816158e6d773f0fb99",
+  "candidate_query_cases": [
+    {
+      "execution_ms": 0.086,
+      "foreign_null_rows": 1,
+      "outbox_buffer_pages": 15,
+      "pass": true,
+      "unittest_seconds": 2.845
+    },
+    {
+      "execution_ms": 0.092,
+      "foreign_null_rows": 50000,
+      "outbox_buffer_pages": 15,
+      "pass": true,
+      "unittest_seconds": 3.56
+    }
+  ],
+  "ci_original_plan_unknown": "qualifier output concatenates stdout before stderr then retains last50000characters; stdout diagnostic absent from actual failure log",
+  "old_query_50000_foreign_null": {
+    "bounded_test_pass": false,
+    "execution_ms": 17.222,
+    "index": "outbox_pkey",
+    "outbox_buffer_pages": 4996,
+    "outbox_filtered_rows": 150001
+  },
+  "patch_sha256": "a8af8cb4e884b4bc1d6a762132b411aa763d4696a448ee939e36b89a46743577",
+  "proposal": "diagnostic stderr and assertion message; include filtered/rechecked rows in total work <=8, retain64buffers/noTemp/nativeBTREE/indexonly gates",
+  "same_each_case": {
+    "foreign_acked_rows": 50000,
+    "metadata_rows": 2,
+    "null_unknown_cross_origin_extra_groups_invalid_state_refused": true,
+    "own_pending_rows": 50001,
+    "planner_forcing_used": false
+  },
+  "scope": "private-only candidate, no shared changes or host calls",
+  "root_restricted_run": {
+    "cases": 7,
+    "seconds": 4.453,
+    "skips": 0,
+    "success": true,
+    "cleanup_parity": [
+      "roles",
+      "memberships",
+      "objects_and_grants",
+      "schemas",
+      "databases",
+      "app_rows"
+    ]
+  },
+  "changed_files_sha256": {
+    "backend/postgres/lifecycle.py": "57ff54c29f2d09f8bb1589ad70a588a456ed566a465f8fcca88e20ad9c1e4629",
+    "backend/tests/test_postgres_pending_selector_plan.py": "45cab39b9a3acb3e0d6feaf04c36580854e3c64abf12096e1504fb51d58f6f53"
+  },
+  "live_deployment": false,
+  "incident_cause_proven": false
+}

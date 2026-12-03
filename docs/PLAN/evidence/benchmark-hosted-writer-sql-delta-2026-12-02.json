@@ -1,0 +1,21 @@
+{
+  "format": "hosted-watch-writer-statement-delta-v1",
+  "start_utc": "2026-12-03T06:56:32.984948+00:00",
+  "end_utc": "2026-12-03T06:58:24.66428+00:00",
+  "seconds": 111.679332,
+  "role": "tradebot_pp_benchmark_watch_writer",
+  "stats_reset_utc": "2026-10-14T21:59:01.48427+00:00",
+  "calls_delta": 7364,
+  "total_exec_ms_delta": 3782.1609990000725,
+  "mean_exec_ms_per_statement": 0.5136014392993037,
+  "temp_read_and_write_blocks_delta": 0,
+  "shared_blocks_read_delta": 2669,
+  "spot_backend_state": "idle / ClientRead at 06:56:25.487158 UTC",
+  "limits": [
+    "Aggregate pg_stat_statements for one existing role, not per-page trace or synchronized driver clock",
+    "No statement text, payload or credential returned",
+    "Server execution excludes client processing, network, pooler/protocol waits and service sleep",
+    "This does not identify which excluded phase dominates or prove a specific network delay",
+    "No role, SQL plan, application image or runtime flag changed"
+  ]
+}

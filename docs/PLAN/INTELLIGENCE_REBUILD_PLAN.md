@@ -72,6 +72,21 @@ index properties and bounded scans, adds buffer/temp-I/O checks and emits plan
 diagnostics before assertions. The corrected source passed CI and merged. At this checkpoint
 the Benchmark still runs the prior image.
 
+A later CI run caught a selector-plan edge case. Independently, 50,000 foreign
+NULL-generation records made the earlier NULL probe visit 150,001 filtered rows
+and 4,996 buffer pages. A reverse seek on the existing pending index reduced
+that fixture to 15 buffer pages; seven restricted native tests passed, including
+invalid-generation refusals and exact cleanup. The work bound counts returned,
+filtered and rechecked rows, with the same eight-row and 64-buffer limits.
+The CI failure’s original plan was not retained; it is not established as the
+cause of any live incident. No runtime change was deployed.
+[Bounded seek evidence](evidence/benchmark-null-group-seek-2026-12-02.json).
+
+Hosted aggregate statistics also recorded 7,364 writer statements and 3.782s
+server execution during 111.679s. This excludes network, client/pooler waits and
+service pacing, and does not identify which excluded phase dominates.
+[SQL timing sample](evidence/benchmark-hosted-writer-sql-delta-2026-12-02.json).
+
 [Connected archive workstream](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
 No CPU quota,100-row option, raw retirement or new live origin was enabled.
 

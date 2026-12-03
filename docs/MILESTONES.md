@@ -42,6 +42,12 @@
 - [ ] Qualify actual raw/structured retirement, post-removal replay and
   72-hour capacity.
 
+- [x] Reproduce a pathological empty NULL-group plan in isolation; qualify an
+  existing-index reverse witness at 15 buffers, without a planner hint or GUC change.
+  Seven restricted native tests passed in 4.453s with full cleanup parity.
+- [ ] Complete successor CI and merge the bounded NULL-probe correction.
+  This is an undeployed-query edge case, not a proven live incident cause.
+
 [Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--archive-backlog-and-source-recovery).
 
 ## December 2 — Renewal retry across ownership transfer

@@ -28,6 +28,10 @@ class StorageHold(RuntimeError):
     pass
 
 
+class PendingOutboxCapacity(StorageHold):
+    """A fenced watch producer was refused before writing any part of the event."""
+
+
 class Store:
     def __init__(self, settings, *, producer_session_id=None):
         self._producer_session_id = producer_session_id
@@ -83,7 +87,7 @@ class Store:
                    (self.origin, generation_id, table, canonical([row[key] for key in keys]), row['content_hash'],
                     Jsonb(json_value(row)), utcnow()))
 
-    def _admit(self, db, reserve):
+    def _admit(self, db, reserve, *, source_event=False):
         # Serialize admission across ingestion and calculation. Lifecycle acknowledgements
         # only reduce backlog, so they do not need this lock. A hold never deletes evidence.
         key = int(digest(['outbox-admission',self.origin])[:15],16)
@@ -92,7 +96,12 @@ class Store:
         count = db.execute('''SELECT count(*) AS count FROM (SELECT 1 FROM ops.outbox WHERE origin_id=%s
             AND acknowledged_at IS NULL LIMIT %s) pending''',(self.origin,maximum+1)).fetchone()['count']
         if count+reserve > maximum:
-            raise StorageHold('pending outbox bound reached; preserve local evidence until verified sync')
+            from .cloud_origin_binding import DISPLAY_ORIGIN
+            hold = PendingOutboxCapacity if (
+                source_event and self.origin == DISPLAY_ORIGIN and self.settings.data_mode == 'pp_live'
+                and self.producer_session_id is not None
+            ) else StorageHold
+            raise hold('pending outbox bound reached; preserve local evidence until verified sync')
 
     def require_generated_headroom(self):
         """Reject a generated acceptance before seeding when its reserve cannot fit."""
@@ -194,7 +203,7 @@ class Store:
                 acknowledgement = {'origin_id': self.origin, 'event_id': event['event_id'],
                                    'generation_id': prior['generation_id'], 'content_hash': content_hash, 'duplicate': True}
             else:
-                self._admit(db,2 if event['kind']=='outcome' else 1)
+                self._admit(db,2 if event['kind']=='outcome' else 1, source_event=True)
                 if event['kind'] == 'market':
                     self._market(db, event, payload, received, generation_id)
                 record = dict(generation_id=generation_id, origin_id=self.origin, source=event['source'],

@@ -13,6 +13,7 @@ from . import benchmark_telemetry as metrics
 from .contract import content_hash, exact_decimal, source_timestamp
 from .domain import timestamp
 from .feed_writer import feed_writer
+from .store import PendingOutboxCapacity
 from .robinhood_quote_observer import V1_PATH, sample, signed_headers, signing_material
 
 LOG = logging.getLogger(__name__)
@@ -156,6 +157,8 @@ async def collect(store, stop, publish, *, transport=None, cadence=1, surface_wr
                         LOG.warning('pp_robinhood_reference_writer_stopped event=%s reason=%s',
                                     event['event_id'], type(exc).__name__)
                         if surface_write_failure:
+                            if isinstance(exc, PendingOutboxCapacity):
+                                raise
                             raise RuntimeError('Robinhood write could not be confirmed') from exc
                         return
                     backoff = 0

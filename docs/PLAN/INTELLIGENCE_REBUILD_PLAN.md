@@ -6,11 +6,49 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#december-2-2026--safe-72-hour-archive-and-retirement-preparation)
+- [Current PP checkpoint](#december-2-2026--archive-backlog-and-source-recovery)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## December 2, 2026 — Archive backlog and source recovery
+
+**Keep the existing collector running and old A/B intact. 72-hour rotation is
+still held.** At11:51p.m. Central (05:51UTC December3), the same `.20` global
+session/B/epoch17 was ON with1,320,128 verified ACKs and516 pending. Polymarket
+and Coinbase readers had required supported per-feed recovery after holding;
+this is not uninterrupted three-feed acceptance. Coinbase receipt age was1.51s
+but provider age40.16s. [Incident, recovery and evidence](evidence/benchmark-archive-pressure-recovery-2026-12-02.json).
+
+- [x] PR306 passed exact source CI47042095571 and all required merge checks;
+  merged at`61c079bc`. Its canonical archive integrity and generated retirement
+  work is not installed on the running collector.
+- [x] Observe the actual live limitation:400 successful worker pages,29.78
+  verified ACK/s over the captured interval, no retry/hold in that log tail.
+  Highest exact backlog sample9,743; no observed worker exit or count>10,000.
+- [x] Detect false reassurance from overall ON: Polymarket/reference and
+  Coinbase stream held while Robinhood remained fresh. Old generic log codes
+  do not establish the underlying error; admission pressure is consistent with
+  the timing, not proven retrospectively.
+- [x] After draining to one pending row, recover held readers with existing
+  revision-checked per-feed controls. No global ON/OFF, deployment, source-image
+  change or collector-process restart. Missing ticks remain missing; Polymarket
+  display-session counters reset separately from durable generation ACK totals.
+- [x] Implement and independently test exact pre-write capacity retry under the
+  same valid owner; OFF, expiry, owner change and ambiguous/fatal write errors
+  still refuse. Separately prevent an over-cap backlog from blocking bounded
+  verified archive drainage. Store/admission/renewal10,000 bound stays unchanged.
+- [ ] Complete exact CI and reviewed adoption of these new pressure fixes.
+  Current `.20` still uses the old behavior; no restartless code adoption is qualified.
+- [x] User approved64GB hosted PostgreSQL disk and usage overages; spend cap disabled.
+- [ ] Resize after provider cooldown (approximately12:30a.m. Central December3).
+  Current provisioned disk remains12GB. This does not enlarge the80GB VM or buckets.
+- [ ] Finish isolated hosted object-version/access qualification, bounded shared
+  retention, actual retirement and representative72-hour capacity before new cycles.
+
+[Connected archive workstream](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
+No CPU quota,100-row option, raw retirement or new live origin was enabled.
 
 ## December 2, 2026 — Safe 72-hour archive and retirement preparation
 

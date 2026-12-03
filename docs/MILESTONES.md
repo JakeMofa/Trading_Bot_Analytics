@@ -2416,3 +2416,38 @@ No OFF/leave, restart, controller installation or data mutation has occurred.
 
 [Full acceptance, input hashes and limitations](PLAN/evidence/benchmark-20-sustained-acceptance-2026-12-02.json).
 [Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--collection-recovery-and-inventory-growth).
+
+
+### December2 — Safe72-hour archive/retirement preparation (additive, offline)
+
+User authorized agents to implement fixes while collection stays ON and oldA/B
+remain intact. [Connected workstream and exact live gates](PLAN/BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
+
+- [x] PR304 merged normally; same installed.20 B/epoch17 remained ON at10:02p.m.
+ Central,1,150,862 structuredACK/42 pending, all three feeds fresh.
+- [x] Actual cloud inventory: Pro/Micro,12GB disk provisioned,8GB included,
+ spend cap ON/quota warning. Database read/write;0.342GiB/hour over65min.
+- [x] Native qualification tools implemented: bounded260-object metadata paging,
+ 129-object/64,500-row raw-v1 interrupted/resumed proof,22 protected-ID planning
+ scope and exact byte-domain/two-slot capacity arithmetic. No deletion authority.
+- [ ] Complete exact CI and independent review; generated success is not live adoption.
+- [ ] Cost decision and cooldown before64GB proposal; no billing/cap changes yet.
+- [ ] Genuine hosted revision/permissions proof, scalable bounded source/index
+ custody and fresh full raw+structured readback through exact retirement.
+- [ ] Shared outbox/core retention/replay, scalable controller inventory and
+ collection-preserving new-series adoption. No raw-only cleanup capacity claim.
+- [ ] Representative volume and real A→B→fresh A test, then timed72h legs.
+
+Existing watch rawStorage/retirement is disabled, retirement SQL enumerates
+only legacy/trial scopes, and old A still occupies its unique slot. Existing
+24-request20s cycles and final192-request128MiB240s proof limits are unchanged.
+The64,000-row catalog figure describes500-row raw chunks×128 objects; the
+older diagnostic probe uses25-row chunks. Neither describes a Supabase row cap.
+
+- [x] Confirm actual provider versioning docs and project schema. Existing private
+ market-raw bucket isDISABLED/unchanged. Added a default-off version-pinned REST
+ reader candidate with fixed new bucket/origin, scoped credential sanity checks,
+ exact bytes/SHA and absolute async request/operation deadlines. No live calls.
+- [ ] Actual hosted private access, object-version retention/deletion denial,
+ policy/caching semantics and replay remain unqualified; alpha versioning is
+ not Object Lock or independent local-deletion authority.

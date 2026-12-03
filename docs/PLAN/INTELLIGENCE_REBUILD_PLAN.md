@@ -6,11 +6,46 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#december-2-2026--collection-recovery-and-inventory-growth)
+- [Current PP checkpoint](#december-2-2026--safe-72-hour-archive-and-retirement-preparation)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## December 2, 2026 — Safe 72-hour archive and retirement preparation
+
+**Current work order: build and qualify the complete archive/retirement path,
+while leaving the existing `.20` collector running and old A/B intact.**
+[One connected implementation plan](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
+At10:02p.m. Central, December2 (04:02UTC December3), the same B/epoch17
+was ON with three fresh feeds and1,150,862 verified structured ACKs/42 pending.
+PR304 has merged normally at`c0f73922`; its exact source/integration checks passed.
+
+- [x] Identify actual limits: Supabase Pro has12GB provisioned/8GB included,
+  spend cap ON and a quota warning; SQL is still read/write. This is separate
+  from code budgets. Hosted growth measured0.342GiB/hour over65min.
+- [x] Implement offline bounded manifest paging, resumable real raw-v1 verification,
+  protected new-series planning and capacity arithmetic with adversarial native
+  PostgreSQL tests. A disabled version-pinned Storage reader also has bounded
+  HTTP/cancellation tests. These tools grant no runtime or deletion authority.
+- [ ] Complete source CI/review for this additive qualification milestone.
+- [ ] Resolve the storage proposal:64GB would add about$7/month in disk charges,
+  but disabling the organization spend cap also allows other usage overages.
+  Explicit cost approval and a fresh cooldown check are pending; nothing changed.
+- [ ] Qualify actual hosted object revision/access guarantees, full readback and
+  exact-target retirement for the new series. Existing watch raw archive and
+  retirement are disabled; structured ACKs do not close that gap.
+- [ ] Bound shared outbox/core payload retention, scalable controller custody,
+  and collector-preserving adoption. Raw DROP alone does not bound total disk.
+- [ ] Prove complete A→B→fresh A with successor quotes and archive-only replay,
+  then qualify representative72h volumes and eventually the full timed legs.
+
+Conservative two-new-window growth at the historical rate, keeping the actual
+10GiB reserve and taking no early DROP credit, needs about67.3GiB free versus
+64.8GiB sampled: about2.5GiB short before extra bursts. This is a projection,
+not current capacity acceptance. The old protected slot cannot be reused;
+`pp-live-pp-benchmark-cycle-01` is an **offline candidate** separate series.
+No new live origin, role, collection, deletion, migration or quota was activated.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 
@@ -33,8 +68,8 @@ fresh, 783,156 verified ACKs and 12 pending in the cached observation. A and all
   episodes followed by running; no per-request HTTP409 pairing is claimed.
 - [x] Grafana ACK/lag and SQL/I/O charts update; Supabase scrape health is1.
   Paired storage/resource observations and explicit coverage gaps are saved.
-- [ ] Complete final documentation CI and merge
-  [PR #304](https://github.com/JakeMofa/Trading_Bot_Analytics/pull/304).
+- [x] Final documentation CI passed and
+  [PR #304](https://github.com/JakeMofa/Trading_Bot_Analytics/pull/304) merged at`c0f73922`.
   This test/evidence PR needs no deployment or collector interruption.
 - [ ] Continue sustained acceptance beyond the previous **~7h26** failure horizon;
   qualify representative72-hour growth, recovery and retirement separately.
@@ -1911,6 +1946,8 @@ outbox samples, then verify ACK rate during an archive workload.
    [Supabase query optimization](https://supabase.com/docs/guides/database/query-optimization)
 
 ## Plan map by workstream
+
+- [Safe72-hour Benchmark archive/retirement implementation and remaining gates](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
 
 - [Benchmark collection recovery and growth checks](#december-2-2026--collection-recovery-and-inventory-growth).
 - [Measured Benchmark recovery policy and parallel acceptance plan](BENCHMARK_RECOVERY_QUALIFICATION_2026_12_02.md).

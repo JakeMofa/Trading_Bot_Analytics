@@ -1,0 +1,104 @@
+{
+  "scope": "Diagnostic projections only; source inputs are actual observed bytes, not archive wire payload",
+  "local": {
+    "status": "PROJECTION_ONLY",
+    "qualified_for_72h": false,
+    "admission": false,
+    "retirement_authorized": false,
+    "units": {
+      "bytes": "bytes",
+      "gib": "2^30 bytes",
+      "time": "seconds or explicitly microseconds",
+      "throughput": "measured bytes/s, never ACK records/s"
+    },
+    "window_seconds": 259200,
+    "overlap_slots": 2,
+    "capacity": {
+      "available_bytes": 69574758400,
+      "reserve_bytes": 10737418240,
+      "explicit_headroom_allowance_bytes": 0,
+      "raw_relation_growth_bytes_per_window": 14666965939,
+      "shared_and_other_database_growth_bytes_per_window": 15811262610,
+      "non_database_filesystem_growth_bytes_per_window": 291030899,
+      "measured_shared_growth_bytes_per_window": {
+        "ops.outbox": 12452723555,
+        "core.protected_evidence": 286074168
+      },
+      "required_additional_peak_bytes_before_any_drop": 61538518896,
+      "required_available_bytes_including_reserve": 72275937136,
+      "headroom_margin_bytes": -2701178736,
+      "raw_only_drop_credit_bytes": 14666965939,
+      "projected_additional_bytes_after_one_raw_drop": 46871552957,
+      "observed_database_growth_gib_per_hour": "0.394237",
+      "measurement_discrepancy_bytes": 35545088
+    },
+    "controller_inventory": [],
+    "controller_inventory_missing_tables": [
+      "archive.generated_outbox_storage",
+      "core.candles",
+      "core.current_prices",
+      "core.feature_snapshots",
+      "core.markets",
+      "core.outcomes",
+      "core.predictions",
+      "core.protected_evidence",
+      "core.snapshot_evidence",
+      "ops.outbox",
+      "raw.events"
+    ],
+    "archive": null,
+    "holds": [
+      "two_slot_headroom_insufficient",
+      "controller_inventory_measurements_incomplete",
+      "archive_payload_byte_bounds_missing",
+      "representative_end_to_end_archive_readback_removal_replay_unqualified"
+    ],
+    "required_end_to_end_evidence": [
+      "representative generation byte/row distribution and input hashes",
+      "same-VM successor keeps collecting during upload/full independent readback",
+      "timeouts/retries/resume preserve exact immutable receipts and payloads",
+      "authorized exact raw-partition removal and post-removal archived replay",
+      "fresh successor quotes plus next A/B transition and bounded history queries"
+    ],
+    "limitations": [
+      "Constant-rate projection from the supplied interval, not a 72h acceptance.",
+      "Physical relation sizes include indexes/TOAST/freepages; wire and decoded bytes require separate measurements.",
+      "Available space already accounts for existing retained data; no implicit shared-table cleanup or early DROP credit.",
+      "Two-slot peak covers two new windows only; shared history keeps growing across later rotations unless separately qualified cleanup exists.",
+      "Two-slot peak excludes extra scratch/retry/WAL/log bursts beyond the supplied headroom allowance.",
+      "Wire bytes mean separately measured encoded payload bytes; runtime verification accounted bytes/requests are separate inputs.",
+      "Serial phase estimate is not an actual end-to-end archive/delete duration; a DROP operation is not a bytes/s transfer.",
+      "The metadata row cap does not apply to the separate ops.outbox page stream; every table still requires full runtime-budget qualification."
+    ]
+  },
+  "hosted": {
+    "observations": [
+      {
+        "utc": "2026-12-03T02:57:24.061357+00:00",
+        "database_bytes": 7304582835
+      },
+      {
+        "utc": "2026-12-03T04:02:21.669490+00:00",
+        "database_bytes": 7701624499
+      }
+    ],
+    "elapsed_seconds": 3897.608133,
+    "growth_bytes": 397041664,
+    "observed_database_gib_per_hour": 0.3415391870247664,
+    "illustrative_database_gib_after_additional72h": 31.763518222913504,
+    "proposal_disk_gb_as_displayed": 64,
+    "included_disk_gb": 8,
+    "published_extra_disk_usd_per_gb_month": 0.125,
+    "proposal_extra_disk_usd_per_month": 7,
+    "status": "PROPOSAL_NOT_APPLIED",
+    "billing_effect": "Requires removing organization spend cap; enables other usage overages too, not a7USDtotalbillcap",
+    "remaining": "Usercostauthorization and effectiveproviderresizecooldown; WAL/system/headroom +concurrentProd ingestionnotcoveredbydatabaseonlyprojection",
+    "proposal": "64GB disk, not applied; full organization spend-cap effect and cooldown require explicit approval/verification"
+  },
+  "local_input_scope": "Actual December2 49.98min local growth interval and64.80GiB free at23:22UTC; not fresh current free space. Existing code reserve10GiB preserved. Worst case two full new windows before any raw DROP, existing retained allocations already in used disk.",
+  "source_references": {
+    "local_bytes": "benchmark-20-sustained-acceptance-2026-12-02.json",
+    "hosted_disk_and_spend_cap": "Live Infrastructure, Usage and Billing browser inspection; no changes",
+    "published_disk_pricing": "https://supabase.com/pricing"
+  }
+}

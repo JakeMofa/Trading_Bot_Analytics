@@ -1,0 +1,69 @@
+{
+  "scope": "Offline generated PostgreSQL17 archive qualification only; no live archive/rotation/admission/removal authority",
+  "source_base": "c0f73922d8c07524a8ce101d03765fcf47e13575",
+  "files_sha256": {
+    "backend/postgres/sealed_manifest_reader.py": "55d74d5aba4a1f578db0dbb846da0665521cbc72bc1603b4444f8f70fb1652f7",
+    "backend/postgres/rotation_scope.py": "0c2b37559fa29d80221ea53cc8ac017a01abe1da50908820817ba6ce8668ac81",
+    "deploy/preprod/raw_manifest_progress.py": "ff43d70e9f442a0fcd433cd47b807fb134caba3909b96a5406c74d5c1488821b",
+    "deploy/preprod/generation_capacity.py": "f4124ffb1d122dbaca22ae1fc53ce6ee90fc0123756b7e7e4b38f14416bb44db",
+    "backend/tests/test_postgres_sealed_manifest_reader.py": "524578b457f4ffdef48d574c0f429b29c64c8049ab4f6098aedc0e142819925b",
+    "backend/tests/test_postgres_rotation_scope.py": "567a55baea6fd2f0a6a11df95e2ca8be175413ac1c6e6ef86d5f122b96523393",
+    "backend/tests/test_postgres_raw_manifest_progress.py": "a6e1de10cc9c9be706024ecb67ca3ba3a71b7c5eca6e0515d6aca6f0daac6ce7",
+    "deploy/preprod/tests/test_generation_capacity.py": "a55345b3337673051ec37a9cfe22609319616484551b3386e3cc22f9b4ce6524"
+  },
+  "validation": [
+    {
+      "suite": "Three new native suites together: raw_manifest_progress/sealed_manifest_reader/rotation_scope",
+      "mode": "Standalone private PostgreSQL17 fixture",
+      "tests": 13,
+      "skipped": 0,
+      "passed": true,
+      "seconds": 7.566
+    },
+    {
+      "suite": "Same three suites on one shared external-DSN-style generated foundation",
+      "mode": "Restricted migrator and independent read-only reader; existing app schema/roles/rows checked before and after",
+      "tests": 13,
+      "skipped": 0,
+      "passed": true,
+      "seconds": 3.639
+    },
+    {
+      "suite": "generation_capacity",
+      "tests": 14,
+      "skipped": 0,
+      "passed": true,
+      "seconds": 0.004
+    },
+    {
+      "suite": "Existing renewal diagnostics plus new rotation_scope and sealed_manifest_reader",
+      "tests": 14,
+      "skipped": 0,
+      "passed": true,
+      "seconds": 8.321
+    }
+  ],
+  "scenarios": [
+    "260 manifests keyset-paged as128/128/4; exact stock seal restored across metadata pages",
+    "129 stock raw-v1 gzip objects/64500 rows; interrupted authenticated read after29000 rows, resumed from committed signed cursor",
+    "Altered gzip/body/types, origin/gen/version/policy/reader mismatch, expired/replayed requests and concurrent cursor advance",
+    "Login reader switching effective role toapp refused;22 fixture protected IDs cannot be targets/successors",
+    "Read-only metadata page shares one SQL snapshot with seal predicates; oversized metadata/manifestIDs held; successor writes continue",
+    "Capacity arithmetic distinguishes raw/shared/filesystem, total vs new growth, both slots, measured byte domains and existing10GiBreserve"
+  ],
+  "fixture_cleanup": "Independent external harness reported exact equality for roles,memberships,objects+ACLs,schemas,databases and allapplicationtable counts; no residual new fixture tables",
+  "limitations": [
+    "Protected registry, source revisions and immutable object versions/policies are generated fixture inputs; real hosted bindings remain unqualified",
+    "Manifest index compilation is still one catalog-wide transaction without a qualified aggregate generation-sized budget",
+    "Resumable completion is not fresh final readback or deletion authority",
+    "No real hosted version adapter, new role grants, partition DROP permit, shared payload cleanup, collection-preserving adoption or72hloadrun performed",
+    "Existing `.20` image/source/controller, profiles, code guards and retained data unchanged"
+  ],
+  "admission": false,
+  "retirement_authorized": false,
+  "live_changes": false,
+  "local_test_log_sha256": {
+    "standalone.log": "6a19c94fa4659b70f050626a720e3aa29d67af5cc8ccb9544732888fba0bd547",
+    "external.log": "ec0cfffb6843d1f3d11cbfef75750680426d77e9bac2245d6ad4a507e7e399b8"
+  }
+}

@@ -890,7 +890,9 @@ class LifecycleRepository:
     def verify_local_chunk(self, connection, generation_id, manifest, decoded, limits):
         local, _ = self._page(connection, generation_id, manifest['coverage']['after'],
                               replace(limits, max_rows=max(1, manifest['row_count'])))
-        if wire(local) != decoded:
+        # Python considers True == 1; archive integrity requires exact canonical
+        # JSON types and decimal strings, not Python container equality.
+        if encoded(local) != encoded(decoded):
             raise ArchiveIntegrityError('sealed local content differs from authenticated archive')
 
     def retire_in_transaction(self, connection, generation, digest):
@@ -1010,7 +1012,7 @@ class ArchiveWorker:
             self.transport.put_if_absent(manifest['object_key'], blob,
                                          timeout_seconds=budget.request(len(blob)))
             budget.check()
-            if read_verified(self.transport, manifest, budget) != wire(rows):
+            if encoded(read_verified(self.transport, manifest, budget)) != encoded(rows):
                 raise ArchiveIntegrityError('raw authenticated readback mismatch')
             self.repository.record_manifest(generation_id, manifest)
         if not more:

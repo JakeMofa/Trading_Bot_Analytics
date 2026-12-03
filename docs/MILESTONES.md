@@ -2451,3 +2451,38 @@ older diagnostic probe uses25-row chunks. Neither describes a Supabase row cap.
 - [ ] Actual hosted private access, object-version retention/deletion denial,
  policy/caching semantics and replay remain unqualified; alpha versioning is
  not Object Lock or independent local-deletion authority.
+
+
+### December2 — Approved capacity and isolated archive setup
+
+- [x] PR305 passed exact source CI47034970636 and required merge checks; merged
+ normally at28bef3b7. Qualification tools remain disconnected from live collection.
+- [x] User approved64GB Supabase disk and usage overages. Spend cap disabled
+ and confirmed in UI at approximately05:04UTC December3.
+- [ ] Resize12GB→64GB after provider cooldown, earliest recheck approximately
+ 06:30UTC December3 /12:30a.m. Central. No compute change or collector restart.
+- [x] New empty private market-raw-benchmark-cycle-01 bucket created with versioning,
+ no automatic expiration and exact2MiB limit; SQL confirms settings. No bucket-specific policies provisioned.
+ Existing market-raw remains private/versioning disabled.
+- [x] At05:10:36UTC, same B/epoch17 and actor remained ON with valid lease;
+ three feeds fresh;1,253,296 verified structuredACK/609 pending, oldest20.845s.
+ Sealed A remains334,704ACK/0pending. No live retirement or raw archive enabled.
+- [ ] Hosted permission/version-loss qualification, bounded shared retention,
+ exact reviewed runtime finalizer and representative72h proof remain required.
+
+### December2 — Canonical integrity and generated retirement follow-up
+
+- [x] Reproduce old verifier accepting JSON1→true; canonical-byte comparisons
+ reject it in local verification and authenticated upload readback.
+- [x] Native generated A→B→fresh A exercises two actual partition DROPs after
+ stock full raw/structured verification, successor commits and raw replay parity.
+ Lost versions, altered structured data, reader lease and manualOFF retain data.
+- [x] Offline HTTP/version bridge plus existing native paging/resume suites pass
+ 16/16 on a restricted shared foundation; roles, grants, schemas and rows restored.
+- [x] Root lifecycle/version/retirement focused run48/48, zero skips,21.627s.
+ Final shared-retention fixture4/4 external, zero skips,0.363s;17 combined
+ standalone retention/CI-control tests passed, zero skips,1.570s.
+ Existing lifecycle/scoped archive/history suites passed37/37 on the correctly
+ ledger-migrated generated foundation with its actual three-connection lifecycle cap.
+- [ ] Complete peer review, restricted-CI registration and exact source CI for
+ this follow-up. These results do not authorize hosted or72h retirement.

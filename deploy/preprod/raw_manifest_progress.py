@@ -91,9 +91,13 @@ class SealedRawInventory:
     expires_at: datetime
 
     def check(self):
+        if not self.origin.startswith("generated-shadow-"):
+            raise LifecycleHold("generated raw inventory origin required")
+        self._check_fields()
+
+    def _check_fields(self):
         if (
-            not self.origin.startswith("generated-shadow-")
-            or str(UUID(self.generation)) != self.generation
+            str(UUID(self.generation)) != self.generation
             or not re.fullmatch(r"[a-f0-9]{64}", self.seal_sha256)
             or not re.fullmatch(r"[a-f0-9]{64}", self.destination.policy_sha256)
             or any(

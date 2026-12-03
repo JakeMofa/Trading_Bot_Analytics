@@ -17,21 +17,25 @@ environment named in each note before applying its operational steps.
 **Current work order: build and qualify the complete archive/retirement path,
 while leaving the existing `.20` collector running and old A/B intact.**
 [One connected implementation plan](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
-At10:02p.m. Central, December2 (04:02UTC December3), the same B/epoch17
-was ON with three fresh feeds and1,150,862 verified structured ACKs/42 pending.
+At11:10p.m. Central, December2 (05:10UTC December3), the same B/epoch17
+was ON with three fresh feeds and1,253,296 verified structured ACKs/609 pending.
 PR304 has merged normally at`c0f73922`; its exact source/integration checks passed.
 
 - [x] Identify actual limits: Supabase Pro has12GB provisioned/8GB included,
-  spend cap ON and a quota warning; SQL is still read/write. This is separate
+  spend cap initially ON; user approved64GB and usage overages. The cap is now
+  disabled;64GB remains pending the provider cooldown. SQL is read/write. This is separate
   from code budgets. Hosted growth measured0.342GiB/hour over65min.
 - [x] Implement offline bounded manifest paging, resumable real raw-v1 verification,
   protected new-series planning and capacity arithmetic with adversarial native
   PostgreSQL tests. A disabled version-pinned Storage reader also has bounded
   HTTP/cancellation tests. These tools grant no runtime or deletion authority.
-- [ ] Complete source CI/review for this additive qualification milestone.
-- [ ] Resolve the storage proposal:64GB would add about$7/month in disk charges,
-  but disabling the organization spend cap also allows other usage overages.
-  Explicit cost approval and a fresh cooldown check are pending; nothing changed.
+- [x] PR305 qualification tools passed exact source/integration checks and merged
+  normally at`28bef3b7`. The next generated retirement/replay milestone is under review.
+- [x] User approved64GB disk and other usage overages; spend cap disabled and UI-confirmed.
+- [ ] Apply64GB after the native resize cooldown (earliest recheck approximately
+  December3,12:30a.m. Central); current provisioned disk remains12GB.
+- [x] Create an isolated private versioned test bucket, exact2MiB limit and no
+  automatic expiration. No bucket-specific access policies provisioned; no collector uses it. Old bucket unchanged.
 - [ ] Qualify actual hosted object revision/access guarantees, full readback and
   exact-target retirement for the new series. Existing watch raw archive and
   retirement are disabled; structured ACKs do not close that gap.
@@ -45,7 +49,8 @@ Conservative two-new-window growth at the historical rate, keeping the actual
 64.8GiB sampled: about2.5GiB short before extra bursts. This is a projection,
 not current capacity acceptance. The old protected slot cannot be reused;
 `pp-live-pp-benchmark-cycle-01` is an **offline candidate** separate series.
-No new live origin, role, collection, deletion, migration or quota was activated.
+No new live origin, role, collection, deletion or migration was activated.
+The approved spend-cap change and empty qualification bucket do not enable retirement.
 
 ## December 2, 2026 — Collection recovery and inventory growth
 

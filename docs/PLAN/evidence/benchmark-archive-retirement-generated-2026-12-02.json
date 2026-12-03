@@ -1,0 +1,131 @@
+{
+  "format": "benchmark-archive-retirement-generated-qualification-v1",
+  "date_central": "2026-12-02",
+  "runtime_changed": false,
+  "live_retirement_authorized": false,
+  "source_files_sha256": {
+    "backend/postgres/lifecycle.py": "8a3481a307b679410e2fb6c5a6d53b65d6877f62f3a82128b6451db1b00bca80",
+    "deploy/preprod/raw_manifest_progress.py": "ad5ee16fe58988d96ab84ba9009c279f8e179885a8cb3474f7ac4174fe22e820",
+    "deploy/preprod/raw_versioned_fixture.py": "fbc3bac90180553cf8376c913e9b961a811bcfa28c20ee4dfc45fc07e8222952",
+    "backend/tests/test_postgres_generated_retirement_replay.py": "64012262469fd538d26bec261ee14053dba6581615e53eb0e08dfe6009942e22",
+    "backend/tests/test_postgres_raw_versioned_fixture.py": "4d393ffc774c922826e45506815d4e7d5f8c2d22ee72b4524984c5b11665cd89",
+    "backend/postgres/shared_payload_retention.py": "dc43028509c1f0c87d21d6ea924f41c21b54f2d8edf150f6dc72a332dbde86a7",
+    "backend/tests/test_shared_payload_retention.py": "7841b6157b398bd07cafeb215e2916e1864cdff1c593b698a235dd607d887f98",
+    "deploy/preprod/qualify_postgres.py": "24a664f3bed783719eb37e82e8d4d7e2c78bff8c72e0cf22a4961c9b8ba515aa"
+  },
+  "tests": [
+    {
+      "scope": "root focused lifecycle, generated retirement, versioned bridge, HTTP reader and resumable raw proof",
+      "passed": 48,
+      "skipped": 0,
+      "seconds": 29.711
+    },
+    {
+      "scope": "root restricted shared fixture, manifest/metadata/rotation/version bridge",
+      "passed": 16,
+      "skipped": 0,
+      "seconds": 4.23,
+      "cleanup_equal": [
+        "roles",
+        "memberships",
+        "objects_and_grants",
+        "schemas",
+        "databases",
+        "app_rows"
+      ]
+    },
+    {
+      "scope": "root restricted shared fixture, frozen-version generated retirement",
+      "passed": 4,
+      "skipped": 0,
+      "seconds": 3.41,
+      "cleanup_equal": [
+        "roles",
+        "memberships",
+        "objects_and_grants",
+        "schemas",
+        "databases",
+        "app_rows"
+      ]
+    },
+    {
+      "scope": "existing lifecycle/scoped archive/history regression suites on actual ledger-enabled isolated PG foundation with lifecycle3connection profile",
+      "passed": 37,
+      "skipped": 0,
+      "seconds": 63.493,
+      "fixture_note": "Initial characterization used an incomplete private fixture (no migration ledger/no lifecycle role connection limit); corrected private harness to actual CI profile, no source workaround. Existing suites leave generated origins until owned cluster disposal, not a cleanup-parity claim."
+    },
+    {
+      "scope": "root shared retention and CI partitions/controller-first",
+      "passed": 17,
+      "skipped": 0,
+      "seconds": 1.57
+    },
+    {
+      "scope": "root exact late-native external shared retention protocol + local restricted reader",
+      "passed": 4,
+      "skipped": 0,
+      "seconds": 0.363,
+      "archive_principal": "privileged generated fixture login in read-only session; not hosted SELECT-only authentication",
+      "neighbor_preserved": true
+    }
+  ],
+  "proven": [
+    "canonical JSON number versus Boolean mismatch rejected; previous comparator reproduced failing",
+    "two generated physical raw partition DROPs after stock fresh verification with successor commits",
+    "archive-only raw history matches prior rows",
+    "compiled raw version mapping substitution refused even with identical body",
+    "lost version, altered structured payload, reader lease and manual OFF retain partition",
+    "stock129manifest catalog holds without removal"
+  ],
+  "not_proven": [
+    "PP permit or new live origin admission",
+    "actual Supabase reader/writer policy or permanent version retention",
+    "72hour throughput, filesystem reclamation or complete shared core retention",
+    "collection-preserving deployment or runtime adoption"
+  ],
+  "provider_setup": {
+    "spend_cap_disabled": true,
+    "user_approved_disk_gb": 64,
+    "provisioned_disk_gb": 12,
+    "resize_pending_provider_cooldown": true,
+    "earliest_recheck_approx_utc": "2026-12-03T06:30:30Z",
+    "test_bucket": "market-raw-benchmark-cycle-01",
+    "private": true,
+    "versioning": "ENABLED",
+    "file_size_limit_bytes": 2097152,
+    "lifecycle_configuration": null,
+    "objects": 0,
+    "policies": 0,
+    "existing_bucket_unchanged": true,
+    "bucket_specific_policies_provisioned": false
+  },
+  "live_readonly_observation": {
+    "at_utc": "2026-12-03T05:10:36.839842+00:00",
+    "release": ".20",
+    "epoch": 17,
+    "slot": "B",
+    "collector_running": true,
+    "valid_lease": true,
+    "feeds_fresh": true,
+    "b_acknowledged": 1253296,
+    "b_pending": 609,
+    "b_oldest_pending_seconds": 20.845371,
+    "a_acknowledged": 334704,
+    "a_pending": 0,
+    "raw_retirement_enabled": false
+  },
+  "shared_retention_experiment": {
+    "envelopes": 18,
+    "local_payload_bytes_before": 45069,
+    "local_payload_bytes_after": 36,
+    "external_compact_custody_bytes": 11027,
+    "external_logical_net_reduction_bytes": 34006,
+    "standalone_logical_net_reduction_bytes": 34060,
+    "calculation": "actual as-of Gaussian baseline exact after archived current price advances to a newer revision",
+    "core_rows_retained": true,
+    "protected_evidence_payload_cleanup_refused": true,
+    "live_cleanup_authorized": false,
+    "physical_disk_reclaimed_proven": false
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "actual_service_entry": "postgres.pp_structured_service.supervise",
+  "case_sequence": [
+    "50",
+    "100",
+    "100",
+    "50"
+  ],
+  "cgroup_limits_applied": false,
+  "cleanup": {
+    "all_successful_case_cluster_roots_removed": true,
+    "initial_attempt_failed_before_workload": "Unixsocketpathname too long; failurepreservedcase-1-50/stderr.log; subsequentownedshortroots correctedonlyfixtureisolation",
+    "native_teardown_requires_checked_pg_ctl_stop": true
+  },
+  "files_sha256": {
+    "bench_service.py": "a08fee587522b912c1e3795dea7e61fd785e9861a8f7c4e40ca7c96db54c47f9",
+    "binding-attempt2.json": "6a06ad36b76b93668b291633a42199a71e9d7c4dfc06467858de06b87a7455ab",
+    "results.json": "c40e9eaa4e55d4df0d0f58770a4632b3815d43db76e0fc49817ec724375d405f",
+    "run_abba.py": "3cd71cff41b81d0556806bb75a6caabd75b82ae38cd886ce7f9cba9ef757f1c1"
+  },
+  "format": "native-service-supervise-abba-v1",
+  "integrity": {
+    "all_case_digests_equal": true,
+    "byte_total_difference": "8bytes betweenprofiles is JSONarray framing from8fewerpages; individualenvelopes/digest identical",
+    "exact_rows_and_ACK_each_case": 1200,
+    "largest_encoded_page_bytes": 261917,
+    "no_retry_or_hold_in_successful_cases": true,
+    "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+    "page_byte_limit": 262144
+  },
+  "limits": [
+    "owned local PG17 Unix sockets; no hosted/WAN/CPU-quota qualification",
+    "single producer preloaded backlog, generated candle payloads only, not three live feed arrival trace",
+    "driver diagnostic packing overhead remains in unattributed service overhead",
+    "remote factory reuses one native session but omits managed TLS/credential checkout checks",
+    "stage CPU is client process CPU, not PostgreSQL server CPU",
+    "fixed target completion omits final 100ms wait equally in both profiles",
+    "No concurrent collection, market-rollover burst or three-source mixture; not sustained72h/catchup qualification",
+    "Actual supervise loop and synchronous100ms wait retained; process main() credential/startup/admission controls not invoked",
+    "No claim about live origin arrival rate, hosted network RTT, provider CPU or latency bottleneck",
+    "No live service/profile/CPU or collector change"
+  ],
+  "observed_local_comparison": {
+    "client_cpu_reduction_fraction": 0.029486265487107977,
+    "elapsed_reduction_fraction": 0.22805409820600447,
+    "elapsed_saving_seconds": 0.9766434999999998,
+    "service_wait_fraction_of_elapsed_saving": 0.8612037043199489,
+    "service_wait_saving_seconds": 0.8410889999999998,
+    "throughput_gain_fraction": 0.2954275651648759
+  },
+  "per_case": [
+    {
+      "actual_supervise": true,
+      "byte_limited_nonfinal_pages": 5,
+      "case": 1,
+      "cgroup_limits_applied": false,
+      "client_process_cpu_seconds": 1.161376,
+      "fake_WAN_latency_seconds": 0,
+      "final_wait_returns_immediately_on_target": true,
+      "hosted_and_local_ack_verified": 1200,
+      "limitations": [
+        "owned local PG17 Unix sockets; no hosted/WAN/CPU-quota qualification",
+        "single producer preloaded backlog, generated candle payloads only, not three live feed arrival trace",
+        "driver diagnostic packing overhead remains in unattributed service overhead",
+        "remote factory reuses one native session but omits managed TLS/credential checkout checks",
+        "stage CPU is client process CPU, not PostgreSQL server CPU",
+        "fixed target completion omits final 100ms wait equally in both profiles"
+      ],
+      "max_page_bytes": 261917,
+      "median_rows_per_page": 50,
+      "minimum_page_rows": 5,
+      "mode": "50",
+      "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+      "page_max_s": 0.1811396249977406,
+      "page_p95_s": 0.08725116700225044,
+      "pages": 25,
+      "phase_client_process_cpu_seconds": {
+        "archive_import": 0.514074,
+        "authenticated_readback": 0.316632,
+        "local_ack": 0.136922,
+        "local_page_sql_fetch_and_pack": 0.052585,
+        "service_wait": 0.001132,
+        "unattributed_service_overhead": 0.140031
+      },
+      "phase_seconds": {
+        "archive_import": 0.718136,
+        "authenticated_readback": 0.330798,
+        "local_ack": 0.308067,
+        "local_page_sql_fetch_and_pack": 0.09674,
+        "service_wait": 2.518281,
+        "unattributed_service_overhead": 0.410948
+      },
+      "rows": 1200,
+      "rows_per_page": 48.0,
+      "rows_per_second": 273.787,
+      "seconds": 4.38297,
+      "service_wait_calls": 25,
+      "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+      "total_encoded_bytes": 3139393
+    },
+    {
+      "actual_supervise": true,
+      "byte_limited_nonfinal_pages": 9,
+      "case": 2,
+      "cgroup_limits_applied": false,
+      "client_process_cpu_seconds": 1.069879,
+      "fake_WAN_latency_seconds": 0,
+      "final_wait_returns_immediately_on_target": true,
+      "hosted_and_local_ack_verified": 1200,
+      "limitations": [
+        "owned local PG17 Unix sockets; no hosted/WAN/CPU-quota qualification",
+        "single producer preloaded backlog, generated candle payloads only, not three live feed arrival trace",
+        "driver diagnostic packing overhead remains in unattributed service overhead",
+        "remote factory reuses one native session but omits managed TLS/credential checkout checks",
+        "stage CPU is client process CPU, not PostgreSQL server CPU",
+        "fixed target completion omits final 100ms wait equally in both profiles"
+      ],
+      "max_page_bytes": 261917,
+      "median_rows_per_page": 52,
+      "minimum_page_rows": 49,
+      "mode": "100",
+      "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+      "page_max_s": 0.11807774999761023,
+      "page_p95_s": 0.11239583299902733,
+      "pages": 17,
+      "phase_client_process_cpu_seconds": {
+        "archive_import": 0.468724,
+        "authenticated_readback": 0.296819,
+        "local_ack": 0.125172,
+        "local_page_sql_fetch_and_pack": 0.057672,
+        "service_wait": 0.000701,
+        "unattributed_service_overhead": 0.120791
+      },
+      "phase_seconds": {
+        "archive_import": 0.629024,
+        "authenticated_readback": 0.32268,
+        "local_ack": 0.264602,
+        "local_page_sql_fetch_and_pack": 0.100712,
+        "service_wait": 1.685975,
+        "unattributed_service_overhead": 0.292845
+      },
+      "rows": 1200,
+      "rows_per_page": 70.588,
+      "rows_per_second": 364.096,
+      "seconds": 3.295837,
+      "service_wait_calls": 17,
+      "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+      "total_encoded_bytes": 3139385
+    },
+    {
+      "actual_supervise": true,
+      "byte_limited_nonfinal_pages": 9,
+      "case": 3,
+      "cgroup_limits_applied": false,
+      "client_process_cpu_seconds": 1.086455,
+      "fake_WAN_latency_seconds": 0,
+      "final_wait_returns_immediately_on_target": true,
+      "hosted_and_local_ack_verified": 1200,
+      "limitations": [
+        "owned local PG17 Unix sockets; no hosted/WAN/CPU-quota qualification",
+        "single producer preloaded backlog, generated candle payloads only, not three live feed arrival trace",
+        "driver diagnostic packing overhead remains in unattributed service overhead",
+        "remote factory reuses one native session but omits managed TLS/credential checkout checks",
+        "stage CPU is client process CPU, not PostgreSQL server CPU",
+        "fixed target completion omits final 100ms wait equally in both profiles"
+      ],
+      "max_page_bytes": 261917,
+      "median_rows_per_page": 52,
+      "minimum_page_rows": 49,
+      "mode": "100",
+      "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+      "page_max_s": 0.11710750000202097,
+      "page_p95_s": 0.11086837500624824,
+      "pages": 17,
+      "phase_client_process_cpu_seconds": {
+        "archive_import": 0.483399,
+        "authenticated_readback": 0.298206,
+        "local_ack": 0.122697,
+        "local_page_sql_fetch_and_pack": 0.059304,
+        "service_wait": 0.00072,
+        "unattributed_service_overhead": 0.122129
+      },
+      "phase_seconds": {
+        "archive_import": 0.627225,
+        "authenticated_readback": 0.323657,
+        "local_ack": 0.256273,
+        "local_page_sql_fetch_and_pack": 0.103766,
+        "service_wait": 1.696662,
+        "unattributed_service_overhead": 0.308308
+      },
+      "rows": 1200,
+      "rows_per_page": 70.588,
+      "rows_per_second": 361.894,
+      "seconds": 3.315892,
+      "service_wait_calls": 17,
+      "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+      "total_encoded_bytes": 3139385
+    },
+    {
+      "actual_supervise": true,
+      "byte_limited_nonfinal_pages": 5,
+      "case": 4,
+      "cgroup_limits_applied": false,
+      "client_process_cpu_seconds": 1.060472,
+      "fake_WAN_latency_seconds": 0,
+      "final_wait_returns_immediately_on_target": true,
+      "hosted_and_local_ack_verified": 1200,
+      "limitations": [
+        "owned local PG17 Unix sockets; no hosted/WAN/CPU-quota qualification",
+        "single producer preloaded backlog, generated candle payloads only, not three live feed arrival trace",
+        "driver diagnostic packing overhead remains in unattributed service overhead",
+        "remote factory reuses one native session but omits managed TLS/credential checkout checks",
+        "stage CPU is client process CPU, not PostgreSQL server CPU",
+        "fixed target completion omits final 100ms wait equally in both profiles"
+      ],
+      "max_page_bytes": 261917,
+      "median_rows_per_page": 50,
+      "minimum_page_rows": 5,
+      "mode": "50",
+      "ordered_revision_digest": "114eabc064cf21555688936f14d45737a2fca47918ea107b1672bc6ee1121ebe",
+      "page_max_s": 0.11647049999737646,
+      "page_p95_s": 0.08098120799695607,
+      "pages": 25,
+      "phase_client_process_cpu_seconds": {
+        "archive_import": 0.461947,
+        "authenticated_readback": 0.299693,
+        "local_ack": 0.133704,
+        "local_page_sql_fetch_and_pack": 0.043623,
+        "service_wait": 0.001036,
+        "unattributed_service_overhead": 0.120469
+      },
+      "phase_seconds": {
+        "archive_import": 0.59884,
+        "authenticated_readback": 0.315024,
+        "local_ack": 0.303096,
+        "local_page_sql_fetch_and_pack": 0.078051,
+        "service_wait": 2.546534,
+        "unattributed_service_overhead": 0.340501
+      },
+      "rows": 1200,
+      "rows_per_page": 48.0,
+      "rows_per_second": 286.941,
+      "seconds": 4.182046,
+      "service_wait_calls": 25,
+      "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+      "total_encoded_bytes": 3139393
+    }
+  ],
+  "platform_scope": "macOS native PostgreSQL17 Unix sockets",
+  "profiles": {
+    "100": {
+      "mean_client_cpu_seconds": 1.078167,
+      "mean_elapsed_seconds": 3.3058645,
+      "mean_phase_client_cpu_seconds": {
+        "archive_import": 0.4760615,
+        "authenticated_readback": 0.2975125,
+        "local_ack": 0.1239345,
+        "local_page_sql_fetch_and_pack": 0.058488,
+        "service_wait": 0.0007105,
+        "unattributed_service_overhead": 0.12146
+      },
+      "mean_phase_wall_seconds": {
+        "archive_import": 0.6281245,
+        "authenticated_readback": 0.32316849999999997,
+        "local_ack": 0.2604375,
+        "local_page_sql_fetch_and_pack": 0.102239,
+        "service_wait": 1.6913185,
+        "unattributed_service_overhead": 0.3005765
+      },
+      "pooled_verified_ack_per_second": 362.99128412552903
+    },
+    "50": {
+      "mean_client_cpu_seconds": 1.110924,
+      "mean_elapsed_seconds": 4.282508,
+      "mean_phase_client_cpu_seconds": {
+        "archive_import": 0.4880105,
+        "authenticated_readback": 0.3081625,
+        "local_ack": 0.135313,
+        "local_page_sql_fetch_and_pack": 0.048104,
+        "service_wait": 0.001084,
+        "unattributed_service_overhead": 0.13025
+      },
+      "mean_phase_wall_seconds": {
+        "archive_import": 0.658488,
+        "authenticated_readback": 0.322911,
+        "local_ack": 0.30558149999999995,
+        "local_page_sql_fetch_and_pack": 0.0873955,
+        "service_wait": 2.5324074999999997,
+        "unattributed_service_overhead": 0.3757245
+      },
+      "pooled_verified_ack_per_second": 280.209634167642
+    }
+  },
+  "qualified_for_live_activation": false,
+  "source_sha": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+  "zero_emulated_wan_latency": true,
+  "private_source_receipt_sha256": "d9a25c9b8f2124f17fa9aa13cd7079bbade35be7352c884d1417c5be1d9044ca",
+  "live_flag_changed": false,
+  "live_throughput_qualified": false
+}

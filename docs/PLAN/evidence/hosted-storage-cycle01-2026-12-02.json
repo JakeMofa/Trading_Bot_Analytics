@@ -1,0 +1,103 @@
+{
+  "format": "hosted-synthetic-storage-version-proof-v1",
+  "utc_date": "2026-12-03",
+  "bucket": "market-raw-benchmark-cycle-01",
+  "scope": "One synthetic object and two ordinary test identities; admin performed the replacement and created the delete marker.",
+  "authorized_window_hours": 16,
+  "provider_program_sha256": "445f051c40f6722c60dc3b3da14833150288307ed59b9eacdeb16f8f2614391b",
+  "binding_sha256": "1c1e2328d2b9ff70d55084b55030d92f06763b855e8f78c0c3592481a4ed92aa",
+  "installed_policy_set_sha256": "6d0dd94a36d894f97e14f15e9598b8a42aecbd1941e813624c9054a3d4c5b66a",
+  "chain": [
+    {
+      "phase": "writer-create",
+      "at_utc": "2026-12-03T06:44:07.620739+00:00",
+      "receipt_sha256": "8500c8b4ff9f36eaf9c840ee788ff8304d74df3a6066137f1b79fc4f7919c683",
+      "previous_receipt_sha256": null
+    },
+    {
+      "phase": "reader-original",
+      "at_utc": "2026-12-03T06:44:21.556804+00:00",
+      "receipt_sha256": "e3c9750f3b0c392fae93a3839937135dc56e8b4b7de87c772d0590cf4de4ffbf",
+      "previous_receipt_sha256": "8500c8b4ff9f36eaf9c840ee788ff8304d74df3a6066137f1b79fc4f7919c683"
+    },
+    {
+      "phase": "admin-replace",
+      "at_utc": "2026-12-03T06:44:46.570825+00:00",
+      "receipt_sha256": "edf8e250bc9bf43b1db0e64df8b6a6d33122bff9fa741f4daa99996e25d7d0a3",
+      "previous_receipt_sha256": "e3c9750f3b0c392fae93a3839937135dc56e8b4b7de87c772d0590cf4de4ffbf"
+    },
+    {
+      "phase": "reader-replaced",
+      "at_utc": "2026-12-03T06:44:57.455592+00:00",
+      "receipt_sha256": "476870377dc3be570149a903390f1eabc32ef09406642c9c45ada072e7a8e4f8",
+      "previous_receipt_sha256": "edf8e250bc9bf43b1db0e64df8b6a6d33122bff9fa741f4daa99996e25d7d0a3"
+    },
+    {
+      "phase": "admin-marker",
+      "at_utc": "2026-12-03T06:45:04.120721+00:00",
+      "receipt_sha256": "b769a13bcb28495924628d5f387cc999b6ab29dad6705643a7c93004e681e602",
+      "previous_receipt_sha256": "476870377dc3be570149a903390f1eabc32ef09406642c9c45ada072e7a8e4f8"
+    },
+    {
+      "phase": "reader-marked",
+      "at_utc": "2026-12-03T06:45:14.678650+00:00",
+      "receipt_sha256": "e1f0c9b0fb72797fc86221654ca532ed5755c5f844a7ce91b782ff00b8da173f",
+      "previous_receipt_sha256": "b769a13bcb28495924628d5f387cc999b6ab29dad6705643a7c93004e681e602"
+    }
+  ],
+  "revision_1": {
+    "version": "db8f490f-a73b-4f85-8f17-9dcfc0410f71",
+    "bytes": 98,
+    "sha256": "50960ba457576fc0cd6304ad4520ce5a4e2f9155987e04613c0dc9364da2da2f",
+    "pinned_reads": [
+      "original",
+      "after_replacement",
+      "after_delete_marker"
+    ]
+  },
+  "revision_2": {
+    "version": "8ec9253b-c80f-491e-830a-8901a6404ae8",
+    "bytes": 98,
+    "sha256": "9ded1fa4e33eb6d88fbc9175fd0dd47ff6b3d4a3236c46d42356bdd9255b151d"
+  },
+  "current_get_after_marker_http_status": 400,
+  "catalog_proof": {
+    "at_utc": "2026-12-03T06:45:13.573572+00:00",
+    "receipt_sha256": "a8addec005a4808b1093b027969ac80804ac2b92c1c9f549ad62223a8fc3999a",
+    "noncurrent_regular_versions": [
+      "db8f490f-a73b-4f85-8f17-9dcfc0410f71",
+      "8ec9253b-c80f-491e-830a-8901a6404ae8"
+    ],
+    "current_delete_marker_version": "932775b5-0acf-431f-849e-59367403e333",
+    "marker_size": null,
+    "marker_archived_at": null
+  },
+  "access_cleanup": {
+    "at_utc": "2026-12-03T06:47:28.187325+00:00",
+    "removed_permits": 2,
+    "remaining_restrictive_fences": 4,
+    "baseline_policy_count": 49,
+    "baseline_policy_sha256": "489e469c8a0df1de4523d1c2cee35af232db329e558f02e248c796cf994cf421",
+    "post_cleanup_policy_sha256": "86ce6b54d4085b873acdfbdfdaba146384efc1e4108afcb5fc111475084dd7ee",
+    "users_retained_and_banned": 2,
+    "global_logout_confirmed_for_both": true,
+    "active_sessions": 0,
+    "both_password_logins": {
+      "reader": {
+        "error_code": "user_banned",
+        "status": 400
+      },
+      "writer": {
+        "error_code": "user_banned",
+        "status": 400
+      }
+    },
+    "retained_catalog_versions": 3,
+    "hard_deletes": 0,
+    "writer_owned_version_count": 1
+  },
+  "scope_limits": [
+    "No permanent availability or immutability guarantee.",
+    "No PP raw-partition retirement, live history replay or 72-hour throughput result."
+  ]
+}

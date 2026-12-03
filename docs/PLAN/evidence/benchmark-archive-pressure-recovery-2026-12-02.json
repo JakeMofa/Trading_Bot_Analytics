@@ -299,6 +299,66 @@
         "at": "2026-12-03T06:10:22.955748+00:00"
       },
       "display_session_started_at": "2026-12-03T05:49:45.732546+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T06:38:09.319741+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1405563,
+      "pending": 2546,
+      "oldest_pending_seconds": 277.535021,
+      "archive_counts_sampled_at_utc": "2026-12-03T06:37:56.468803+00:00",
+      "reference_age": {
+        "coinbase": {
+          "provider": 258.886747,
+          "pp_receipt": 242.726424
+        },
+        "polymarket": {
+          "provider": 243.260909,
+          "pp_receipt": 241.263983
+        },
+        "robinhood": {
+          "provider": 0.602638,
+          "pp_receipt": 0.590919
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-765b353a1b4e9846d3abda1f802e751b83ffab0eccd08be6cc9ff9426e9d57e0",
+        "at": "2026-12-03T06:34:07.308171+00:00"
+      },
+      "display_session_started_at": "2026-12-03T06:16:08.745160+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T06:41:50.622961+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1412510,
+      "pending": 1105,
+      "oldest_pending_seconds": 26.662696,
+      "archive_counts_sampled_at_utc": "2026-12-03T06:41:42.569044+00:00",
+      "reference_age": {
+        "coinbase": {
+          "provider": 15.293003,
+          "pp_receipt": 2.685883
+        },
+        "polymarket": {
+          "provider": 2.619579,
+          "pp_receipt": 0.74623
+        },
+        "robinhood": {
+          "provider": 0.904615,
+          "pp_receipt": 0.822725
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-4cece2e47707c8ee86ef68c2e269ce73b47bd2eb39f891324e4e65061ae64599",
+        "at": "2026-12-03T06:41:50.613468+00:00"
+      },
+      "display_session_started_at": "2026-12-03T06:39:13.435415+00:00"
     }
   ],
   "highest_exact_sample": {
@@ -632,6 +692,148 @@
       "global_session_unchanged": true,
       "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
       "global_ON_or_OFF_issued": false
+    },
+    {
+      "feed": "polymarket",
+      "started_at": "2026-12-03T06:39:08.752573+00:00",
+      "completed_at": "2026-12-03T06:39:14.358570+00:00",
+      "before": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "polymarket": "held",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "paused_observed": true,
+      "restored": {
+        "origin": "pp-live-pp-benchmark-watch",
+        "feed": "polymarket",
+        "enabled": true,
+        "revision": 6,
+        "components": {
+          "polymarket": "paused",
+          "polymarket_reference": "paused"
+        }
+      },
+      "after": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 6,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "pending_after": 226,
+      "global_collector_epoch": 17,
+      "global_session_unchanged": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "global_ON_or_OFF_issued": false
+    },
+    {
+      "feed": "coinbase",
+      "started_at": "2026-12-03T06:39:27.533774+00:00",
+      "completed_at": "2026-12-03T06:39:35.088115+00:00",
+      "before": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 6,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "paused_observed": true,
+      "restored": {
+        "origin": "pp-live-pp-benchmark-watch",
+        "feed": "coinbase",
+        "enabled": true,
+        "revision": 6,
+        "components": {
+          "coinbase_stream": "paused",
+          "coinbase_candles": "paused"
+        }
+      },
+      "after": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 6,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 6,
+          "components": {
+            "coinbase_stream": "running",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "pending_after": 18,
+      "global_collector_epoch": 17,
+      "global_session_unchanged": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "global_ON_or_OFF_issued": false
     }
   ],
   "recovery_scope": {
@@ -685,14 +887,13 @@
     "raw_retirement_enabled": false,
     "72hour_rotation_qualified": false,
     "old_generations_removed": false,
-    "all_three_feed_continuity_proven": false
+    "all_three_feed_continuity_proven": false,
+    "source_continuity_acceptance": "failed on installed .20 across repeated feed holds and temporary manual recoveries"
   },
   "pending": [
-    "Exact new-source CI and reviewed adoption",
-    "Hosted version identity/access test approval and provider proof",
-    "64GB resize after provider cooldown",
+    "Reviewed installation of the merged pressure fixes and a sustained live source/backlog test",
     "Sustained incoming/ACK capacity and source-time freshness",
-    "Complete raw/structured retention and representative72hour proof"
+    "Complete raw/structured retention and representative 72-hour proof"
   ],
   "ci_followup": {
     "initial_exact_run": 47046946838,
@@ -701,5 +902,41 @@
     "second_source_episode": "Installed.20 stillunpatched. PM/CB receipt ages again stale06:13UTC; second qualifiedperfeedrecovery06:16UTC, globalepoch17/actorpreserved.",
     "source_pressure_diagnosis": "Still not retroactively proven by generic legacy errors.",
     "test_correction": "Validate the actual chosen native B-tree index through pg_index; preserve index-scan/zero-filter/row/scope guards, add <=64buffer pages and no temp I/O; print sanitized plan/index metadata before assertions. No runtime/GUC/index/timeout change."
+  },
+  "pressure_fix_merge": {
+    "pr": 307,
+    "source_sha": "8bf7233d1eb6da3de1fcaf3b8bf03c0b377f9514",
+    "exact_source_ci": 47049765832,
+    "source_ci_result": "success",
+    "source_ci_jobs_passed": 7,
+    "required_merge_checks": "success",
+    "merged_at_utc": "2026-12-03T06:38:26Z",
+    "merged_sha": "ffba9aee3db52f0c84e15d1814f74df11b8fe97c",
+    "deployed": false
+  },
+  "supabase_database_disk": {
+    "applied_approx_utc": "2026-12-03T06:33Z",
+    "previous_provisioned_gb": 12,
+    "provisioned_gb": 64,
+    "included_gb": 8,
+    "compute": "Micro",
+    "iops": 3000,
+    "throughput_mib_per_second": 125,
+    "default_transaction_read_only": "off",
+    "post_resize_database_bytes": 8677250739,
+    "spend_cap_enabled": false,
+    "monthly_disk_usd_increase_vs_12gb": 6.5,
+    "monthly_disk_usd_above_included": 7
+  },
+  "storage_test_scope": {
+    "user_authorized": true,
+    "duration_hours": 16,
+    "identities_provisioned": true,
+    "bucket_specific_policies_provisioned": true,
+    "hosted_version_readback_qualified": true,
+    "scope": "synthetic V1 after replacement and current delete marker",
+    "temporary_access_revoked": true,
+    "full_retirement_authorized": false,
+    "evidence": "hosted-storage-cycle01-2026-12-02.json"
   }
 }

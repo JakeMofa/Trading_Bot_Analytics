@@ -20,9 +20,33 @@
 - [x] Diagnose initial PR307 CI:318/319 native passed; one literal index-name
  assertion failed. Qualify actual native index properties, retain bounded scan
  checks and add buffer/no-temp-I/O limits and diagnostics. Runtime unchanged.
-- [ ] Exact corrected-source CI, reviewed adoption and repeated live source/backlog proof.
-- [ ] Approved64GB resize after provider cooldown; current disk12GB/cap disabled.
-- [ ] Hosted version test authorization, true raw/structured retention and72h qualification.
+- [x] Exact PR #307 source `8bf7233` passed all seven CI jobs in run
+  47049765832 and all required merge checks. Merged 06:38:26 UTC at `ffba9aee`.
+- [ ] Install the merged fix and repeat the live continuity and backlog test.
+  At 06:38:09 UTC, `.20` still owned B/epoch 17 with a valid lease, but PM/CB
+  receipts were 241s/243s old while Robinhood’s was 0.59s old. The latest B
+  sample showed 1,405,563 ACKs and 2,546 pending. Manual recovery was temporary.
+- [x] Supabase applied 64 GB around 06:33 UTC, with Micro compute, 3,000 IOPS
+  and 125 MiB/s unchanged. SQL reported `default_transaction_read_only=off`
+  and 8,677,250,739 database bytes. The disk increment is $6.50/month vs. 12 GB,
+  or $7/month above the included 8 GB. Spend cap disabled.
+- [x] Third supported per-feed recovery at 06:39 UTC. At 06:41:50 UTC, all
+  three sources had recent local receipts; Coinbase provider age was 15.29s.
+  Same B/epoch 17, 1,412,510 ACKs and 1,105 pending.
+- [x] Completed all six authorized hosted Storage phases. The same original
+  version ID, 98 bytes and SHA-256 matched after V2 and after the current
+  delete marker. Catalog metadata independently confirmed the marker.
+- [x] Revoked synthetic access, removed two test permits, retained four deny
+  fences, signed out and banned both identities. Both returned `user_banned`
+  and had zero sessions. V1, V2 and the marker remain. [Hosted evidence](PLAN/evidence/hosted-storage-cycle01-2026-12-02.json).
+- [ ] Qualify actual raw/structured retirement, post-removal replay and
+  72-hour capacity.
+
+- [x] Reproduce a pathological empty NULL-group plan in isolation; qualify an
+  existing-index reverse witness at 15 buffers, without a planner hint or GUC change.
+  Seven restricted native tests passed in 4.453s with full cleanup parity.
+- [ ] Complete successor CI and merge the bounded NULL-probe correction.
+  This is an undeployed-query edge case, not a proven live incident cause.
 
 [Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--archive-backlog-and-source-recovery).
 
@@ -2487,8 +2511,7 @@ older diagnostic probe uses25-row chunks. Neither describes a Supabase row cap.
  normally at28bef3b7. Qualification tools remain disconnected from live collection.
 - [x] User approved64GB Supabase disk and usage overages. Spend cap disabled
  and confirmed in UI at approximately05:04UTC December3.
-- [ ] Resize12GB→64GB after provider cooldown, earliest recheck approximately
- 06:30UTC December3 /12:30a.m. Central. No compute change or collector restart.
+- [x] Resize applied at approximately 06:33 UTC on December 3; see the current checkpoint above.
 - [x] New empty private market-raw-benchmark-cycle-01 bucket created with versioning,
  no automatic expiration and exact2MiB limit; SQL confirms settings. No bucket-specific policies provisioned.
  Existing market-raw remains private/versioning disabled.

@@ -748,6 +748,9 @@ class LifecycleRepository:
             # The pending index is (origin_id,generation_id,id). Seek directly
             # to the first pending ID in each group, including invalid groups.
             # Only two live slots are possible; a third group always holds.
+            # The reverse-index probe below needs only a NULL witness, since
+            # NULL always holds. Ordering before testing NULL avoids a global
+            # primary-key walk chosen for an empty NULL group.
             rows = connection.execute('''WITH RECURSIVE groups AS (
                 (SELECT generation_id, id AS first_id, 1 AS groups_seen FROM ops.outbox
                  WHERE origin_id=%(origin)s AND acknowledged_at IS NULL AND generation_id IS NOT NULL
@@ -763,9 +766,11 @@ class LifecycleRepository:
             ), pending AS (
                 SELECT generation_id,first_id FROM groups
                 UNION ALL
-                (SELECT generation_id,id FROM ops.outbox
-                 WHERE origin_id=%(origin)s AND acknowledged_at IS NULL AND generation_id IS NULL
-                 ORDER BY id LIMIT 1)
+                (SELECT generation_id,id FROM (
+                    SELECT generation_id,id FROM ops.outbox
+                    WHERE origin_id=%(origin)s AND acknowledged_at IS NULL
+                    ORDER BY generation_id DESC NULLS FIRST,id DESC LIMIT 1
+                 ) last_pending WHERE generation_id IS NULL)
             )
             SELECT p.generation_id,p.first_id,g.state,g.origin_id
             FROM pending p LEFT JOIN archive.generations g

@@ -50,6 +50,12 @@ class PendingSelectorPlan(unittest.TestCase):
                 jsonb_build_object('unrelated',true),now(),now() FROM generate_series(1,50000) n""",(neighbor,foreign))
             db.execute("""UPDATE ops.outbox SET payload=jsonb_build_object('large_generated',repeat('x',1048576))
                 WHERE id=(SELECT min(id) FROM ops.outbox WHERE origin_id=%s AND generation_id=%s)""",(origin,sealed))
+            # A foreign NULL backlog must not make the empty scoped NULL probe
+            # walk the primary key or filter the entire relation.
+            db.execute("""INSERT INTO ops.outbox(origin_id,generation_id,entity_type,entity_id,content_hash,payload,created_at)
+                SELECT %s,NULL,'generated.fixture','foreign-null-'||n::text,repeat('e',64),'{}',now()
+                FROM generate_series(1,50000) n""",(neighbor,))
+            db.execute('ANALYZE ops.outbox')
         dsn=self.lifecycle_dsn
         captured=[]
         @contextmanager
@@ -103,7 +109,7 @@ class PendingSelectorPlan(unittest.TestCase):
             indexes=[{**{k:r[k] for k in ('name','method','valid','ready','live')},
                 'definition':r['definition'] if len(r['definition'])<=2048 else 'oversized_index_definition'}
                 for r in catalog])
-        print('GENERATED_PENDING_SEEK_DIAGNOSTIC',json.dumps(diagnostic,sort_keys=True),flush=True)
+        print('GENERATED_PENDING_SEEK_DIAGNOSTIC',json.dumps(diagnostic,sort_keys=True),file=sys.stderr,flush=True)
         self.assertTrue(scans)
         self.assertTrue(all(n['Node Type'] in ('Index Scan','Index Only Scan') for n in scans))
         self.assertTrue(names)
@@ -116,10 +122,9 @@ class PendingSelectorPlan(unittest.TestCase):
         # PostgreSQL rounds per-loop Actual Rows; this is its reported product,
         # not an exact physical tuples-visited counter. Filtered scans may not
         # hide a large backlog behind a small returned-row figure.
-        examined=sum(n['Actual Rows']*n['Actual Loops'] for n in scans)
-        self.assertEqual(sum(n.get('Rows Removed by Filter',0)*n['Actual Loops'] for n in scans),0)
-        self.assertEqual(sum(n.get('Rows Removed by Index Recheck',0)*n['Actual Loops'] for n in scans),0)
-        self.assertLessEqual(examined,8)
+        examined=sum((n['Actual Rows']+n.get('Rows Removed by Filter',0)
+                      +n.get('Rows Removed by Index Recheck',0))*n['Actual Loops'] for n in scans)
+        self.assertLessEqual(examined,8,json.dumps(diagnostic,sort_keys=True))
         self.assertEqual(plan['Plan']['Actual Rows'],2)
         # The same accepted backlog still blocks non-watch admission/drain scope.
         with self.assertRaisesRegex(LifecycleHold,'pending structured outbox bound exceeded'):

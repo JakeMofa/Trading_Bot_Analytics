@@ -7,10 +7,12 @@ A/B intact. This is the current work order after the `.20` renewal recovery.
 ## Current state and preservation
 
 Installed `.20`/`0d22323f` is collecting on the existing watch B/epoch17.
-The December 2 **10:02 p.m. Central** check (December 3 04:02 UTC) showed a valid
-lease, all three feeds fresh, 1,150,862 verified structured ACKs and42 pending.
+The December 2 **11:10 p.m. Central** check (December 3 05:10 UTC) showed a valid
+lease, all three feeds fresh, 1,253,296 verified structured ACKs and609 pending.
 Old A, B and20 older generations are protected. Production is unchanged.
-This work makes no live changes to storage, billing, roles, quotas or collection.
+User approved64GB hosted disk and usage overages. The spend cap was disabled;
+resize awaits the provider cooldown. An empty separate private versioned test
+bucket was created. No collector, role or old archive bucket was changed.
 
 The current watch supports structured Supabase sync. It **does not support**
 raw Storage archive or watch-origin partition retirement. The enumerated
@@ -45,8 +47,10 @@ not qualify this run or a72-hour volume.
   input contract,22 protected IDs, exact new lineage, successor lease/epoch and
   attached partitions. Login and effective role must both be the reader.
   Positive results still return `admission=false`, `retirement=false`.
-- [ ] Complete exact source/integration CI and normal scoped PR review.
-- [ ] Provision/verify bounded Supabase disk capacity after explicit cost approval.
+- [x] PR305 exact source CI47034970636 and required integration checks passed;
+  merged normally at28bef3b7. New generated replay tests remain a separate milestone.
+- [x] User approved64GB plus usage overages; spend cap disabled.
+- [ ] Provision/verify64GB after provider cooldown, approximately06:30UTC December3.
 - [ ] Implement and qualify the genuine hosted object/version/policy adapter,
   scalable bounded catalog assembly and exact new-origin raw archive service.
 - [ ] Qualify shared outbox/core payload retention and archive-only replay.
@@ -66,9 +70,10 @@ version-pinned HTTP reader tests passed16/16, including real local cancellation.
 ## Storage proposal and measured limits
 
 Live Supabase inspection found Pro/Micro,12GB provisioned disk,8GB included and
-the organization spend cap **enabled**. The UI warns that provisioned disk is
-above allowance. SQL remains read/write. UI also reports a disk-modification
-cooldown; recheck it before any resize. No billing setting has changed.
+the organization spend cap initially **enabled**. User approved64GB and all
+usage overages, and the cap was disabled at approximately05:04UTC December3.
+SQL remains read/write. The native four-hour disk-modification cooldown
+prevents the resize until approximately06:30UTC December3;12GB remains provisioned.
 
 Hosted database measurements:
 
@@ -84,7 +89,7 @@ not included. A64GB provisioned-disk proposal provides more room than32GB.
 At the published $0.125 per additional GB/month,64GB versus8GB included is
 about **$7/month additional disk**, prorated. Removing the organization spend
 cap also permits **other metered overages**; $7 is not a total bill ceiling.
-This financial change requires a concrete user decision before applying it.
+The user approved this financial change; do not request the same approval again.
 [Pricing](https://supabase.com/pricing) ·
 [Cost control](https://supabase.com/docs/guides/platform/cost-control).
 
@@ -96,6 +101,9 @@ historical projections, not current free-space telemetry or an instruction to
 resize the VM. Archive completion before a full second window can reduce the
 overlap, but that completion time has not been measured at scale.
 
+The approved64GB is the hosted PostgreSQL disk. It is not a VM disk resize
+or a64GB bucket allowance; raw object Storage is a separate usage domain.
+
 Dropping a raw partition reclaims only that partition and its indexes/TOAST.
 It does **not** purge shared outbox, predictions, protected evidence or other
 history. Their retention must preserve referenced deterministic inputs and
@@ -104,15 +112,16 @@ VACUUM FULL is authorized as a shortcut.
 
 [Capacity arithmetic, inputs and missing measurements](evidence/benchmark-72h-capacity-planning-2026-12-02.json).
 
-## Confirmed provider feature; not yet activated
+## Isolated provider feature setup; runtime remains disabled
 
 Supabase's [object versioning guide](https://supabase.com/docs/guides/storage/buckets/object-versioning)
 (updated November25) documents version IDs and explicit version reads. This is
 **public alpha**, not S3 Object Lock. Read-only project metadata confirms the
 supporting columns exist, but the existing private`market-raw` bucket has
-`versioning_status=DISABLED`. No bucket flag or policy changed. Use a separately
-qualified private bucket for the proposed series; do not enable or migrate the
-old archive bucket as an incidental side effect.
+`versioning_status=DISABLED`, unchanged. A new empty private bucket
+`market-raw-benchmark-cycle-01` now has versioning ENABLED, SQL-confirmed
+2,097,152-byte file limit, no bucket-specific access policies and no automatic version expiration.
+This is qualification setup, not authenticated hosted readback or runtime activation.
 
 Pinned [official client source](https://github.com/supabase/supabase-js/blob/4804bc062079f6e39e867beb63820ad8a6257bcf/packages/core/storage-js/src/packages/StorageFileApi.ts#L909)
 and [server route](https://github.com/supabase/storage/blob/249d612fa6bfc050d5de4345b26d835ad7e62e56/src/http/routes/object/getObject.ts#L63)
@@ -124,6 +133,32 @@ must allow the intended reader to read noncurrent versions in its exact scope;
 ordinary writer/reader roles must not acquire permanent-delete rights. Existing
 alpha availability, policy stability and actual replacement/delete-marker reads
 still need a hosted qualification and post-removal replay.
+
+## Next generated rehearsal milestone (under review)
+
+The stock verifier accepted Python equality between JSON `1` and `true`.
+Both local-vs-archive and upload-readback comparisons now use canonical JSON
+bytes. A real native regression fails against the old comparator and passes
+with the correction. This is not yet installed on the running collector.
+
+Generated PostgreSQL tests exercise two physical raw-partition drops,
+A→B→fresh A, with successor commits during fresh verification and identical
+archive-only raw history afterward. The test composes stock verification and
+SQL finalization; it does not grant a PP permit, qualify hosted immutability or
+measure72-hour throughput. A129-object catalog still holds under existing caps.
+An offline HTTP/version bridge verifies replacement/delete-marker recovery
+and refuses lost versions, policy changes, expiry and cross-generation reads.
+
+A separate disposable outbox experiment verified18 exact structured records,
+retained compact custody and every core row, then removed only fixture payload
+copies and reproduced the same as-of Gaussian baseline from archived revisions.
+Logical payload reduction was34,006 bytes on the shared fixture (34,060 standalone)
+after custody overhead; no filesystem
+space reclamation was measured. Real shared cleanup remains disabled: mutation
+fences, core dependencies, raw retirement ordering, archive-only routing and
+provider guarantees require separate qualification.
+
+[Generated evidence and exact source hashes](evidence/benchmark-archive-retirement-generated-2026-12-02.json).
 
 ## Required runtime work and acceptance gates
 

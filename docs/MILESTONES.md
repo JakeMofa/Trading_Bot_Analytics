@@ -15,7 +15,12 @@
  preserving admission/write/renewal10,000 cap and all integrity/deadline fences.
  Root7/7 native8.227s and7/7 restricted shared4.605s, zero skips; teardown exact.
  Independent peer reviews passed. Unknown/mixed/fatal writes remain held.
-- [ ] Exact new-source CI, reviewed adoption and repeated live source/backlog proof.
+- [x] Repeat supported per-feed recovery at06:16UTC after old-image source holds;
+ global epoch17/session preserved. This is temporary manual recovery.
+- [x] Diagnose initial PR307 CI:318/319 native passed; one literal index-name
+ assertion failed. Qualify actual native index properties, retain bounded scan
+ checks and add buffer/no-temp-I/O limits and diagnostics. Runtime unchanged.
+- [ ] Exact corrected-source CI, reviewed adoption and repeated live source/backlog proof.
 - [ ] Approved64GB resize after provider cooldown; current disk12GB/cap disabled.
 - [ ] Hosted version test authorization, true raw/structured retention and72h qualification.
 

@@ -47,6 +47,14 @@ but provider age40.16s. [Incident, recovery and evidence](evidence/benchmark-arc
 - [ ] Finish isolated hosted object-version/access qualification, bounded shared
   retention, actual retirement and representative72-hour capacity before new cycles.
 
+The old image held readers again around06:10UTC December3. A second supported
+per-feed recovery at06:16UTC preserved the same global epoch/session. Manual
+recovery is temporary. PR307's first CI attempt passed318 of319 native cases;
+the selector test required one literal index name. The test now qualifies real
+index properties and bounded scans, adds buffer/temp-I/O checks and emits plan
+diagnostics before assertions. Full successor CI remains required; no failed
+build was deployed.
+
 [Connected archive workstream](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
 No CPU quota,100-row option, raw retirement or new live origin was enabled.
 

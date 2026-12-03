@@ -74,18 +74,45 @@ class PendingSelectorPlan(unittest.TestCase):
         query,parameters=captured[0]
         self.assertNotIn('payload',query.lower())
         self.assertNotIn('group by',query.lower())
-        with connect(dsn,readonly=True) as db,db.transaction():
-            db.execute("SET LOCAL statement_timeout='4s'; SET LOCAL work_mem='2MB'")
-            plan=db.execute('EXPLAIN (ANALYZE,BUFFERS,TIMING OFF,FORMAT JSON) '+query,parameters).fetchone()['QUERY PLAN'][0]
         nodes=[]
         def visit(node):
             nodes.append(node)
             for child in node.get('Plans',[]):visit(child)
-        visit(plan['Plan'])
-        scans=[n for n in nodes if n.get('Relation Name')=='outbox']
+        with connect(dsn,readonly=True) as db,db.transaction():
+            db.execute("SET LOCAL statement_timeout='4s'; SET LOCAL work_mem='2MB'")
+            plan=db.execute('EXPLAIN (ANALYZE,BUFFERS,TIMING OFF,FORMAT JSON) '+query,parameters).fetchone()['QUERY PLAN'][0]
+            visit(plan['Plan'])
+            scans=[n for n in nodes if n.get('Relation Name')=='outbox']
+            names=sorted({n['Index Name'] for n in scans if 'Index Name' in n})
+            catalog=db.execute("""SELECT ix.relname AS name,am.amname AS method,
+                i.indisvalid AS valid,i.indisready AS ready,i.indislive AS live,
+                pg_get_indexdef(i.indexrelid) AS definition
+                FROM pg_index i JOIN pg_class ix ON ix.oid=i.indexrelid
+                JOIN pg_am am ON am.oid=ix.relam
+                WHERE i.indrelid='ops.outbox'::regclass AND ix.relname=ANY(%s::text[])
+                ORDER BY ix.relname""",(names,)).fetchall()
+        # PostgreSQL may use another native index for an empty NULL branch.
+        # Qualify the real relation/index and measured bounded work, not its name.
+        # Diagnostics precede assertions, omit variable SQL predicates/payloads,
+        # and expose only fixed numeric plan fields and bounded index DDL.
+        fields=('Node Type','Index Name','Actual Rows','Actual Loops',
+            'Rows Removed by Filter','Rows Removed by Index Recheck',
+            'Shared Hit Blocks','Shared Read Blocks','Temp Read Blocks','Temp Written Blocks')
+        diagnostic=dict(execution_ms=plan['Execution Time'],metadata_rows=plan['Plan']['Actual Rows'],
+            scans=[{k:n[k] for k in fields if k in n} for n in scans],
+            indexes=[{**{k:r[k] for k in ('name','method','valid','ready','live')},
+                'definition':r['definition'] if len(r['definition'])<=2048 else 'oversized_index_definition'}
+                for r in catalog])
+        print('GENERATED_PENDING_SEEK_DIAGNOSTIC',json.dumps(diagnostic,sort_keys=True),flush=True)
         self.assertTrue(scans)
         self.assertTrue(all(n['Node Type'] in ('Index Scan','Index Only Scan') for n in scans))
-        self.assertTrue(all(n.get('Index Name')=='outbox_pending' for n in scans))
+        self.assertTrue(names)
+        self.assertEqual({r['name'] for r in catalog},set(names))
+        self.assertTrue(all(n.get('Index Name') in names for n in scans))
+        self.assertTrue(all(r['method']=='btree' and r['valid'] is True and r['ready'] is True
+                            and r['live'] is True and len(r['definition'])<=2048 for r in catalog))
+        self.assertLessEqual(sum(n.get('Shared Hit Blocks',0)+n.get('Shared Read Blocks',0) for n in scans),64)
+        self.assertEqual(sum(n.get('Temp Read Blocks',0)+n.get('Temp Written Blocks',0) for n in scans),0)
         # PostgreSQL rounds per-loop Actual Rows; this is its reported product,
         # not an exact physical tuples-visited counter. Filtered scans may not
         # hide a large backlog behind a small returned-row figure.

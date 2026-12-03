@@ -241,6 +241,64 @@
         "at": "2026-12-03T05:51:42.676063+00:00"
       },
       "display_session_started_at": "2026-12-03T05:49:45.732546+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T06:01:56.069760+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1338637,
+      "pending": 5854,
+      "oldest_pending_seconds": 148.246218,
+      "reference_age": {
+        "coinbase": {
+          "provider": 18.310482,
+          "pp_receipt": 2.104666
+        },
+        "polymarket": {
+          "provider": 2.052921,
+          "pp_receipt": 0.007665
+        },
+        "robinhood": {
+          "provider": 0.832847,
+          "pp_receipt": 0.820009
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-9ede8f8d5b3a09fc380bcdeda86994d44511869fc8bdc7c9578c7fcc97e88e1e",
+        "at": "2026-12-03T06:01:55.994202+00:00"
+      },
+      "display_session_started_at": "2026-12-03T05:49:45.732546+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T06:13:26.172241+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1360035,
+      "pending": 4598,
+      "oldest_pending_seconds": 290.433158,
+      "reference_age": {
+        "coinbase": {
+          "provider": 195.471815,
+          "pp_receipt": 184.363433
+        },
+        "polymarket": {
+          "provider": 184.168067,
+          "pp_receipt": 182.68363
+        },
+        "robinhood": {
+          "provider": 0.223361,
+          "pp_receipt": 0.211629
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-796a4bec1112e4bd7350124ccd558d786b92d021d818026cebfc492e2a3cd937",
+        "at": "2026-12-03T06:10:22.955748+00:00"
+      },
+      "display_session_started_at": "2026-12-03T05:49:45.732546+00:00"
     }
   ],
   "highest_exact_sample": {
@@ -432,6 +490,148 @@
       "global_session_unchanged": true,
       "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
       "global_ON_or_OFF_issued": false
+    },
+    {
+      "feed": "polymarket",
+      "started_at": "2026-12-03T06:16:03.583703+00:00",
+      "completed_at": "2026-12-03T06:16:09.612448+00:00",
+      "before": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "polymarket": "held",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "paused_observed": true,
+      "restored": {
+        "origin": "pp-live-pp-benchmark-watch",
+        "feed": "polymarket",
+        "enabled": true,
+        "revision": 4,
+        "components": {
+          "polymarket": "paused",
+          "polymarket_reference": "paused"
+        }
+      },
+      "after": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "pending_after": 3,
+      "global_collector_epoch": 17,
+      "global_session_unchanged": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "global_ON_or_OFF_issued": false
+    },
+    {
+      "feed": "coinbase",
+      "started_at": "2026-12-03T06:16:40.936551+00:00",
+      "completed_at": "2026-12-03T06:16:48.633390+00:00",
+      "before": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "paused_observed": true,
+      "restored": {
+        "origin": "pp-live-pp-benchmark-watch",
+        "feed": "coinbase",
+        "enabled": true,
+        "revision": 4,
+        "components": {
+          "coinbase_stream": "paused",
+          "coinbase_candles": "paused"
+        }
+      },
+      "after": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "coinbase_stream": "running",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "pending_after": 16,
+      "global_collector_epoch": 17,
+      "global_session_unchanged": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "global_ON_or_OFF_issued": false
     }
   ],
   "recovery_scope": {
@@ -454,7 +654,7 @@
     "backend/postgres/watch_sources.py": "8c2a527813d73e4371a48319ba194c14267dab607ed5c1f66332fb2bc946d834",
     "backend/postgres/robinhood_history.py": "0b22f76e86af9a8fe633caed0aac17bde8dd25300c9596cd7b1fa6473346467a",
     "backend/tests/test_postgres_overcap_drain.py": "dcaea72d52de281d2075caeda091c110692f6cb148e948cc41d70492e4606090",
-    "backend/tests/test_postgres_pending_selector_plan.py": "88850cf42f9419bd65a3c4d17314fb155741cdfb1c575c325e77d9429bc51742",
+    "backend/tests/test_postgres_pending_selector_plan.py": "fb480e1bae2539f7e71d7e57a5b6480d292673b72528d6f704372209f36b0e4c",
     "backend/tests/test_postgres_watch_source_pressure.py": "ade8019eabe0a293a6ef1082e168a9ff596d8f918e439f6c3f1232b394dace03"
   },
   "tests": [
@@ -493,5 +693,13 @@
     "64GB resize after provider cooldown",
     "Sustained incoming/ACK capacity and source-time freshness",
     "Complete raw/structured retention and representative72hour proof"
-  ]
+  ],
+  "ci_followup": {
+    "initial_exact_run": 47046946838,
+    "result": "failed",
+    "failure": "Query-plan test asserted one literal index name; runtime/native cases otherwise passed,319total/1failure. Correction must preserve bounded plan/scan/row safeguards.",
+    "second_source_episode": "Installed.20 stillunpatched. PM/CB receipt ages again stale06:13UTC; second qualifiedperfeedrecovery06:16UTC, globalepoch17/actorpreserved.",
+    "source_pressure_diagnosis": "Still not retroactively proven by generic legacy errors.",
+    "test_correction": "Validate the actual chosen native B-tree index through pg_index; preserve index-scan/zero-filter/row/scope guards, add <=64buffer pages and no temp I/O; print sanitized plan/index metadata before assertions. No runtime/GUC/index/timeout change."
+  }
 }

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-03T07:15:14.750635+00:00",
+  "source": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+  "probe": {
+    "queries": 10,
+    "connection_seconds": 0.5811806039419025,
+    "roundtrip_ms": [
+      54.25044207368046,
+      54.06602309085429,
+      54.02913293801248,
+      53.99248900357634,
+      54.167299065738916,
+      108.67857397533953,
+      54.18319790624082,
+      53.9836420211941,
+      54.00200001895428,
+      54.113217047415674
+    ],
+    "median_ms": 54.08962006913498,
+    "max_ms": 108.67857397533953,
+    "read_only_transaction": true,
+    "principal": "existing scoped writer used strictly read-only; not SELECT-only reader qualification",
+    "measurement": "client observed query roundtrip includes scheduling, protocol and server execution; not pure wire latency",
+    "userdata_selected": false
+  },
+  "limits": [
+    "Ten tiny queries on an additional scoped-writer socket in a strictly read-only transaction; not a 500-row query or archive page",
+    "Client observed timing includes scheduling, protocol, network/pooler and server execution; not pure wire latency",
+    "Existing archive service reuses its own physical connection: this fresh checkout cost must not be multiplied by its pages",
+    "Two earlier private probes failed binding validation and yielded no usable RTT; reviewed deployed factory/profile used for this successful probe",
+    "No data, permissions, limits, service image or runtime batch flag changed"
+  ]
+}

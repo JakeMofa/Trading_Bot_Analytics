@@ -82,10 +82,21 @@ The CI failure’s original plan was not retained; it is not established as the
 cause of any live incident. No runtime change was deployed.
 [Bounded seek evidence](evidence/benchmark-null-group-seek-2026-12-02.json).
 
+- [x] The bounded NULL-probe correction passed all seven source CI jobs at
+  `ae7dbea75297adf70e093edc7a0fcb22c4435eb0` and the required Verified merge
+  candidate check. PR #308 merged at 07:12:23 UTC on December 3 as
+  `ff4569e6badfa9b2adb8481c5522eee60e2d05d5`. Benchmark still runs `.20`.
+  [CI run 47054801025](https://github.com/JakeMofa/Trading_Bot_Analytics/actions/runs/47054801025) · [PR #308](https://github.com/JakeMofa/Trading_Bot_Analytics/pull/308).
+
 Hosted aggregate statistics also recorded 7,364 writer statements and 3.782s
 server execution during 111.679s. This excludes network, client/pooler waits and
 service pacing, and does not identify which excluded phase dominates.
 [SQL timing sample](evidence/benchmark-hosted-writer-sql-delta-2026-12-02.json).
+A separate read-only worker-container probe at 07:15 UTC observed a 54.09ms
+median and 108.68ms maximum over ten tiny SQL requests. Fresh scoped connection
+checkout took 581ms; the existing worker reuses its own connection, so this is
+not a per-page connection cost. These measurements do not decompose a full
+archive page or qualify RPC or the 100-row flag. [Client round-trip sample](evidence/benchmark-cloud-roundtrip-2026-12-02.json).
 
 [Connected archive workstream](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
 No CPU quota,100-row option, raw retirement or new live origin was enabled.

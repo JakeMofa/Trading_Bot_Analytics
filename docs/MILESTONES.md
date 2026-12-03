@@ -45,8 +45,15 @@
 - [x] Reproduce a pathological empty NULL-group plan in isolation; qualify an
   existing-index reverse witness at 15 buffers, without a planner hint or GUC change.
   Seven restricted native tests passed in 4.453s with full cleanup parity.
-- [ ] Complete successor CI and merge the bounded NULL-probe correction.
-  This is an undeployed-query edge case, not a proven live incident cause.
+- [x] The bounded NULL-probe correction passed all seven source CI jobs at
+  `ae7dbea75297adf70e093edc7a0fcb22c4435eb0` and the required Verified merge
+  candidate check. PR #308 merged at 07:12:23 UTC on December 3 as
+  `ff4569e6badfa9b2adb8481c5522eee60e2d05d5`. Benchmark still runs `.20`.
+  [CI run 47054801025](https://github.com/JakeMofa/Trading_Bot_Analytics/actions/runs/47054801025) · [PR #308](https://github.com/JakeMofa/Trading_Bot_Analytics/pull/308).
+
+- [x] Measure ten tiny read-only queries from the worker container: median
+  54.09ms, maximum 108.68ms; separate fresh connection checkout 581ms.
+  Existing worker connection reuse remains on. This is not full-page timing.
 
 [Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--archive-backlog-and-source-recovery).
 

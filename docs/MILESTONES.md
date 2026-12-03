@@ -1,3 +1,31 @@
+## December2 — Archive pressure, source recovery and preventive fixes
+
+- [x] PR306 passed exact CI47042095571/required checks and merged at61c079bc.
+ Generated retirement/replay passes; no new runtime image deployed.
+- [x] Actual sampled backlog peaked9,743;400-page worker tail completed29.78ACK/s
+ with no retry/hold. Do not call this a proved >10,000-worker failure.
+- [x] Record05:41UTC source holds: PM ExceptionGroup and CB write_rejected;
+ generic old logs do not prove a precise pre-write capacity cause.
+- [x] Recover held readers using existing per-feed controls after queue drained.
+ Same global epoch17/actor/B and operator process; no deployment/globalON/OFF.
+ Input gaps remain; Polymarket display counters restart separately from durable ACKs.
+- [x] At05:51:42UTC, three sources writing;1,320,128ACK/516pending/oldest11.77s.
+ Coinbase provider40.16s vsreceipt1.51s remains unresolved freshness evidence.
+- [x] Typed pre-write watch pressure retry and bounded over-cap drain implemented,
+ preserving admission/write/renewal10,000 cap and all integrity/deadline fences.
+ Root7/7 native8.227s and7/7 restricted shared4.605s, zero skips; teardown exact.
+ Independent peer reviews passed. Unknown/mixed/fatal writes remain held.
+- [x] Repeat supported per-feed recovery at06:16UTC after old-image source holds;
+ global epoch17/session preserved. This is temporary manual recovery.
+- [x] Diagnose initial PR307 CI:318/319 native passed; one literal index-name
+ assertion failed. Qualify actual native index properties, retain bounded scan
+ checks and add buffer/no-temp-I/O limits and diagnostics. Runtime unchanged.
+- [ ] Exact corrected-source CI, reviewed adoption and repeated live source/backlog proof.
+- [ ] Approved64GB resize after provider cooldown; current disk12GB/cap disabled.
+- [ ] Hosted version test authorization, true raw/structured retention and72h qualification.
+
+[Current master checkpoint](PLAN/INTELLIGENCE_REBUILD_PLAN.md#december-2-2026--archive-backlog-and-source-recovery).
+
 ## December 2 — Renewal retry across ownership transfer
 
 - [x] Added one native regression using real PostgreSQL, authenticated ASGI requests and two actual watch ticks: first renewal returns 409, ownership moves to a successor UUID/epoch, then the displaced collector's retry is refused.

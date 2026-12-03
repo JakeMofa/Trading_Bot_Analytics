@@ -6,14 +6,30 @@ import logging
 from websockets.exceptions import InvalidHandshake
 
 from .live_diagnostics import LiveDiagnostic
+from .store import PendingOutboxCapacity
 from .watch_status_reporter import EffectiveStatusReporter
 
 LOG = logging.getLogger(__name__)
 
 
-def retryable_source(error):
+def pending_pressure(error):
     if isinstance(error, ExceptionGroup):
-        return all(retryable_source(item) for item in error.exceptions)
+        return all(pending_pressure(item) for item in error.exceptions)
+    return isinstance(error, PendingOutboxCapacity) or (
+        isinstance(error, LiveDiagnostic) and error.code in {
+            'coinbase_write.pending_capacity', 'coinbase_candle_write.pending_capacity',
+            'polymarket_market_write.pending_capacity', 'polymarket_bbo_write.pending_capacity',
+        })
+
+
+def retryable_source(error):
+    # A concurrent unrelated failure is not evidence of a pre-write refusal.
+    return pending_pressure(error) or _retryable_provider(error)
+
+
+def _retryable_provider(error):
+    if isinstance(error, ExceptionGroup):
+        return all(_retryable_provider(item) for item in error.exceptions)
     if isinstance(error, LiveDiagnostic):
         stage, category = error.code.split('.')
         return stage in {
@@ -21,7 +37,7 @@ def retryable_source(error):
             'polymarket_bbo',
             'coinbase_candles',
             'coinbase_stream',
-        } and category not in {'write_rejected', 'identity_mismatch', 'unexpected'}
+        } and category not in {'write_rejected', 'identity_mismatch', 'unexpected', 'pending_capacity'}
     return isinstance(error, InvalidHandshake)
 
 
@@ -29,7 +45,8 @@ async def run_watch_sources(store, stop, runners, desired=None, effective=None, 
     if desired is None:
         from .feed_controls import desired_feeds
 
-        desired = desired_feeds
+        def desired(source_store):
+            return desired_feeds(source_store, require_owner=True)
     if effective is None:
         from .feed_controls import record_effective
 
@@ -50,6 +67,8 @@ async def run_watch_sources(store, stop, runners, desired=None, effective=None, 
             if reporter_task.done():
                 reporter_task.result()
             enabled = await asyncio.to_thread(desired, store)
+            if stop.is_set():
+                break
             if set(enabled) != {'polymarket', 'coinbase', 'robinhood'} or any(
                 type(x) is not bool for x in enabled.values()
             ):
@@ -66,12 +85,15 @@ async def run_watch_sources(store, stop, runners, desired=None, effective=None, 
                     error = task.exception()
                     if not signal.is_set():
                         reason = (
-                            error.code
-                            if isinstance(error, LiveDiagnostic)
+                            error.code if isinstance(error, LiveDiagnostic)
                             else type(error).__name__
                             if error
                             else 'ended'
                         )
+                        if pending_pressure(error):
+                            reason = 'pending_capacity'
+                            LOG.warning('pp_watch_feed_pressure_gap source=%s reader=%s missed_events=unknown',
+                                        source, name)
                         if error is None or retryable_source(error):
                             delay = min(60, retry_min * 2 ** min(failures.get(name, 0), 6))
                             failures[name] = failures.get(name, 0) + 1

@@ -7,7 +7,7 @@ import time
 from psycopg import Error
 from psycopg.types.json import Jsonb
 
-from .live_diagnostics import READ_CAPACITY_BACKOFF, connection_capacity
+from .live_diagnostics import LiveDiagnostic, READ_CAPACITY_BACKOFF, connection_capacity
 
 ORIGIN = 'pp-live-pp-benchmark-watch'
 FEEDS = ('polymarket','coinbase','robinhood')
@@ -61,14 +61,18 @@ def read_controls(store):
         return _state(_rows(db))
 
 
-def desired_feeds(store):
+def desired_feeds(store, *, require_owner=False):
     check_store(store)
     for delay in READ_CAPACITY_BACKOFF:
         connection = None
         try:
             connection = store.connection(True)
             with connection as db:
-                return {k:v['enabled'] for k,v in _state(_rows(db)).items()}
+                rows = _rows(db)
+                if require_owner and (rows[0]['enabled'] is not True or not store.producer_session_id
+                                      or rows[0]['session'] != store.producer_session_id):
+                    raise LiveDiagnostic('ownership', 'lease_lost')
+                return {k:v['enabled'] for k,v in _state(rows).items()}
         except Error as error:
             # A retry borrows a fresh transaction. Admission pressure is
             # retryable only before the borrow succeeds; statement and

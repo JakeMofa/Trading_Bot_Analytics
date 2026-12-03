@@ -731,23 +731,48 @@ class LifecycleRepository:
         """
         if not isinstance(origin_id, str) or not 1 <= len(origin_id) <= 160:
             raise LifecycleHold('bounded structured origin required')
+        from .cloud_origin_binding import DISPLAY_ORIGIN
+
         with self.transaction() as connection:
-            count = connection.execute('''SELECT count(*) AS total FROM
-                (SELECT 1 FROM ops.outbox WHERE origin_id=%s AND
-                 acknowledged_at IS NULL LIMIT %s) pending''',
-                (origin_id, self.pending_outbox_limit + 1)).fetchone()['total']
-            if count > self.pending_outbox_limit:
-                raise LifecycleHold('pending structured outbox bound exceeded')
-            rows = connection.execute('''WITH pending AS (
-                SELECT generation_id, min(id) AS first_id FROM ops.outbox
-                WHERE origin_id=%s AND acknowledged_at IS NULL
-                GROUP BY generation_id)
-                SELECT p.generation_id,p.first_id,g.state,g.origin_id
-                FROM pending p LEFT JOIN archive.generations g
-                  ON g.generation_id=p.generation_id
-                ORDER BY CASE WHEN g.state IN ('sealed','verified') THEN 0
-                              WHEN g.state='collecting' THEN 1 ELSE 2 END,
-                         p.first_id LIMIT 3''', (origin_id,)).fetchall()
+            # Collector admission/renewal independently enforce the watch cap.
+            # Its existing writer may already have committed a batch across it.
+            # Reading and acknowledging those rows is how the backlog recovers.
+            if origin_id != DISPLAY_ORIGIN:
+                count = connection.execute('''SELECT count(*) AS total FROM
+                    (SELECT 1 FROM ops.outbox WHERE origin_id=%s AND
+                     acknowledged_at IS NULL LIMIT %s) pending''',
+                    (origin_id, self.pending_outbox_limit + 1)).fetchone()['total']
+                if count > self.pending_outbox_limit:
+                    raise LifecycleHold('pending structured outbox bound exceeded')
+
+            # The pending index is (origin_id,generation_id,id). Seek directly
+            # to the first pending ID in each group, including invalid groups.
+            # Only two live slots are possible; a third group always holds.
+            rows = connection.execute('''WITH RECURSIVE groups AS (
+                (SELECT generation_id, id AS first_id, 1 AS groups_seen FROM ops.outbox
+                 WHERE origin_id=%(origin)s AND acknowledged_at IS NULL AND generation_id IS NOT NULL
+                 ORDER BY generation_id,id LIMIT 1)
+                UNION ALL
+                SELECT next_group.generation_id,next_group.id,groups.groups_seen+1
+                FROM groups CROSS JOIN LATERAL (
+                    SELECT generation_id,id FROM ops.outbox
+                    WHERE origin_id=%(origin)s AND acknowledged_at IS NULL
+                      AND generation_id>groups.generation_id
+                    ORDER BY generation_id,id LIMIT 1
+                ) AS next_group WHERE groups.groups_seen<3
+            ), pending AS (
+                SELECT generation_id,first_id FROM groups
+                UNION ALL
+                (SELECT generation_id,id FROM ops.outbox
+                 WHERE origin_id=%(origin)s AND acknowledged_at IS NULL AND generation_id IS NULL
+                 ORDER BY id LIMIT 1)
+            )
+            SELECT p.generation_id,p.first_id,g.state,g.origin_id
+            FROM pending p LEFT JOIN archive.generations g
+              ON g.origin_id=%(origin)s AND g.generation_id=p.generation_id
+            ORDER BY CASE WHEN g.state IN ('sealed','verified') THEN 0
+                          WHEN g.state='collecting' THEN 1 ELSE 2 END,
+                     p.first_id''', {'origin': origin_id}).fetchall()
         if len(rows) > 2 or any(row['generation_id'] is None or
                                 row['origin_id'] != origin_id or
                                 row['state'] not in ('collecting','sealed','verified')

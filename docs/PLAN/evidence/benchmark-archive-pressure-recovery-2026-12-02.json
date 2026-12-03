@@ -1,0 +1,705 @@
+{
+  "format": "benchmark-archive-pressure-and-source-recovery-v1",
+  "date_central": "2026-12-02",
+  "installed_source": "0d22323f32b40ab1940619d2afb744eb214b8b4c",
+  "new_source_deployed": false,
+  "prior_archive_milestone": {
+    "pr": 306,
+    "merge_sha": "61c079bcab32e61b34347de4723406682ad6b633",
+    "exact_source_ci": 47042095571,
+    "source_and_required_merge_checks": "success"
+  },
+  "observations": [
+    {
+      "at_utc": "2026-12-03T05:10:36.839842+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1253296,
+      "pending": 609,
+      "oldest_pending_seconds": 20.845371,
+      "reference_age": {
+        "coinbase": {
+          "provider": 0.804453,
+          "pp_receipt": 0.791694
+        },
+        "polymarket": {
+          "provider": 1.837591,
+          "pp_receipt": 0.561841
+        },
+        "robinhood": {
+          "provider": 0.65506,
+          "pp_receipt": 0.628648
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-31b9f9d06fa840670f22761f7214a4264292e4e0cce76068f3c58b2c2aab1460",
+        "at": "2026-12-03T05:10:36.820799+00:00"
+      },
+      "display_session_started_at": "2026-12-02T22:02:17.845839+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T05:28:39.255029+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1285325,
+      "pending": 5593,
+      "oldest_pending_seconds": 144.962166,
+      "reference_age": {
+        "coinbase": {
+          "provider": 34.832026,
+          "pp_receipt": 2.472622
+        },
+        "polymarket": {
+          "provider": 2.248799,
+          "pp_receipt": 0.484179
+        },
+        "robinhood": {
+          "provider": 0.342391,
+          "pp_receipt": 0.329968
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-2e60ea6d9587112cf90a2669a86efc6487fc6531fe92b4c56006a3ed09a8424a",
+        "at": "2026-12-03T05:28:39.190106+00:00"
+      },
+      "display_session_started_at": "2026-12-02T22:02:17.845839+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T05:31:30.381913+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1290221,
+      "pending": 6898,
+      "oldest_pending_seconds": 182.726456,
+      "reference_age": {
+        "coinbase": {
+          "provider": 3.077759,
+          "pp_receipt": 1.73709
+        },
+        "polymarket": {
+          "provider": 1.32647,
+          "pp_receipt": 0.09924
+        },
+        "robinhood": {
+          "provider": 0.461728,
+          "pp_receipt": 0.45149
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-1f7347c393a39904630677eee6fb732c146f07dc54f3c3485b94a6266a6dbbc5",
+        "at": "2026-12-03T05:31:30.204264+00:00"
+      },
+      "display_session_started_at": "2026-12-02T22:02:17.845839+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T05:34:24.956972+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1295821,
+      "pending": 7847,
+      "oldest_pending_seconds": 216.571496,
+      "reference_age": {
+        "coinbase": {
+          "provider": 22.330344,
+          "pp_receipt": 1.580087
+        },
+        "polymarket": {
+          "provider": 1.952838,
+          "pp_receipt": 0.463822
+        },
+        "robinhood": {
+          "provider": 0.448587,
+          "pp_receipt": 0.422873
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-face3858237e19195b0d9d2012b8c1276e05cbf00dd07d64d1beb45e5fc57316",
+        "at": "2026-12-03T05:34:24.682264+00:00"
+      },
+      "display_session_started_at": "2026-12-02T22:02:17.845839+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T05:37:37.326395+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1300956,
+      "pending": 8967,
+      "oldest_pending_seconds": 255.585414,
+      "reference_age": {
+        "coinbase": {
+          "provider": 37.286332,
+          "pp_receipt": 2.230591
+        },
+        "polymarket": {
+          "provider": 2.321352,
+          "pp_receipt": 0.446559
+        },
+        "robinhood": {
+          "provider": 0.839792,
+          "pp_receipt": 0.759283
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-3f822e98dba103df6fd5441adc0ad3eb8a395c057eceba125043db4c1f0bdbf9",
+        "at": "2026-12-03T05:37:37.243296+00:00"
+      },
+      "display_session_started_at": "2026-12-02T22:02:17.845839+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T05:44:10.224380+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1313223,
+      "pending": 4383,
+      "oldest_pending_seconds": 312.181946,
+      "reference_age": {
+        "coinbase": {
+          "provider": 198.741759,
+          "pp_receipt": 182.740504
+        },
+        "polymarket": {
+          "provider": 183.217259,
+          "pp_receipt": 181.526439
+        },
+        "robinhood": {
+          "provider": 0.390444,
+          "pp_receipt": 0.377818
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-c9f1b05aa7a4e0be6decebd48c7802bfa2d16d4ece53036fa4f18fae9871153d",
+        "at": "2026-12-03T05:41:08.583657+00:00"
+      },
+      "display_session_started_at": "2026-12-02T22:02:17.845839+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T05:50:06.527733+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1318098,
+      "pending": 27,
+      "oldest_pending_seconds": 1.783668,
+      "reference_age": {
+        "coinbase": {
+          "provider": 555.041938,
+          "pp_receipt": 539.040683
+        },
+        "polymarket": {
+          "provider": 2.517438,
+          "pp_receipt": 0.435265
+        },
+        "robinhood": {
+          "provider": 0.835397,
+          "pp_receipt": 0.639098
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-b1aaa51bc029d6eda859bab9d6fc256610c4a2cbd69755c4a0f60dc8021bb1ac",
+        "at": "2026-12-03T05:50:06.077057+00:00"
+      },
+      "display_session_started_at": "2026-12-03T05:49:45.732546+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T05:51:42.793091+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1320128,
+      "pending": 516,
+      "oldest_pending_seconds": 11.774992,
+      "reference_age": {
+        "coinbase": {
+          "provider": 40.157976,
+          "pp_receipt": 1.507843
+        },
+        "polymarket": {
+          "provider": 2.788356,
+          "pp_receipt": 0.994602
+        },
+        "robinhood": {
+          "provider": 1.003366,
+          "pp_receipt": 0.989695
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-8e092124783df06d6958263d46eb1ce711313b62ed069f7ee14c7b71ca2de783",
+        "at": "2026-12-03T05:51:42.676063+00:00"
+      },
+      "display_session_started_at": "2026-12-03T05:49:45.732546+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T06:01:56.069760+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1338637,
+      "pending": 5854,
+      "oldest_pending_seconds": 148.246218,
+      "reference_age": {
+        "coinbase": {
+          "provider": 18.310482,
+          "pp_receipt": 2.104666
+        },
+        "polymarket": {
+          "provider": 2.052921,
+          "pp_receipt": 0.007665
+        },
+        "robinhood": {
+          "provider": 0.832847,
+          "pp_receipt": 0.820009
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-9ede8f8d5b3a09fc380bcdeda86994d44511869fc8bdc7c9578c7fcc97e88e1e",
+        "at": "2026-12-03T06:01:55.994202+00:00"
+      },
+      "display_session_started_at": "2026-12-03T05:49:45.732546+00:00"
+    },
+    {
+      "at_utc": "2026-12-03T06:13:26.172241+00:00",
+      "epoch": 17,
+      "same_global_session": true,
+      "process_running": true,
+      "valid_lease": true,
+      "acknowledged": 1360035,
+      "pending": 4598,
+      "oldest_pending_seconds": 290.433158,
+      "reference_age": {
+        "coinbase": {
+          "provider": 195.471815,
+          "pp_receipt": 184.363433
+        },
+        "polymarket": {
+          "provider": 184.168067,
+          "pp_receipt": 182.68363
+        },
+        "robinhood": {
+          "provider": 0.223361,
+          "pp_receipt": 0.211629
+        }
+      },
+      "last_quote_commit": {
+        "event_id": "ws-796a4bec1112e4bd7350124ccd558d786b92d021d818026cebfc492e2a3cd937",
+        "at": "2026-12-03T06:10:22.955748+00:00"
+      },
+      "display_session_started_at": "2026-12-03T05:49:45.732546+00:00"
+    }
+  ],
+  "highest_exact_sample": {
+    "at_utc": "2026-12-03T05:40:32.871867Z",
+    "pending": 9743,
+    "limit": 10000,
+    "not_proven": "No sampled count exceeded10000; do not infer an exited archive worker."
+  },
+  "worker_log_tail": {
+    "first_completion_utc": "2026-12-03T05:19:16.934257Z",
+    "last_completion_utc": "2026-12-03T05:30:24.902576Z",
+    "captured_completions": 400,
+    "ack_sum": 19943,
+    "interval_ack_excluding_first_completion": 19893,
+    "seconds": 667.968319,
+    "observed_ack_per_second": 29.78135,
+    "median_page_seconds": 1.49665,
+    "p95_page_seconds": 2.2254,
+    "retry_or_hold_in_tail": false,
+    "complete15minute_coverage": false,
+    "worker_restarts": 0,
+    "worker_oom": false
+  },
+  "worker_resource_interval": {
+    "seconds": 10.00109463906847,
+    "used_cpu_cores": 0.14103226205760372,
+    "quota_cpu": 0.25,
+    "throttled_usec_delta": 541942,
+    "memory_pressure": false,
+    "qualification": "One short sample does not prove a CPU quota increase fixes throughput. No quota changed."
+  },
+  "source_failure_events": [
+    {
+      "at_utc": "2026-12-03T05:41:08.758528Z",
+      "reader": "polymarket_reference",
+      "held_reason": "ExceptionGroup"
+    },
+    {
+      "at_utc": "2026-12-03T05:41:10.762243Z",
+      "reader": "polymarket",
+      "held_reason": "ExceptionGroup"
+    },
+    {
+      "at_utc": "2026-12-03T05:41:18.773557Z",
+      "reader": "coinbase_stream",
+      "held_reason": "coinbase_write.write_rejected"
+    }
+  ],
+  "causal_limit": "Near-bound queue and source refusals are consistent with admission pressure. Legacy generic errors do not prove the underlying branch or explain the grouped Polymarket errors. Queue shrink coincided with stalled major sources, not healthy sustained three-feed catch-up.",
+  "manual_recovery": [
+    {
+      "feed": "polymarket",
+      "started_at": "2026-12-03T05:49:42.818036+00:00",
+      "completed_at": "2026-12-03T05:49:46.582107+00:00",
+      "before": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 0,
+          "components": {
+            "polymarket": "held",
+            "polymarket_reference": "held"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 0,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "paused_observed": true,
+      "restored": {
+        "origin": "pp-live-pp-benchmark-watch",
+        "feed": "polymarket",
+        "enabled": true,
+        "revision": 2,
+        "components": {
+          "polymarket": "paused",
+          "polymarket_reference": "paused"
+        }
+      },
+      "after": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 0,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "pending_after": 2,
+      "global_collector_epoch": 17,
+      "global_session_unchanged": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "global_ON_or_OFF_issued": false
+    },
+    {
+      "feed": "coinbase",
+      "started_at": "2026-12-03T05:50:53.447219+00:00",
+      "completed_at": "2026-12-03T05:50:59.692741+00:00",
+      "before": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 0,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "paused_observed": true,
+      "restored": {
+        "origin": "pp-live-pp-benchmark-watch",
+        "feed": "coinbase",
+        "enabled": true,
+        "revision": 2,
+        "components": {
+          "coinbase_stream": "paused",
+          "coinbase_candles": "paused"
+        }
+      },
+      "after": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "coinbase_stream": "running",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "pending_after": 21,
+      "global_collector_epoch": 17,
+      "global_session_unchanged": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "global_ON_or_OFF_issued": false
+    },
+    {
+      "feed": "polymarket",
+      "started_at": "2026-12-03T06:16:03.583703+00:00",
+      "completed_at": "2026-12-03T06:16:09.612448+00:00",
+      "before": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "polymarket": "held",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "paused_observed": true,
+      "restored": {
+        "origin": "pp-live-pp-benchmark-watch",
+        "feed": "polymarket",
+        "enabled": true,
+        "revision": 4,
+        "components": {
+          "polymarket": "paused",
+          "polymarket_reference": "paused"
+        }
+      },
+      "after": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "pending_after": 3,
+      "global_collector_epoch": 17,
+      "global_session_unchanged": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "global_ON_or_OFF_issued": false
+    },
+    {
+      "feed": "coinbase",
+      "started_at": "2026-12-03T06:16:40.936551+00:00",
+      "completed_at": "2026-12-03T06:16:48.633390+00:00",
+      "before": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "coinbase_stream": "held",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "paused_observed": true,
+      "restored": {
+        "origin": "pp-live-pp-benchmark-watch",
+        "feed": "coinbase",
+        "enabled": true,
+        "revision": 4,
+        "components": {
+          "coinbase_stream": "paused",
+          "coinbase_candles": "paused"
+        }
+      },
+      "after": {
+        "polymarket": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "polymarket": "running",
+            "polymarket_reference": "running"
+          }
+        },
+        "coinbase": {
+          "enabled": true,
+          "revision": 4,
+          "components": {
+            "coinbase_stream": "running",
+            "coinbase_candles": "running"
+          }
+        },
+        "robinhood": {
+          "enabled": true,
+          "revision": 2,
+          "components": {
+            "robinhood": "running"
+          }
+        }
+      },
+      "pending_after": 16,
+      "global_collector_epoch": 17,
+      "global_session_unchanged": true,
+      "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+      "global_ON_or_OFF_issued": false
+    }
+  ],
+  "recovery_scope": {
+    "interface": "existing private per-feed controls; expected-revision checked; waited for paused before enabled",
+    "pending_required_below": 1000,
+    "global_collector_ON_or_OFF": false,
+    "global_epoch": 17,
+    "new_global_session": false,
+    "provider_gap_backfilled": false,
+    "notes": [
+      "Per-source restart resets display quote counters while generation ACK totals continue.",
+      "Fresh Coinbase receipt does not imply fresh provider time; observed provider lag remains separate."
+    ]
+  },
+  "source_files_sha256": {
+    "backend/postgres/lifecycle.py": "d440521431e7cef805b8c50a7332e38c47b59e87e37d8d816158e6d773f0fb99",
+    "backend/postgres/store.py": "874196855848b4b6e0aa7e084b091257939d9d45f1d84dbc13a56f62318145ab",
+    "backend/postgres/feed_controls.py": "45e983dcf1057fdae88524a790650540bc4d14919e060c78269213e9a2117619",
+    "backend/postgres/live_diagnostics.py": "a1fc2342811024112f205d32cd7658a26bad9d35cb0ff7b20c774c8f1ce5b433",
+    "backend/postgres/watch_sources.py": "8c2a527813d73e4371a48319ba194c14267dab607ed5c1f66332fb2bc946d834",
+    "backend/postgres/robinhood_history.py": "0b22f76e86af9a8fe633caed0aac17bde8dd25300c9596cd7b1fa6473346467a",
+    "backend/tests/test_postgres_overcap_drain.py": "dcaea72d52de281d2075caeda091c110692f6cb148e948cc41d70492e4606090",
+    "backend/tests/test_postgres_pending_selector_plan.py": "fb480e1bae2539f7e71d7e57a5b6480d292673b72528d6f704372209f36b0e4c",
+    "backend/tests/test_postgres_watch_source_pressure.py": "ade8019eabe0a293a6ef1082e168a9ff596d8f918e439f6c3f1232b394dace03"
+  },
+  "tests": [
+    {
+      "scope": "root new native drain, plan and pressure tests",
+      "passed": 7,
+      "skipped": 0,
+      "seconds": 8.227
+    },
+    {
+      "scope": "root same seven tests on ledger-enabled restricted generated foundation",
+      "passed": 7,
+      "skipped": 0,
+      "seconds": 4.605,
+      "cleanup_equal": [
+        "roles",
+        "memberships",
+        "objects_and_grants",
+        "schemas",
+        "databases",
+        "app_rows"
+      ]
+    }
+  ],
+  "runtime_claims": {
+    "collector_admission_cap_increased": false,
+    "page100_enabled": false,
+    "raw_retirement_enabled": false,
+    "72hour_rotation_qualified": false,
+    "old_generations_removed": false,
+    "all_three_feed_continuity_proven": false
+  },
+  "pending": [
+    "Exact new-source CI and reviewed adoption",
+    "Hosted version identity/access test approval and provider proof",
+    "64GB resize after provider cooldown",
+    "Sustained incoming/ACK capacity and source-time freshness",
+    "Complete raw/structured retention and representative72hour proof"
+  ],
+  "ci_followup": {
+    "initial_exact_run": 47046946838,
+    "result": "failed",
+    "failure": "Query-plan test asserted one literal index name; runtime/native cases otherwise passed,319total/1failure. Correction must preserve bounded plan/scan/row safeguards.",
+    "second_source_episode": "Installed.20 stillunpatched. PM/CB receipt ages again stale06:13UTC; second qualifiedperfeedrecovery06:16UTC, globalepoch17/actorpreserved.",
+    "source_pressure_diagnosis": "Still not retroactively proven by generic legacy errors.",
+    "test_correction": "Validate the actual chosen native B-tree index through pg_index; preserve index-scan/zero-filter/row/scope guards, add <=64buffer pages and no temp I/O; print sanitized plan/index metadata before assertions. No runtime/GUC/index/timeout change."
+  }
+}

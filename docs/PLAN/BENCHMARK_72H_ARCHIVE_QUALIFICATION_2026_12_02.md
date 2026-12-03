@@ -20,6 +20,49 @@ trial01–07 SQL retirement authority does not extend to Benchmark. Acknowledged
 structured data does not prove raw object coverage. Prior small A/B trials do
 not qualify this run or a72-hour volume.
 
+## Live pressure checkpoint and new fixes
+
+PR306 merged normally at61c079bc after exact CI47042095571 and required checks.
+Its archive integrity/fixture changes remain undeployed. At05:40:32UTC, a
+bounded exact query found9,743 pending records. The structured worker continued
+verifying~29.78ACK/s across its400-page captured tail without retry/hold.
+Polymarket readers held at05:41:08/10 with ExceptionGroup; Coinbase stream held
+at05:41:18 with coinbase_write.write_rejected. No legacy inner error establishes
+pending capacity as the underlying cause. No sampled count exceeded10,000 and
+no archive-worker exit was observed. The queue fell while major sources were
+stale, so the shrink is not healthy sustained-load acceptance.
+
+After queue drainage, existing per-feed controls observed paused then enabled
+for Polymarket at05:49:42–46 and Coinbase at05:50:53–59. Global epoch17/actor,
+B, installed source and operator process stayed unchanged. All sources were
+writing by05:51:42, but Coinbase provider time was40s old despite1.5s receipt
+age. Preserve source gaps; no missing ticks were backfilled. Source display
+counter reset is distinct from the continuing generation-wide verified ACK count.
+
+The new, undeployed patch gives ONLY a typed, confirmed pre-DML watch capacity
+refusal bounded source retry while its original owner remains valid. Other
+StorageHold, identity/auth/ambiguous outcomes and mixed fatal groups remain held.
+The usual source loop ownership read now verifies the producer UUID/lease; it
+does not create permits or rewrite preferences. Effective retrying and an
+unknown-missed-events gap are recorded honestly.
+
+A separate preventive patch lets bounded verified watch archive drainage proceed
+above the admission bound, rather than deadlocking already accepted evidence.
+The native10,027→10,002→9,977 case rejects new writes/renewals until below10,000;
+failed authenticated readback advances zero ACKs. Metadata selection uses at
+most three indexed non-NULL generation seeks and one NULL sentinel; unknown,
+foreign, extra and invalid generations hold. A50,001-pending native fixture
+plus50,000 acknowledged neighbors proves bounded metadata, not WAN throughput.
+Root's7 native cases passed both standalone and on a ledger-enabled restricted
+shared fixture with zero skips and complete role/object/data cleanup parity.
+
+[Pressure/recovery evidence and source hashes](evidence/benchmark-archive-pressure-recovery-2026-12-02.json).
+The actual 72-hour, hosted guarantee and collector-preserving code adoption
+requirements below are unchanged. The new synthetic hosted-version test packet
+is privately prepared with4 PostgreSQL predicate tests; provider identities,
+policies and admin-only synthetic replacement/delete-marker operations await
+explicit authorization. None has been provisioned by that packet.
+
 ## Parallel implementation checkpoint
 
 - [x] Exact installed-source scope review: raw Storage/profile guards, retirement

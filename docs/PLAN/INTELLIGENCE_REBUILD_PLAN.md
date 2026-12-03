@@ -14,12 +14,19 @@ environment named in each note before applying its operational steps.
 
 ## December 2, 2026 — Archive backlog and source recovery
 
-**Keep the existing collector running and old A/B intact. 72-hour rotation is
-still held.** At11:51p.m. Central (05:51UTC December3), the same `.20` global
-session/B/epoch17 was ON with1,320,128 verified ACKs and516 pending. Polymarket
-and Coinbase readers had required supported per-feed recovery after holding;
-this is not uninterrupted three-feed acceptance. Coinbase receipt age was1.51s
-but provider age40.16s. [Incident, recovery and evidence](evidence/benchmark-archive-pressure-recovery-2026-12-02.json).
+**The installed `.20` collector failed three-feed continuity.** At 06:38:09 UTC on
+December 3, the same B writer at epoch 17 held a valid lease. The latest
+Polymarket and Coinbase reference receipts were 241s and 243s old. Robinhood’s
+was 0.59s old. The last Polymarket quote commit was at 06:34:07 UTC. B’s cached
+archive sample showed 1,405,563 verified ACKs and 2,546 pending. The earlier
+manual recoveries were temporary. Keep old A/B intact and hold the 72-hour
+rotation. [Incident and recovery evidence](evidence/benchmark-archive-pressure-recovery-2026-12-02.json).
+
+Operators recovered the two held readers at 06:39 UTC. At 06:41:50 UTC all
+three had recent PP receipts (Polymarket 0.75s, Coinbase 2.69s, Robinhood
+0.82s). Coinbase’s provider timestamp was 15.29s old. B had 1,412,510 ACKs
+and 1,105 pending in the latest archive sample. This point-in-time recovery
+leaves the failed continuity result in place.
 
 - [x] PR306 passed exact source CI47042095571 and all required merge checks;
   merged at`61c079bc`. Its canonical archive integrity and generated retirement
@@ -39,12 +46,22 @@ but provider age40.16s. [Incident, recovery and evidence](evidence/benchmark-arc
   same valid owner; OFF, expiry, owner change and ambiguous/fatal write errors
   still refuse. Separately prevent an over-cap backlog from blocking bounded
   verified archive drainage. Store/admission/renewal10,000 bound stays unchanged.
-- [ ] Complete exact CI and reviewed adoption of these new pressure fixes.
-  Current `.20` still uses the old behavior; no restartless code adoption is qualified.
-- [x] User approved64GB hosted PostgreSQL disk and usage overages; spend cap disabled.
-- [ ] Resize after provider cooldown (approximately12:30a.m. Central December3).
-  Current provisioned disk remains12GB. This does not enlarge the80GB VM or buckets.
-- [ ] Finish isolated hosted object-version/access qualification, bounded shared
+- [x] Exact source `8bf7233` passed all seven CI jobs, and required PR checks
+  passed. PR #307 merged into preprod at `ffba9aee` at 06:38:26 UTC.
+  [Source CI](https://github.com/JakeMofa/Trading_Bot_Analytics/actions/runs/47049765832) · [PR #307](https://github.com/JakeMofa/Trading_Bot_Analytics/pull/307).
+- [ ] Deploy the merged fix under the reviewed Benchmark procedure, then repeat
+  live source continuity and backlog measurements.
+- [x] Supabase applied the 12→64 GB database disk resize at approximately
+  06:33 UTC. Micro compute, 3,000 IOPS and 125 MiB/s remained the same.
+  Post-resize SQL showed `default_transaction_read_only=off` and 8,677,250,739
+  database bytes. The disk increment costs about $6.50/month over 12 GB, or
+  $7/month above the 8 GB included allowance. The organization spend cap is disabled.
+- [x] The authorized hosted Storage test passed all six phases. Its scoped
+  reader recovered the same 98-byte V1 after replacement and after a delete
+  marker became current. The catalog confirmed two archived data versions
+  and one current marker. Both test accounts were subsequently signed out and
+  banned, and both access permits were removed. [Hosted version and access evidence](evidence/hosted-storage-cycle01-2026-12-02.json).
+- [ ] Qualify ongoing provider retention and production-scoped replay, bounded shared
   retention, actual retirement and representative72-hour capacity before new cycles.
 
 The old image held readers again around06:10UTC December3. A second supported
@@ -52,8 +69,8 @@ per-feed recovery at06:16UTC preserved the same global epoch/session. Manual
 recovery is temporary. PR307's first CI attempt passed318 of319 native cases;
 the selector test required one literal index name. The test now qualifies real
 index properties and bounded scans, adds buffer/temp-I/O checks and emits plan
-diagnostics before assertions. Full successor CI remains required; no failed
-build was deployed.
+diagnostics before assertions. The corrected source passed CI and merged. At this checkpoint
+the Benchmark still runs the prior image.
 
 [Connected archive workstream](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
 No CPU quota,100-row option, raw retirement or new live origin was enabled.
@@ -69,7 +86,7 @@ PR304 has merged normally at`c0f73922`; its exact source/integration checks pass
 
 - [x] Identify actual limits: Supabase Pro has12GB provisioned/8GB included,
   spend cap initially ON; user approved64GB and usage overages. The cap is now
-  disabled;64GB remains pending the provider cooldown. SQL is read/write. This is separate
+  disabled. At this earlier checkpoint the 64 GB resize awaited the cooldown. SQL was read/write. This is separate
   from code budgets. Hosted growth measured0.342GiB/hour over65min.
 - [x] Implement offline bounded manifest paging, resumable real raw-v1 verification,
   protected new-series planning and capacity arithmetic with adversarial native
@@ -78,10 +95,9 @@ PR304 has merged normally at`c0f73922`; its exact source/integration checks pass
 - [x] PR305 qualification tools passed exact source/integration checks and merged
   normally at`28bef3b7`. The next generated retirement/replay milestone is under review.
 - [x] User approved64GB disk and other usage overages; spend cap disabled and UI-confirmed.
-- [ ] Apply64GB after the native resize cooldown (earliest recheck approximately
-  December3,12:30a.m. Central); current provisioned disk remains12GB.
+- [x] The subsequent December 3 resize raised provisioned disk to 64 GB. See the current checkpoint above.
 - [x] Create an isolated private versioned test bucket, exact2MiB limit and no
-  automatic expiration. No bucket-specific access policies provisioned; no collector uses it. Old bucket unchanged.
+  automatic expiration. The later synthetic test used temporary scoped access; see the current checkpoint. No collector uses the bucket.
 - [ ] Qualify actual hosted object revision/access guarantees, full readback and
   exact-target retirement for the new series. Existing watch raw archive and
   retirement are disabled; structured ACKs do not close that gap.

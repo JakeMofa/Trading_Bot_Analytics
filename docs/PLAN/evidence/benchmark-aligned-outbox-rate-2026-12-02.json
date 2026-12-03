@@ -1,0 +1,20 @@
+{
+  "format": "aligned-watch-outbox-rate-v1",
+  "generation": "524e0b64-5679-4242-81f9-1a8551d6af6a",
+  "epoch": 17,
+  "same_global_session": true,
+  "sample_start_unix": 1796280102.569044,
+  "sample_end_unix": 1796280524.653874,
+  "seconds": 422.0848298072815,
+  "verified_ack_delta": 12621,
+  "pending_delta": 3941,
+  "accepted_outbox_delta": 16562,
+  "verified_ack_per_second": 29.901572169183588,
+  "accepted_outbox_per_second": 39.238557821568705,
+  "pending_growth_per_second": 9.336985652385113,
+  "limitation": "Accepted outbox records include source, metadata and prediction revisions; not raw BTC ticks. Cached sample times aligned; two samples do not prove continuity throughout interval. No cause attribution to CPU or network.",
+  "source_receipts": [
+    "/Users/jake/.codex/pp-benchmark-recovery-20261201/archive-backlog-status-20261203T064150Z.json",
+    "/Users/jake/.codex/pp-benchmark-recovery-20261201/archive-backlog-status-20261203T064851Z.json"
+  ]
+}

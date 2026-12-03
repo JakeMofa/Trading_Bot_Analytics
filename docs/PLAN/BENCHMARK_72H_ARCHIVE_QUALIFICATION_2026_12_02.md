@@ -6,13 +6,16 @@ A/B intact. This is the current work order after the `.20` renewal recovery.
 
 ## Current state and preservation
 
-Installed `.20`/`0d22323f` is collecting on the existing watch B/epoch17.
-The December 2 **11:10 p.m. Central** check (December 3 05:10 UTC) showed a valid
-lease, all three feeds fresh, 1,253,296 verified structured ACKs and609 pending.
-Old A, B and20 older generations are protected. Production is unchanged.
-User approved64GB hosted disk and usage overages. The spend cap was disabled;
-resize awaits the provider cooldown. An empty separate private versioned test
-bucket was created. No collector, role or old archive bucket was changed.
+At 06:38:09 UTC on December 3, installed `.20`/`0d22323f` still owned B
+at epoch 17 with a valid lease. Polymarket and Coinbase reference receipts were
+241s and 243s old while Robinhood’s was 0.59s old. B had 1,405,563 verified
+structured ACKs and 2,546 pending in the latest archive sample. Source
+continuity failed again after the temporary manual recoveries. Old A, B and
+20 older generations remain protected.
+
+Supabase applied the approved 64 GB PostgreSQL disk resize at approximately
+06:33 UTC. The organization spend cap is disabled. The separate 16-hour
+synthetic Storage test completed under its 16-hour authorization. Scoped read/write access was revoked after the test.
 
 The current watch supports structured Supabase sync. It **does not support**
 raw Storage archive or watch-origin partition retirement. The enumerated
@@ -39,7 +42,11 @@ writing by05:51:42, but Coinbase provider time was40s old despite1.5s receipt
 age. Preserve source gaps; no missing ticks were backfilled. Source display
 counter reset is distinct from the continuing generation-wide verified ACK count.
 
-The new, undeployed patch gives ONLY a typed, confirmed pre-DML watch capacity
+PR #307 merged at `ffba9aee` after exact source `8bf7233` passed all seven
+CI jobs and the PR passed its required merge checks. Benchmark is still on the
+prior image. [Source CI](https://github.com/JakeMofa/Trading_Bot_Analytics/actions/runs/47049765832) · [PR #307](https://github.com/JakeMofa/Trading_Bot_Analytics/pull/307).
+
+The merged patch gives ONLY a typed, confirmed pre-DML watch capacity
 refusal bounded source retry while its original owner remains valid. Other
 StorageHold, identity/auth/ambiguous outcomes and mixed fatal groups remain held.
 The usual source loop ownership read now verifies the producer UUID/lease; it
@@ -58,10 +65,30 @@ shared fixture with zero skips and complete role/object/data cleanup parity.
 
 [Pressure/recovery evidence and source hashes](evidence/benchmark-archive-pressure-recovery-2026-12-02.json).
 The actual 72-hour, hosted guarantee and collector-preserving code adoption
-requirements below are unchanged. The new synthetic hosted-version test packet
-is privately prepared with4 PostgreSQL predicate tests; provider identities,
-policies and admin-only synthetic replacement/delete-marker operations await
-explicit authorization. None has been provisioned by that packet.
+requirements below are unchanged. At 06:39 UTC operators recovered Polymarket and Coinbase using existing per-feed
+controls. At 06:41:50 UTC all three sources had fresh local receipts, although
+Coinbase provider age was 15.29s. B had 1,412,510 verified ACKs and 1,105 pending.
+This recovery preserved the same writer and did not establish continuity.
+
+A separate 422.085s interval on the same B/epoch 17 recorded 12,621 ACKs and
+3,941 additional pending rows. Accepted structured outbox records averaged
+39.24/s against 29.90 verified ACKs/s, so pending grew by 9.34/s. These records
+include metadata and prediction writes as well as market observations. The
+measurement does not attribute the gap to hardware. [Aligned outbox rates](evidence/benchmark-aligned-outbox-rate-2026-12-02.json).
+
+A separate local PostgreSQL service comparison verified the same 1,200 ACK
+identities in both configurations. Mean elapsed time fell from 4.2825s at 50
+rows per page to 3.3059s at 100, about 23%. The experiment used unthrottled
+local PostgreSQL without a WAN hop. The 100-row profile remains inactive;
+hosted throughput under live collection still needs measurement.
+[Native service comparison](evidence/benchmark-native-service-abba-2026-12-02.json).
+
+The actual service-loop offline ABBA comparison verified the same 1,200 rows
+in every case. Mean elapsed time was 4.283s at 50 rows and 3.306s at 100 rows;
+about 86% of the saving came from fewer service waits. This used owned local
+PostgreSQL without WAN latency or container quotas. It does not establish a
+live throughput improvement; the 100-row option remains off.
+[Actual-service fixture evidence](evidence/benchmark-native-service-abba-2026-12-02.json).
 
 ## Parallel implementation checkpoint
 
@@ -93,7 +120,7 @@ explicit authorization. None has been provisioned by that packet.
 - [x] PR305 exact source CI47034970636 and required integration checks passed;
   merged normally at28bef3b7. New generated replay tests remain a separate milestone.
 - [x] User approved64GB plus usage overages; spend cap disabled.
-- [ ] Provision/verify64GB after provider cooldown, approximately06:30UTC December3.
+- [x] Supabase applied the 64 GB resize at approximately 06:33 UTC on December 3. Post-resize SQL reported read/write mode.
 - [ ] Implement and qualify the genuine hosted object/version/policy adapter,
   scalable bounded catalog assembly and exact new-origin raw archive service.
 - [ ] Qualify shared outbox/core payload retention and archive-only replay.
@@ -115,8 +142,9 @@ version-pinned HTTP reader tests passed16/16, including real local cancellation.
 Live Supabase inspection found Pro/Micro,12GB provisioned disk,8GB included and
 the organization spend cap initially **enabled**. User approved64GB and all
 usage overages, and the cap was disabled at approximately05:04UTC December3.
-SQL remains read/write. The native four-hour disk-modification cooldown
-prevents the resize until approximately06:30UTC December3;12GB remains provisioned.
+After the cooldown, Supabase applied the 64 GB resize at approximately 06:33 UTC.
+Post-resize SQL reported `default_transaction_read_only=off`. Micro compute,
+3,000 IOPS and 125 MiB/s remained the same.
 
 Hosted database measurements:
 
@@ -124,13 +152,14 @@ Hosted database measurements:
 | --- | ---: |
 | 02:57:24.061357 | 7,304,582,835 |
 | 04:02:21.669490 | 7,701,624,499 |
+| After the 06:33 resize | 8,677,250,739 |
 
-That65-minute interval is about0.342GiB/hour. Constant-rate arithmetic gives
+The first 65-minute interval is about0.342GiB/hour. Constant-rate arithmetic gives
 about31.8GiB of database data after **another**72h, before WAL/system/headroom.
 It is not a capacity guarantee, and simultaneous future production ingest is
-not included. A64GB provisioned-disk proposal provides more room than32GB.
-At the published $0.125 per additional GB/month,64GB versus8GB included is
-about **$7/month additional disk**, prorated. Removing the organization spend
+not included. At $0.125 per additional GB/month, the 52 GB increase over the prior disk
+costs about **$6.50/month**. Total disk cost above the 8 GB included allowance
+is about **$7/month**, prorated. Removing the organization spend
 cap also permits **other metered overages**; $7 is not a total bill ceiling.
 The user approved this financial change; do not request the same approval again.
 [Pricing](https://supabase.com/pricing) ·
@@ -144,7 +173,7 @@ historical projections, not current free-space telemetry or an instruction to
 resize the VM. Archive completion before a full second window can reduce the
 overlap, but that completion time has not been measured at scale.
 
-The approved64GB is the hosted PostgreSQL disk. It is not a VM disk resize
+The applied 64 GB is the hosted PostgreSQL disk. It is not a VM disk resize
 or a64GB bucket allowance; raw object Storage is a separate usage domain.
 
 Dropping a raw partition reclaims only that partition and its indexes/TOAST.
@@ -163,8 +192,20 @@ Supabase's [object versioning guide](https://supabase.com/docs/guides/storage/bu
 supporting columns exist, but the existing private`market-raw` bucket has
 `versioning_status=DISABLED`, unchanged. A new empty private bucket
 `market-raw-benchmark-cycle-01` now has versioning ENABLED, SQL-confirmed
-2,097,152-byte file limit, no bucket-specific access policies and no automatic version expiration.
-This is qualification setup, not authenticated hosted readback or runtime activation.
+2,097,152-byte file limit and no automatic version expiration. During the authorized
+hosted test, two scoped logins and six policies served a single synthetic object.
+The ordinary reader fetched the same 98-byte V1 by version ID after a privileged
+replacement and again after a privileged delete-marker operation. The current GET
+then returned HTTP 400. A separate catalog read confirmed V1 and V2 were archived
+and the third, current version was a delete marker. The ordinary reader’s HTTP
+receipt alone could not establish that catalog fact.
+
+Access cleanup removed both permits, preserved the 49 baseline policies and left
+four restrictive test fences. Both test accounts were globally signed out and
+banned, had zero sessions and returned HTTP 400 `user_banned` on password login.
+Their disabled user records and all three version records remain. This qualifies
+the scoped reads performed during the test. Permanent provider retention, actual
+A/B retirement and 72-hour throughput are separate gates. [Hosted version and access evidence](evidence/hosted-storage-cycle01-2026-12-02.json).
 
 Pinned [official client source](https://github.com/supabase/supabase-js/blob/4804bc062079f6e39e867beb63820ad8a6257bcf/packages/core/storage-js/src/packages/StorageFileApi.ts#L909)
 and [server route](https://github.com/supabase/storage/blob/249d612fa6bfc050d5de4345b26d835ad7e62e56/src/http/routes/object/getObject.ts#L63)
@@ -173,9 +214,7 @@ has no version-read semantics. An authenticated version ID plus SHA proves a
 specific body read, **not** permanent availability or permission to delete local
 records. Explicit version deletion and lifecycle cleanup remain possible. RLS
 must allow the intended reader to read noncurrent versions in its exact scope;
-ordinary writer/reader roles must not acquire permanent-delete rights. Existing
-alpha availability, policy stability and actual replacement/delete-marker reads
-still need a hosted qualification and post-removal replay.
+ordinary writer/reader roles must not acquire permanent-delete rights. Production policy stability and post-retirement replay still require qualification.
 
 ## Next generated rehearsal milestone (under review)
 

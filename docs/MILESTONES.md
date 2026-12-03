@@ -89,3 +89,6 @@ Its preflight admits the preprod ref only; both jobs check out the dispatched
 revision. The Benchmark transport validators run from that preprod revision.
 Work 1200s plus recovery 480s plus 30s transport margin gives 1710s, leaving
 150s of job overhead. This change does not qualify a controller or a live run.
+
+### MOFA session workspace
+- Restyled the existing local dashboard while retaining its plan dialog, charts, source streams and read-only routes. Verified the HTML and plan routes returned HTTP 200. The fresh checkout has no collection database.

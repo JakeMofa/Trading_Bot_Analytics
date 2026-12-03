@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BTC Intelligence · Live Status</title>
+  <title>MOFA · Collector workspace</title>
   <style>
-    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#0b1018; color:#f0f4fa; }
+    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#080B10; color:#f0f4fa; }
     * { box-sizing:border-box; }
     body { margin:0; padding:28px; max-width:1440px; margin-inline:auto; }
     header { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:24px; }
@@ -36,7 +36,7 @@
     .plan-body code { color:#add7ff; background:#192838; padding:1px 4px; border-radius:3px; }
     .plan-error { color:#ffb5a5; }
     .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:16px; }
-    .card { background:#151e2b; border:1px solid #29384a; border-radius:18px; padding:22px; min-width:0; box-shadow:0 12px 35px #0002; }
+    .card { background:#101722; border:1px solid #29384a; border-radius:9px; padding:22px; min-width:0; box-shadow:0 12px 35px #0002; }
     .market, .forecast { grid-column:span 6; }
     .chart { grid-column:span 12; }
     #price-chart { display:block; width:100%; height:290px; }
@@ -68,7 +68,7 @@
 </head>
 <body>
   <header>
-    <div><div class="eyebrow">Polymarket US · BTC 15-minute intelligence</div><h1>Live status</h1><div id="collection-state" class="muted small">Checking saved collection status…</div></div>
+    <div><div style="color:#D9B873;letter-spacing:.18em;font-weight:800">MOFA</div><div class="eyebrow">Polymarket US · BTC 15-minute intelligence</div><h1>Live status</h1><div id="collection-state" class="muted small">Checking saved collection status…</div></div>
     <div class="header-actions"><button id="open-plan" class="menu-button" type="button">Plan &amp; progress</button><div><div id="server-clock" class="small muted" style="text-align:right;margin-bottom:6px">UTC —</div><div id="refresh" class="badge" role="status">Loading…</div></div></div>
   </header>
   <dialog id="plan-dialog" aria-labelledby="plan-title">

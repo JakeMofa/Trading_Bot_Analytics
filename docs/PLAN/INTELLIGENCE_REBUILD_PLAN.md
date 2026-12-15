@@ -1,5 +1,15 @@
 # BTC Intelligence Rebuild Plan
 
+## December 15, 2026 — Trusted Benchmark dispatch budget
+
+This main-branch workstream changes only the Benchmark deployment job envelope
+to 38 minutes, matching the separate preprod proposal of 1200s work,
+900s recovery and 30s transport plus 150s job overhead. Source/controller checks,
+private runner access and acceptance remain required. No deployment or live
+collection is started by this change. See the [milestone](../MILESTONES.md#december-15--benchmark-control-budget-follow-up)
+and the [current preprod recovery roadmap](https://github.com/JakeMofa/Trading_Bot_Analytics/blob/preprod/docs/PLAN/INTELLIGENCE_REBUILD_PLAN.md).
+
+
 ## Current execution checkpoint — November 12, 2026
 
 **Verified CI update — November 12:** source 954dd426b8d05d17b7aff741b59de9c713efa924

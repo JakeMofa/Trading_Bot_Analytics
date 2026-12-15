@@ -1,3 +1,21 @@
+## December 15 — Benchmark lock recovery and adoption
+
+- [x] Reproduced producer admission/writer-SHARE convoy on disposable PG17;
+  original ordering failed the two new tests, corrected ordering passed both.
+- [x] Independent root rerun: two new native tests and six existing ownership,
+  OFF/transfer/isolation tests passed without skips. Independent lock-order
+  review found no inverse lock cycle introduced.
+- [x] Optional archive timing regression suite passes, including unavailable and
+  corrupt readback: original retry/hold survives and neither failure ACKs data.
+- [ ] Finish preservation baseline, exact CI/merge and Benchmark deployment.
+- [ ] Restore and verify all three live sources plus authenticated hosted ACKs.
+- [ ] Prove archive throughput and backlog recovery while collecting; 72-hour
+  swaps/retirement remain disabled. Preserve old A/B and all retained history.
+
+The installed `.20` was OFF at epoch18 in the fresh inspection. Earlier merged
+fixes were not installed; generated/native successes do not establish live
+recovery. See the [active workstream](PLAN/BENCHMARK_LOCK_RECOVERY_2026_12_15.md).
+
 ## December2 — Archive pressure, source recovery and preventive fixes
 
 - [x] PR306 passed exact CI47042095571/required checks and merged at61c079bc.

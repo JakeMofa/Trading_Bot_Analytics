@@ -87,11 +87,14 @@ class Store:
                    (self.origin, generation_id, table, canonical([row[key] for key in keys]), row['content_hash'],
                     Jsonb(json_value(row)), utcnow()))
 
+    def _admission_lock(self, db):
+        key = int(digest(['outbox-admission',self.origin])[:15],16)
+        db.execute('SELECT pg_advisory_xact_lock(%s)',(key,))
+
     def _admit(self, db, reserve, *, source_event=False):
         # Serialize admission across ingestion and calculation. Lifecycle acknowledgements
         # only reduce backlog, so they do not need this lock. A hold never deletes evidence.
-        key = int(digest(['outbox-admission',self.origin])[:15],16)
-        db.execute('SELECT pg_advisory_xact_lock(%s)',(key,))
+        self._admission_lock(db)
         maximum = self.settings.outbox_max_pending
         count = db.execute('''SELECT count(*) AS count FROM (SELECT 1 FROM ops.outbox WHERE origin_id=%s
             AND acknowledged_at IS NULL LIMIT %s) pending''',(self.origin,maximum+1)).fetchone()['count']
@@ -112,6 +115,12 @@ class Store:
             self._admit(db,HEADROOM)
 
     def _locked_writer(self, db):
+        # Wait for producer serialization before pinning the writer pointer.
+        # Otherwise admission waiters retain SHARE locks that block renewal's
+        # UPDATE even though those producers have not begun their event write.
+        # Recheck owner/generation/lease only after this wait; transfer and OFF
+        # still conflict with the unchanged SHARE lock until event commit.
+        self._admission_lock(db)
         # Lock the pointer before looking up its generation. A joined SELECT can
         # start on the old generation snapshot, wait for a concurrent switch,
         # then find no matching generation for the updated writer row.

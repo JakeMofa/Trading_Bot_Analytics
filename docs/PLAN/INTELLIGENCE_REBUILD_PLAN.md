@@ -6,11 +6,39 @@ The newest dated checkpoint sets the current order of work. Earlier notes
 preserve their original scope, results, and decisions. Check the release and
 environment named in each note before applying its operational steps.
 
-- [Current PP checkpoint](#december-2-2026--archive-backlog-and-source-recovery)
+- [Current PP checkpoint](#december-15-2026--finish-lock-fix-and-benchmark-adoption)
 - [Supabase and PP performance baseline](#supabase-and-pp-performance-baseline)
 - [Plan map by workstream](#plan-map-by-workstream)
 - [Session handoff](SESSION_HANDOFF.md) · [Milestone checklist](../MILESTONES.md)
 - [Long-term product phases](#master-roadmap)
+
+## December 15, 2026 — Finish lock fix and Benchmark adoption
+
+The earlier merged fixes were not deployed. The installed Benchmark remains
+`.20`; fresh read-only inspection found global collection OFF at epoch 18,
+A sealed and B retained, with no pending structured records. Empty backlog
+while OFF is not evidence that archiving can keep up with three live feeds.
+The last recorded renewal failure does not identify the historical lock holder.
+
+- [x] Reproduce an admission-lock convoy with actual PostgreSQL: producers took
+  writer SHARE before waiting for admission, unnecessarily blocking renewal.
+- [x] Fix lock ordering without weakening writer fencing. Native regression
+  proves renewal succeeds while producers wait and explicit OFF rejects queued
+  producers before any write. Independent review and existing ownership tests pass.
+- [x] Add optional numeric-only archive phase timings, including failed readback;
+  integrity failure still prevents ACK. This adds evidence, not throughput.
+- [ ] Capture complete preservation baseline for all 22 retained generations.
+  The first observer's global aggregate exceeded the existing 19s statement
+  bound; its replacement is being qualified before any host mutation.
+- [ ] Finish exact source/integration CI, merge, publish and deploy the normal
+  backend successor with the existing qualified controller. Restore three feeds.
+- [ ] Authenticate scoped hosted readback and compare preserved A/B fingerprints.
+- [ ] Measure arrival and verified ACK rates, pending count/oldest age and source
+  freshness together across rollovers. Prove backlog catches up while collecting.
+- [ ] Only afterward qualify representative 72-hour archive/retirement capacity;
+  keep automatic 72-hour swaps and deletion disabled in this recovery.
+
+[Connected recovery workstream](BENCHMARK_LOCK_RECOVERY_2026_12_15.md).
 
 ## December 2, 2026 — Archive backlog and source recovery
 
@@ -2039,6 +2067,8 @@ outbox samples, then verify ACK rate during an archive workload.
    [Supabase query optimization](https://supabase.com/docs/guides/database/query-optimization)
 
 ## Plan map by workstream
+
+- [December 15 lock fix, adoption and live archive headroom](BENCHMARK_LOCK_RECOVERY_2026_12_15.md).
 
 - [Safe72-hour Benchmark archive/retirement implementation and remaining gates](BENCHMARK_72H_ARCHIVE_QUALIFICATION_2026_12_02.md).
 

@@ -50,6 +50,15 @@ The last recorded renewal failure does not identify the historical lock holder.
   A complete inventory, recovery and supported profile adoption remain pending.
   The scope's manager/kernel no-swap policy was also repaired and verified;
   no swapping was observed and its historical reset cause is unproven.
+- [ ] Fix the next measured blocker: the complete2.5GiB diagnostic passed
+  all nine ordinary metadata tables (raw78.481s, identical digest) but failed
+  the outbox's first manifest FETCH after19.584s. The original1GiB quota was
+  restored with noOOM. Qualify bounded manifest construction before another
+  full run; do not attribute this failure to payload hashing or raise SQL limits.
+- [x] Implement and independently test bounded two-pass outbox manifests with
+  unchanged native payload/ACK digests and shared snapshot. No global descriptor
+  list or SQL-limit increase. Native parity and concurrent/unknown-origin cases
+  pass; next run the exact candidate against retained volume before adoption.
 - [ ] Authenticate scoped hosted readback and compare preserved A/B fingerprints.
 - [ ] Measure arrival and verified ACK rates, pending count/oldest age and source
   freshness together across rollovers. Prove backlog catches up while collecting.

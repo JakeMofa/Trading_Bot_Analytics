@@ -231,90 +231,156 @@ def _page(number):
     return number // 1024 if number >= 0 else -((-number) // 1024)
 
 
-def _descriptors(exchange):
+MANIFEST_ROWS = 4096
+MANIFEST_FETCH = 128
+HASH_PAGES = 4
+
+
+def _manifest_chunks(exchange, allowed_origins):
+    # Primary-key keyset chunks bound the manifest's aggregation BEFORE its
+    # first FETCH. No full composite is touched until the whole manifest passes.
+    after = None
     while True:
-        rows = exchange('FETCH FORWARD 4 FROM outbox_pages;')
-        require(isinstance(rows,list) and len(rows)<=4,'outbox_inventory_invalid')
-        if not rows:
-            return
-        yield from rows
+        predicate = '' if after is None else f"WHERE id > '{after}'::bigint"
+        declare = f"""DECLARE outbox_manifest NO SCROLL CURSOR FOR
+            WITH ids AS MATERIALIZED (
+                SELECT id,origin_id FROM ops.outbox {predicate} ORDER BY id LIMIT {MANIFEST_ROWS}
+            ), ranges AS MATERIALIZED (
+                SELECT origin_id,id/1024 AS page,min(id) AS lo,max(id) AS hi,count(*) AS n
+                FROM ids GROUP BY origin_id,id/1024
+            )
+            SELECT item FROM (
+                SELECT 0 AS kind,NULL::text AS origin_id,NULL::bigint AS page,
+                    (SELECT json_build_array(min(id),max(id),count(*)) FROM ids) AS item
+                UNION ALL SELECT 1,origin_id,page,json_build_array(origin_id,page,lo,hi,n) FROM ranges
+            ) descriptors ORDER BY kind,origin_id COLLATE "C" NULLS FIRST,page;"""
+        require(exchange(declare) == [], 'outbox_snapshot_invalid')
+        header = exchange('FETCH FORWARD 1 FROM outbox_manifest;')
+        require(isinstance(header,list) and len(header)==1 and isinstance(header[0],list)
+                and len(header[0])==3,'outbox_inventory_invalid')
+        low,high,total = header[0]
+        require(type(total) is int and 0<=total<=MANIFEST_ROWS,'outbox_inventory_invalid')
+        if total:
+            require(type(low) is int and type(high) is int and -(2**63)<=low<=high<2**63
+                    and total<=high-low+1 and (after is None or after<low),'outbox_inventory_invalid')
+        else:
+            require(low is None and high is None,'outbox_inventory_invalid')
+        seen=0;minimum=maximum=previous=None;descriptors=[]
+        while True:
+            batch=exchange(f'FETCH FORWARD {MANIFEST_FETCH} FROM outbox_manifest;')
+            require(isinstance(batch,list) and len(batch)<=MANIFEST_FETCH,'outbox_inventory_invalid')
+            if not batch:break
+            for row in batch:
+                require(isinstance(row,list) and len(row)==5,'outbox_inventory_invalid')
+                origin,page,lo,hi,n=row
+                require(type(origin) is str and origin in allowed_origins
+                        and re.fullmatch('[a-z][a-z0-9-]{0,100}',origin),'unexpected_outbox_origin')
+                require(all(type(v) is int for v in (page,lo,hi,n)) and total>0
+                        and low<=lo<=hi<=high and _page(lo)==_page(hi)==page
+                        and 0<n<=min(hi-lo+1,total-seen),'outbox_inventory_invalid')
+                key=(origin,page)
+                require(previous is None or previous<key,'outbox_inventory_invalid')
+                previous=key;seen+=n
+                minimum=lo if minimum is None else min(minimum,lo)
+                maximum=hi if maximum is None else max(maximum,hi)
+                descriptors.append(row)
+        require(seen==total and (not total or (minimum,maximum)==(low,high)),
+                'outbox_inventory_invalid')
+        require(exchange('CLOSE outbox_manifest;')==[],'outbox_snapshot_invalid')
+        if total:yield low,high,total,descriptors
+        if total<MANIFEST_ROWS:break
+        after=high
+
+
+def _hash_pages(exchange, descriptors):
+    # Every origin is already ASCII/allowlist checked; all numeric literals are
+    # validated signed bigint values. Quoted casts also handle MIN_BIGINT.
+    values=','.join("('"+origin+"'::text,"+','.join("'"+str(v)+"'::bigint" for v in (page,lo,hi,n))+")"
+                    for origin,page,lo,hi,n in descriptors)
+    sql=f"""SELECT json_build_array(d.origin_id,d.page,d.lo,d.hi,d.n,h.n,h.pending,h.hash)
+        FROM (VALUES {values}) AS d(origin_id,page,lo,hi,n)
+        CROSS JOIN LATERAL (
+            WITH hashes AS MATERIALIZED (
+                SELECT o.id,o.acknowledged_at IS NULL AS pending,
+                    encode(sha256(convert_to(to_jsonb(o)::text,'UTF8')),'hex') AS hash
+                FROM ops.outbox o WHERE o.origin_id=d.origin_id AND o.id BETWEEN d.lo AND d.hi
+            ) SELECT count(*) AS n,count(*) FILTER (WHERE pending) AS pending,
+                encode(sha256(convert_to(string_agg(hash,'' ORDER BY id),'UTF8')),'hex') AS hash
+              FROM hashes
+        ) h ORDER BY d.origin_id COLLATE "C",d.page;"""
+    rows=exchange(sql)
+    require(isinstance(rows,list) and len(rows)==len(descriptors),'outbox_inventory_invalid')
+    return rows
+
+
+def _summary():
+    return dict(first=None,last=None,rows=0,origins={})
+
+
+def _summarize(summary, previous_pages, chunk):
+    low,high,total,descriptors=chunk
+    if summary['first'] is None:summary['first']=low
+    summary['last']=high;summary['rows']+=total
+    for origin,page,lo,hi,n in descriptors:
+        value=summary['origins'].setdefault(origin,dict(rows=0,pages=0))
+        previous=previous_pages.get(origin)
+        require(previous is None or previous<=page,'outbox_inventory_invalid')
+        if previous!=page:value['pages']+=1
+        previous_pages[origin]=page;value['rows']+=n
+        require(0<value['pages']<=value['rows']<2**63,'outbox_inventory_invalid')
 
 
 def outbox_digests(exchange, allowed_origins):
     require(exchange("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout='19s';") == [],
             'outbox_snapshot_invalid')
-    # Compute narrow (origin, signed ID bucket) descriptors once for the
-    # whole table. The bounded manifest is delivered and validated before any
-    # full composite is hashed. Both describe the same physical RR snapshot.
-    # Keep scalar full-row hashes ABOVE the sorted OFFSET0 boundary: FETCH1
-    # then evaluates only the manifest; later FETCH4 hashes at most four pages.
-    declare = f"""DECLARE outbox_pages NO SCROLL CURSOR FOR
-        WITH ranges AS MATERIALIZED (
-            SELECT origin_id,id/1024 AS page,min(id) AS lo,max(id) AS hi,count(*) AS n
-            FROM ops.outbox GROUP BY origin_id,id/1024
-        )
-        SELECT CASE WHEN kind=0 THEN manifest ELSE (
-            WITH hashes AS MATERIALIZED (
-                SELECT o.id,o.acknowledged_at IS NULL AS pending,
-                    encode(sha256(convert_to(to_jsonb(o)::text,'UTF8')),'hex') AS hash
-                FROM ops.outbox o WHERE o.origin_id=d.origin_id AND o.id BETWEEN d.lo AND d.hi
-            )
-            SELECT json_build_array(d.origin_id,d.page,d.lo,d.hi,d.n,count(*),
-                count(*) FILTER (WHERE pending),
-                encode(sha256(convert_to(string_agg(hash,'' ORDER BY id),'UTF8')),'hex'))
-            FROM hashes
-        ) END AS item
-        FROM (SELECT * FROM (
-            SELECT 0 AS kind,NULL::text AS origin_id,NULL::bigint AS page,
-                  NULL::bigint AS lo,NULL::bigint AS hi,NULL::bigint AS n,
-                  (SELECT coalesce(json_agg(json_build_array(origin_id,pages,rows)
-                                        ORDER BY origin_id COLLATE "C" NULLS FIRST),'[]'::json)
-                   FROM (SELECT origin_id,count(*) AS pages,sum(n) AS rows FROM ranges
-                         GROUP BY origin_id ORDER BY origin_id COLLATE "C" NULLS FIRST
-                         LIMIT {len(allowed_origins)+1}) manifest) AS manifest
-            UNION ALL
-            SELECT 1,origin_id,page,lo,hi,n,NULL::json FROM ranges
-        ) catalog ORDER BY kind,origin_id COLLATE "C" NULLS FIRST,page OFFSET 0) d;"""
-    require(exchange(declare)==[], 'outbox_snapshot_invalid')
-    header=exchange('FETCH FORWARD 1 FROM outbox_pages;')
-    require(isinstance(header,list) and len(header)==1 and isinstance(header[0],list),
-            'outbox_inventory_invalid')
-    manifest=header[0]
-    require(len(manifest)<=len(allowed_origins),'unexpected_outbox_origin')
-    names=[]
-    for spec in manifest:
-        require(isinstance(spec,list) and len(spec)==3,'outbox_inventory_invalid')
-        origin,pages,rows=spec
-        require(type(origin) is str and origin in allowed_origins and re.fullmatch('[a-z][a-z0-9-]{0,100}',origin)
-                and (not names or names[-1]<origin),'unexpected_outbox_origin')
-        require(type(pages) is int and type(rows) is int and 0<pages<=rows<2**63,'outbox_inventory_invalid')
-        names.append(origin)
-
-    descriptors=_descriptors(exchange)
-    groups={}
-    for origin,pages,rows in manifest:
-        count=pending=0
-        previous=None
-        digest=hashlib.sha256()
-        for _ in range(pages):
-            desc=next(descriptors,None)
-            require(isinstance(desc,list) and len(desc)==8 and desc[0]==origin
-                    and all(type(x) is int for x in desc[1:7]),'outbox_inventory_invalid')
-            _,page,lo,hi,expected,n,waiting,page_hash=desc
-            require((previous is None or previous<page) and -(2**63)<=lo<=hi<2**63
-                    and _page(lo)==_page(hi)==page and 0<expected<=min(hi-lo+1,rows-count),
+    # Pass1 validates every origin before any full composite is hashed. Only
+    # per-origin totals/last page survive each fixed-size PK chunk.
+    manifest=_summary();previous={}
+    for chunk in _manifest_chunks(exchange,allowed_origins):_summarize(manifest,previous,chunk)
+    # Pass2 keeps one global signed-ID bucket (at most one entry per allowed
+    # origin), plus four hash requests. Sparse IDs cannot grow a global list.
+    observed=_summary();previous={};groups={};folds={};page_counts={};last_pages={}
+    current_page=None;bucket={};pending_pages=[]
+    def hash_pending():
+        if not pending_pages:return
+        batch=sorted(pending_pages,key=lambda row:(row[0],row[1]))
+        for expected,row in zip(batch,_hash_pages(exchange,batch)):
+            require(isinstance(row,list) and len(row)==8 and row[:5]==expected
+                    and all(type(v) is int for v in row[1:7]),'outbox_inventory_invalid')
+            origin,page,lo,hi,n,actual,pending,page_hash=row
+            require(actual==n and 0<=pending<=n and isinstance(page_hash,str)
+                    and re.fullmatch('[a-f0-9]{64}',page_hash),'outbox_inventory_invalid')
+            require(origin in manifest['origins'] and (origin not in last_pages or last_pages[origin]<page),
                     'outbox_inventory_invalid')
-            require(n==expected and 0<=waiting<=n
-                    and isinstance(page_hash,str) and re.fullmatch('[0-9a-f]{64}',page_hash),
+            last_pages[origin]=page;page_counts[origin]=page_counts.get(origin,0)+1
+            value=groups.setdefault(origin,dict(count=0,pending=0))
+            value['count']+=actual;value['pending']+=pending
+            require(value['count']<=manifest['origins'][origin]['rows'] and value['pending']<=10000,
                     'outbox_inventory_invalid')
-            count+=n
-            pending+=waiting
-            require(pending<=10000,'outbox_inventory_invalid')
-            digest.update(page_hash.encode('ascii'))
-            previous=page
-        require(count==rows,'outbox_inventory_invalid')
-        groups[origin]={'count':count,'pending':pending,'digest':digest.hexdigest()}
-    end=object()
-    require(next(descriptors,end) is end and exchange('CLOSE outbox_pages; COMMIT;')==[],
-            'outbox_inventory_invalid')
+            folds.setdefault(origin,hashlib.sha256()).update(page_hash.encode('ascii'))
+        pending_pages.clear()
+    def flush_bucket():
+        for origin in sorted(bucket):
+            pending_pages.append(bucket[origin])
+            if len(pending_pages)==HASH_PAGES:hash_pending()
+        bucket.clear()
+    for chunk in _manifest_chunks(exchange,allowed_origins):
+        _summarize(observed,previous,chunk)
+        for row in sorted(chunk[3],key=lambda row:(row[1],row[0])):
+            origin,page,lo,hi,n=row
+            if current_page is not None and page!=current_page:
+                require(current_page<page,'outbox_inventory_invalid');flush_bucket()
+            current_page=page
+            if origin in bucket:
+                old=bucket[origin];require(old[3]<lo,'outbox_inventory_invalid')
+                old[3]=hi;old[4]+=n;require(old[4]<=hi-old[2]+1,'outbox_inventory_invalid')
+            else:bucket[origin]=list(row)
+    require(observed==manifest,'outbox_inventory_invalid')
+    flush_bucket();hash_pending()
+    require(set(groups)==set(manifest['origins']),'outbox_inventory_invalid')
+    for origin,value in groups.items():
+        require(value['count']==manifest['origins'][origin]['rows']
+                and page_counts[origin]==manifest['origins'][origin]['pages'],'outbox_inventory_invalid')
+        value['digest']=folds[origin].hexdigest()
+    require(exchange('COMMIT;')==[],'outbox_snapshot_invalid')
     return groups

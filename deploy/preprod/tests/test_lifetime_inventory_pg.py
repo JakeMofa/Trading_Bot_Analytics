@@ -22,8 +22,7 @@ def fixture_channel(db, relation, queries):
             # transaction alive. The two-connection test uses real BEGIN/COMMIT.
             if query.startswith('BEGIN '):
                 return []
-            if query == 'CLOSE outbox_pages; COMMIT;':
-                query = 'CLOSE outbox_pages'
+            if query == 'COMMIT;':return []
         cursor = db.execute(query)
         return [row[0] for row in cursor.fetchall()] if cursor.description else []
     try:
@@ -203,10 +202,11 @@ class BoundedOutboxTests(unittest.TestCase):
             self.assertEqual(proof, dict(count=rows, pending=pending, digest=outer.hexdigest()))
             self.assertEqual(rows, 235755)
             pages = [q for q in actions.queries if q.startswith('DECLARE ')]
-            self.assertEqual(len(pages),1)
-            self.assertEqual(sum(q.startswith('FETCH FORWARD 4 ') for q in actions.queries),59)
-            ordered=pages[0].split('CURSOR FOR',1)[1].strip().removesuffix(';')
-            plan = db.execute('EXPLAIN (ANALYZE, TIMING OFF, FORMAT JSON) '+ordered+' LIMIT 5').fetchone()[0][0]
+            self.assertEqual(len(pages),2*((235755+4095)//4096))
+            hashes=[q for q in actions.queries if q.startswith('SELECT json_build_array(d.origin_id')]
+            self.assertEqual(len(hashes),58)
+            self.assertTrue(all(len(q.encode())<4096 for q in actions.queries))
+            plan = db.execute('EXPLAIN (ANALYZE, TIMING OFF, FORMAT JSON) '+hashes[0].removesuffix(';')).fetchone()[0][0]
             nodes = []
             def collect(node):
                 nodes.append(node)
@@ -256,7 +256,7 @@ class BoundedOutboxTests(unittest.TestCase):
                     finally:
                         writer.execute("SELECT pg_advisory_unlock(%s)",(key,))
                     self.assertEqual(future.result(timeout=5),expected)
-                    self.assertEqual(sum(q.startswith('DECLARE ') for q in actions.queries),1)
+                    self.assertEqual(sum(q.startswith('DECLARE ') for q in actions.queries),2)
                 with self.assertRaisesRegex(DeploymentHold,'unexpected_outbox_origin'):
                     OutboxFixture(writer,schema+'.entries')._ack_state(None)
             finally:
@@ -526,13 +526,14 @@ class LazyOutboxHashTests(unittest.TestCase):
                 def exchange(sql):
                     nonlocal old_calls
                     query=sql.replace('ops.outbox',schema+'.entries')
-                    if query.startswith('DECLARE '):
+                    if query.startswith('DECLARE '):self.assertEqual(query.count(full_hash),0)
+                    if query.startswith('SELECT json_build_array(d.origin_id'):
                         self.assertEqual(query.count(full_hash),1)
                         query=query.replace(full_hash,schema+'.tracked_hash(o)')
                     statements.append(query)
                     result=db.execute(query)
                     values=[row[0] for row in result] if result.description else []
-                    if query.startswith('FETCH '):
+                    if query.startswith(('FETCH ','SELECT json_build_array(d.origin_id')):
                         calls=db.execute("SELECT coalesce(sum(calls),0)::bigint FROM pg_stat_xact_user_functions "
                             "WHERE schemaname=%s AND funcname='tracked_hash'",(schema,)).fetchone()[0]
                         observations.append((query,values,calls-old_calls))
@@ -548,17 +549,20 @@ class LazyOutboxHashTests(unittest.TestCase):
                     self.assertTrue(observations)
                     self.assertTrue(observations[0][0].startswith('FETCH FORWARD 1 '))
                     self.assertEqual(observations[0][2],0,'manifest delivery may not hash a composite')
+                    manifests=[item for item in observations if item[0].startswith('FETCH ')]
+                    payloads=[item for item in observations if item[0].startswith('SELECT json_build_array(d.origin_id')]
+                    self.assertTrue(all(delta==0 for _,_,delta in manifests),'all manifest chunks must precede composite hashing')
                     if unknown:
-                        self.assertEqual(len(observations),1)
+                        self.assertEqual(payloads,[])
                         self.assertFalse(any(q.startswith('CLOSE ') for q in statements))
                     else:
-                        self.assertTrue(all(q.startswith('FETCH FORWARD 4 ') for q,_,_ in observations[1:]))
-                        for _,rows,delta in observations[1:]:
+                        self.assertTrue(payloads)
+                        for _,rows,delta in payloads:
                             self.assertLessEqual(len(rows),4)
                             self.assertEqual(delta,sum(row[5] for row in rows))
                             self.assertLessEqual(delta,4*2047)
-                        self.assertEqual(sum(delta for _,_,delta in observations),len(ids))
-                        self.assertEqual(observations[-1][1],[],'native EOF must be consumed')
+                        self.assertEqual(sum(delta for _,_,delta in payloads),len(ids))
+                        self.assertEqual(manifests[-1][1],[],'native manifest EOF must be consumed')
                 finally:
                     db.execute('ROLLBACK')
             finally:

@@ -88,3 +88,28 @@ historical reset mechanism is unproven. Next: measure the full inventory with
 the same reversible engine, then qualify recovery and supported resource
 adoption before deployment. Collection and archive worker remain OFF; old A/B
 and all22 retained catalog descriptors remain protected.
+
+The complete-inventory comparison then completed all nine ordinary metadata
+tables, including the exact raw digest in78.481s. Its first outbox manifest
+FETCH failed after19.584s; the trace identifies that statement, not full-row
+payload hashing. Total inventory work101.539s. The experiment safely restored
+1GiB with zeroOOM. Next: inspect the manifest query plan and qualify bounded
+manifest construction while preserving the same snapshot and payload/ACK
+digest contract. Do not repeat the failing global aggregate or raise its bound.
+
+The accepted EXPLAIN-only observation showed a sequential scan and blocking
+aggregate/sort; it estimated2,180,583 aggregate groups and2,180,584 sorted
+descriptors. This is not an actual-spill measurement. A prior diagnostic had a
+JSON framing error and produced no accepted plan; the corrected whole-document
+reader was tested on native PostgreSQL before this observation.
+
+The replacement uses two narrow primary-key keyset passes of at most4096rows
+in the same read-only snapshot. It validates every origin before full-row
+hashing and retains only per-origin state, one bounded chunk/current bucket and
+four hash pages. Full native composite hashes and the final per-origin fold
+are unchanged. Six protocol/five owned PG17 tests pass, including235,755 wide
+rows. Independent26,456-row parity passed in three time zones, along with late
+unknown-origin refusal and concurrent-snapshot behavior. Actual retained-volume
+qualification is still required. The measured298,615-byte controller requires
+a finite292KiB expanded contract; compressed256KiB,19 exact members and digest
+checks remain. This package-size update changes no runtime clock or data limit.

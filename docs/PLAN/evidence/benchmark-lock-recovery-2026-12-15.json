@@ -137,5 +137,57 @@
     "expanded_cap_bytes": 294912,
     "adopted": false,
     "installed": false
+  },
+  "complete_inventory_memory_test": {
+    "status": "RESTORED_WORK_FAILED",
+    "restored": true,
+    "profile_adopted": false,
+    "elapsed_seconds": 101.53879885491915,
+    "raw_seconds": 78.48136190394871,
+    "raw_metadata": {
+      "count": 1968158,
+      "digest": "f8412cf944b770e2d2fba2d57800cec95fd040b865253bb5ea79fb6f82b5f07a"
+    },
+    "failure_phase": "outbox first manifest FETCH1",
+    "outbox_seconds": 19.583528738003224,
+    "sqlstate": null,
+    "oom_delta": {
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "complete_inventory_qualified": false
+  },
+  "outbox_manifest_query_plan": {
+    "analyze": false,
+    "aggregate_scan": "Seq Scan",
+    "estimated_scan_rows": 2180583,
+    "estimated_aggregate_groups": 2180583,
+    "estimated_blocking_sort_rows": 2180584,
+    "actual_spill_proven": false,
+    "host_mutation": false
+  },
+  "bounded_outbox_candidate": {
+    "implemented": true,
+    "keyset_rows": 4096,
+    "narrow_passes": 2,
+    "shared_repeatable_read": true,
+    "maximum_hash_pages": 4,
+    "global_descriptor_list": false,
+    "payload_digest_algorithm_changed": false,
+    "protocol_tests_passed": 6,
+    "owned_pg17_tests_passed": 5,
+    "native_wide_fixture_rows": 235755,
+    "independent_native_rows": 26456,
+    "independent_timezones": [
+      "UTC",
+      "America/Chicago",
+      "Asia/Kathmandu"
+    ],
+    "late_unknown_origin_before_hash_passed": true,
+    "concurrent_snapshot_passed": true,
+    "expanded_bytes": 298615,
+    "expanded_cap_bytes": 299008,
+    "compressed_cap_bytes": 262144,
+    "actual_retained_volume_qualified": false
   }
 }

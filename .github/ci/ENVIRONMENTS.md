@@ -191,7 +191,9 @@ CI additionally raises a disposable generated PostgreSQL container to 1 GiB
 in place and checks unchanged process, full fingerprints and real recovery.
 No test connects to PP/prod or hosted history. SQL, role, temp-file and timeout
 limits remain unchanged. The controller package now has 19 exact modules with
-a 288 KiB expanded bound; the compressed bound remains 256 KiB.
+a 292 KiB expanded bound for bounded inventory and fixed memory profiles;
+the compressed bound remains 256 KiB. The exact member set and digest remain
+mandatory; this size contract grants no installation or collection authority.
 
 ## Verified PP operator route
 

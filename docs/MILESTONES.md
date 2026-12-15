@@ -26,6 +26,13 @@
  33 memory/profile/Compose tests pass.512MiB/1GiB paths and other services
  remain unchanged. Expanded package294,727≤294,912bytes. Not installed/adopted.
 - [ ] Restore and verify all three live sources plus authenticated hosted ACKs.
+- [x] Implement bounded outbox manifests: two narrow4096-row primary-key
+ passes share the original read snapshot, validate all origins before hashing,
+ and retain the exact native payload/ACK page digests. No global descriptor
+ list. Six protocol and five owned PG17 cases pass; independent26,456-row
+ parity in three time zones, late-origin refusal and concurrent snapshot pass.
+ Real retained-volume qualification remains pending. Expanded package298,615
+ bytes fits the reviewed292KiB finite cap; compressed256KiB bound unchanged.
 - [ ] Prove archive throughput and backlog recovery while collecting; 72-hour
   swaps/retirement remain disabled. Preserve old A/B and all retained history.
 

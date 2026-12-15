@@ -1,5 +1,6 @@
 """PP structured sync service. Each iteration completes at most one page."""
 import json
+import math
 import os
 import signal
 import threading
@@ -7,6 +8,7 @@ import time
 
 from .cloud_origin_binding import TRIAL_ORIGIN, STRUCTURED_ORIGINS, WatchRecurringPage, cloud_binding
 from .cloud_runtime_profile import selected_cloud_origin,cloud_files,require_trial_files
+from .active_structured import collect_cycle_timings
 from .archive_codec import ArchiveIntegrityError, ArchiveLimit, ArchiveUnavailable
 from .connection import connect
 from .history_v2_transport import HistoryV2PostgresTransport
@@ -45,6 +47,49 @@ def failure_context(error, page_rows):
     return result
 
 
+def timing_context(value):
+    """Permit only finite numeric fixed-label diagnostic fields."""
+    try:
+        source = value.get('stage_timings') if isinstance(value,dict) else getattr(value,'structured_timings',None)
+        allowed = ('local_prepare','cloud_import','cloud_readback','local_ack','after_local_ack')
+        result = {}
+        if not isinstance(source,dict):return {}
+        for name in allowed:
+            row = source.get(name)
+            if row is None:continue
+            if not isinstance(row,dict) or type(row.get('calls')) is not int or not 1<=row['calls']<=12:return {}
+            clean = {'calls':row['calls']}
+            for key in ('wall_seconds','client_process_cpu_seconds'):
+                number = row.get(key)
+                if type(number) not in (int,float) or not math.isfinite(number) or number<0:return {}
+                clean[key] = number
+            result[name] = clean
+        if not result:return {}
+        fields = {'stage_timings':result,'cpu_scope':'client_process_all_threads'}
+        page = source.get('page')
+        if isinstance(page,dict):
+            keys = ('first_outbox_id','last_outbox_id','page_rows','logical_page_bytes')
+            if all(type(page.get(k)) is int for k in keys) and (0<page['first_outbox_id']<=page['last_outbox_id']
+                    and 1<=page['page_rows']<=100 and 0<page['logical_page_bytes']<=256*1024):
+                fields.update({k:page[k] for k in keys})
+        return fields
+    except Exception:
+        return {}
+
+
+def measured_page(operation):
+    with collect_cycle_timings() as timings:
+        try:
+            result = operation()
+        except Exception as error:
+            try:error.structured_timings = timings
+            except Exception:pass
+            raise
+        try:result['stage_timings'] = timings
+        except Exception:pass
+        return result
+
+
 def supervise(page, stop, emit, page_rows=RECURRING_LIMITS.max_cycle_rows):
     delay = 1
     while not stop.is_set():
@@ -54,20 +99,21 @@ def supervise(page, stop, emit, page_rows=RECURRING_LIMITS.max_cycle_rows):
         except ArchiveUnavailable as error:
             # A replay uses the same durable outbox page and verifies any
             # receipts already committed remotely before local ACK.
-            emit(dict(status='retry', reason='archive_unavailable', delay_seconds=delay,
-                      **failure_context(error, page_rows)))
+            emit({'status':'retry', 'reason':'archive_unavailable', 'delay_seconds':delay,
+                  **timing_context(error), **failure_context(error, page_rows)})
             stop.wait(delay)
             delay = min(60, delay * 2)
             continue
         except Exception as error:
             reason = {ArchiveIntegrityError: 'archive_integrity',
                       ArchiveLimit: 'archive_limit'}.get(type(error), 'structured_page_failed')
-            emit(dict(status='hold', reason=reason, **failure_context(error, page_rows)))
+            emit({'status':'hold', 'reason':reason,
+                  **timing_context(error), **failure_context(error, page_rows)})
             return 1
         delay = 1
         count = result['acknowledged']
         emit(dict(status=result['status'], acknowledged=count,
-                  page_seconds=round(time.monotonic() - start, 4)))
+                  page_seconds=round(time.monotonic() - start, 4), **timing_context(result)))
         stop.wait(0.1 if count else 5)
     return 0
 
@@ -117,8 +163,8 @@ def main():
                 **({'watch_profile': experiment} if experiment is WatchRecurringPage.UP_TO_100 else {}))
 
         def page():
-            return drain_bounded(repo, transport, execute=True,
-                                 limits=limits,origin_id=origin)
+            return measured_page(lambda: drain_bounded(repo, transport, execute=True,
+                                 limits=limits,origin_id=origin))
 
         modes = dict(status='structured_worker_modes', sync_barriers=synchronized, session_reuse=reuse)
         if experiment is WatchRecurringPage.UP_TO_100:

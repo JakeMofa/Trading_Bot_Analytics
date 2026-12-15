@@ -533,15 +533,33 @@ class ActionTests(unittest.TestCase):
                     return {n:n=='ops.outbox' for n in tables}
                 from contextlib import nullcontext
                 from deploy.preprod.tests.test_outbox_cursor_protocol import ScriptedSnapshot
-                header=[[origin,10,count] for origin in origins]
-                pages=[[origin,n,n*1024,n*1024+1023,min(1024,count-n*1024)] for origin in origins for n in range(10)]
-                hashes=[[desc[-1],desc[-1],'a'*64] for desc in pages]
-                snapshot=ScriptedSnapshot(header,pages,hashes)
+                # IDs are globally ordered; each origin owns a disjoint dense
+                # range. Only complete 4096-row chunks require a successor.
+                chunks=[];pages=[];total=count*len(origins)
+                for first in range(1,total+1,4096):
+                    last=min(total,first+4095);descriptors=[]
+                    for index,origin in enumerate(origins):
+                        low=max(first,index*count+1);high=min(last,(index+1)*count)
+                        for page in range(low//1024,high//1024+1):
+                            lo=max(low,page*1024);hi=min(high,page*1024+1023)
+                            if lo<=hi:descriptors.append([origin,page,lo,hi,hi-lo+1])
+                    chunks.append(([first,last,last-first+1],sorted(descriptors,key=lambda row:(row[0] or '',row[1]))))
+                for index,origin in enumerate(origins):
+                    low=index*count+1;high=(index+1)*count
+                    for page in range(low//1024,high//1024+1):
+                        lo=max(low,page*1024);hi=min(high,page*1024+1023)
+                        pages.append([origin,page,lo,hi,hi-lo+1])
+                hashes=[desc+[desc[-1],desc[-1],'a'*64] for desc in pages]
+                snapshot=ScriptedSnapshot(chunks,hashes)
                 with patch.object(self.actions,'_inventory_catalog',side_effect=catalog), \
                      patch.object(self.actions,'_outbox_channel',return_value=nullcontext(snapshot)):
                     with self.assertRaisesRegex(c.DeploymentHold,
                                                 'outbox_inventory_invalid|unexpected_outbox_origin'):
                         self.actions._inventory(self.budget)
+                if any(origin not in a.OUTBOX_ORIGINS for origin in origins):
+                    self.assertEqual(snapshot.payload_calls,0)
+                else:
+                    self.assertGreater(snapshot.payload_calls,0)
 
     def test_outbox_recovery_rejects_changed_origin_fingerprint(self):
         self.actions.before_migration={'ops.outbox':{

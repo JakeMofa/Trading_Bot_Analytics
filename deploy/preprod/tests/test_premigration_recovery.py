@@ -182,20 +182,36 @@ class RecoveryTests(unittest.TestCase):
     def test_ack_proof_is_bounded_and_includes_ack_timestamp(self):
         from contextlib import nullcontext
         from deploy.preprod.tests.test_outbox_cursor_protocol import ScriptedSnapshot
-        snap=ScriptedSnapshot([['generated-pp',1,1]],[['generated-pp',0,1,1,1]],[[1,0,'a'*64]])
+        descriptor=['generated-pp',0,1,1,1]
+        snap=ScriptedSnapshot([([1,1,1],[descriptor])],[descriptor+[1,0,'a'*64]])
         with patch.object(self.actions,'_outbox_channel',return_value=nullcontext(snap)) as channel:
             self.assertEqual(self.actions._ack_state(self.budget)['generated-pp']['count'],1)
             channel.assert_called_once_with(self.budget)
-        query=next(q for q in snap.statements if q.startswith('DECLARE '))
+        query=next(q for q in snap.statements if q.startswith('SELECT json_build_array(d.origin_id'))
         self.assertIn('WITH hashes AS MATERIALIZED',query)
         self.assertIn('to_jsonb(o)::text',query)
         self.assertIn('acknowledged_at IS NULL',query)
         self.assertIn('o.id BETWEEN d.lo AND d.hi',query)
-        self.assertIn('OFFSET 0',query)
-        for invalid in ([['generated-pp',1,10001]], [['third-origin',1,1]]):
-            with patch.object(self.actions,'_outbox_channel',return_value=nullcontext(ScriptedSnapshot(invalid,[],[]))):
+        self.assertIn("string_agg(hash,'' ORDER BY id)",query)
+        chunks=[];hashes=[]
+        for first in range(1,10002,4096):
+            last=min(10001,first+4095)
+            descriptors=[]
+            for page in range(first//1024,last//1024+1):
+                lo=max(first,page*1024);hi=min(last,page*1024+1023)
+                descriptors.append(['generated-pp',page,lo,hi,hi-lo+1])
+            chunks.append(([first,last,last-first+1],descriptors))
+        for page in range(10001//1024+1):
+            lo=max(1,page*1024);hi=min(10001,page*1024+1023);n=hi-lo+1
+            hashes.append(['generated-pp',page,lo,hi,n,n,n,'a'*64])
+        pending=ScriptedSnapshot(chunks,hashes)
+        unknown=ScriptedSnapshot([([1,1,1],[['third-origin',0,1,1,1]])])
+        for invalid in (pending,unknown):
+            with patch.object(self.actions,'_outbox_channel',return_value=nullcontext(invalid)):
                 with self.assertRaisesRegex(c.DeploymentHold,'outbox_inventory_invalid|unexpected_outbox_origin'):
                     self.actions._ack_state(self.budget)
+        self.assertGreater(pending.payload_calls,0)
+        self.assertEqual(unknown.payload_calls,0)
 
     def test_marker_or_attempted_oneoff_forbids_prior_restore(self):
         marker=self.context.staging/'migration-oneoff-attempted.json'

@@ -41,8 +41,13 @@
  retirementOFF and PostgreSQL not recreated. Exact old journal hash captured.
 - [ ] Qualify Benchmark-only900s recovery at720s target, then install/deploy.
  Measured two-scan projection625.945s excludes fence/anchor/restoration.
- Coordinated1200work/2130transport/38min job retains150s overhead; legacy
-600/180 and SQL/lease guards unchanged. Actual paired rehearsal still pending.
+ Coordinated1800work/2730transport/48min job retains150s overhead; legacy
+ 600/180 and SQL/lease guards unchanged. Actual paired rehearsal still pending.
+- [x] Prepare named100-row Benchmark-watch opt-in with root-owned profile and
+ exact environment checks. Default50 and256KiB/readback/ACK guards unchanged.
+ Five profile and six backend/native integrity cases pass;465 foundation cases
+ discovered,25 agent/33 root native-environment skips, no failures. Final
+ package299,690bytes fits296KiB. No activation or live throughput claim yet.
 - [ ] Prove archive throughput and backlog recovery while collecting; 72-hour
   swaps/retirement remain disabled. Preserve old A/B and all retained history.
 

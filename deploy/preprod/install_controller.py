@@ -68,10 +68,10 @@ def checked_bundle(path,expected):
             'raw_archive_probe_profile.py','raw_archive_probe_control.py',
             'trial_cloud_profile.py','trial_cloud_control.py','trial_history_reader.py','watch_service.py','install_controller.py'} and len(archive.namelist())==19,
             'unexpected_bundle_members')
-        # Bounded inventory and fixed memory profiles require a 292 KiB
+        # Bounded inventory and fixed memory profiles require a 296 KiB
         # expanded contract; compressed bytes
         # remain capped at 256 KiB and all 19 names and the digest are exact.
-        require(sum(i.file_size for i in archive.infolist())<=292*1024,'bundle_expanded_bound')
+        require(sum(i.file_size for i in archive.infolist())<=296*1024,'bundle_expanded_bound')
     return raw
 
 

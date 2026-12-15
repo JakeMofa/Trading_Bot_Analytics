@@ -24,7 +24,7 @@ class InstallationControls(unittest.TestCase):
             original=Path(folder)/'original.pyz';builder.build(original)
             with zipfile.ZipFile(original) as source:
                 files={name:source.read(name) for name in source.namelist()}
-            files['controller.py']=b'x'*(292*1024+1)
+            files['controller.py']=b'x'*(296*1024+1)
             oversized=Path(folder)/'oversized.pyz'
             with zipfile.ZipFile(oversized,'w',compression=zipfile.ZIP_DEFLATED) as target:
                 for name,raw in files.items():target.writestr(name,raw)
@@ -40,7 +40,7 @@ class InstallationControls(unittest.TestCase):
             with zipfile.ZipFile(path) as archive:
                 self.assertEqual(len(archive.infolist()),19)
                 self.assertIsNone(archive.testzip())
-                self.assertLessEqual(sum(i.file_size for i in archive.infolist()),292*1024)
+                self.assertLessEqual(sum(i.file_size for i in archive.infolist()),296*1024)
 
     def test_raw_archive_authority_binds_exact_sealed_generation_without_dispatch(self):
         active={'state':'ready_off','environment':'preprod','instance':'tradebot-preprod-01',

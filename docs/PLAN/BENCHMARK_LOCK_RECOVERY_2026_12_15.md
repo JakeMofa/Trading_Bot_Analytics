@@ -125,7 +125,7 @@ returned to1GiB with noOOM. This is one complete inventory, not recovery proof.
 
 Two equivalent scans alone project625.945s, so the existing480s recovery cannot
 fit current data. The reviewed Benchmark-only candidate selects900s recovery,
-qualified at720s, with unchanged1200s work. SSH2130s=1200+900+30;38min job
+qualified at720s, with1800s work. SSH2730s=1800+900+30;48min job
 leaves150s outside transport. Legacy600/180, SQL19s, memory/temp and ownership
 guards remain unchanged. The real paired core and independent prior-runtime
 restoration must each pass their qualification target before installation.
@@ -139,3 +139,22 @@ Its exact root journal bytes/hash are captured. Acquire a fresh generated-state
 PRE under the qualified staged2.5GiB lease; do not relabel the pre-LEAVE scan.
 Successor publication, actual recovery/resource adoption, CD and live ACK
 headroom are still outstanding.
+
+The normal deployment work path performs three full inventories plus a fresh
+ACK snapshot: measured components alone project1,165.894s. The former1200s
+work cap leaves only34.106s for source/build/start/smoke. The final Benchmark
+work bound is therefore1800s, with900s recovery and2730s SSH/48min job; it
+retains150s outside transport. No child, SQL, role, byte or lease bound changes.
+
+A named100-row watch-worker ceiling is implemented and tested, leaving50 as
+the default. Only the exact Benchmark watch structured profile can opt in; the
+root-owned worker receipt and actual environment must match. Existing256KiB
+logical-page/request and all readback/barrier guards remain. Five profile tests,
+six backend/native integrity tests pass. Foundation discovery is green:465
+cases, with25 native/environment skips in the agent run and33 in the root
+run; those native paths were also tested separately. The final
+299,690-byte package fits a finite296KiB expanded contract; compressed256KiB
+and19 exact members remain. Start the controlled canary while collection is
+OFF, then measure actual page rows/bytes, verified ACKs and backlog under all
+three feeds. A100 ceiling does not promise100 actual rows; no live throughput
+result or causal50/100 comparison has been claimed.

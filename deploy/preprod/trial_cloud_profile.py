@@ -5,6 +5,12 @@ from linux_actions import BOUNDARY_ORIGIN, DISPLAY_ORIGIN, PROJECT, TRIAL_ORIGIN
 from live_profile import validate_live_profile
 from structured_probe_profile import LOCAL_STAGED,OFF
 
+WATCH_100='benchmark-watch-structured-100-v1'
+
+def page_selection(profile,origin,archive):
+    require(profile is None or (profile==WATCH_100 and origin==DISPLAY_ORIGIN and not archive),'unreviewed_watch_page_profile')
+    return profile==WATCH_100
+
 WRITER_SQL={'pp_trial_history_writer_dsn':'/etc/tradebot/cloud/trial_20261119_07_history_writer_dsn',
             'pp_history_ca':'/etc/tradebot/cloud/pp_history_ca'}
 BOUNDARY_SQL={'pp_boundary_history_writer_dsn':'/etc/tradebot/cloud/boundary_20261124_01_history_writer_dsn',
@@ -27,7 +33,8 @@ def profile_name(archive):return 'trial_sealed_archive' if archive else 'trial_s
 def overlay(archive):return 'runtime.trial-sealed-archive.compose.yaml' if archive else 'runtime.trial-structured.compose.yaml'
 
 
-def child_service(base,initial_a,*,archive=False,boundary_origin=None):
+def child_service(base,initial_a,*,archive=False,boundary_origin=None,page_profile=None):
+    large=page_selection(page_profile,boundary_origin,archive)
     require(not (archive and boundary_origin),'boundary_raw_archive_disabled')
     service=deepcopy(base['services']['lifecycle'])
     service['environment'].pop('TRADEBOT_GENERATED_LOCAL_STORAGE',None)
@@ -50,6 +57,7 @@ def child_service(base,initial_a,*,archive=False,boundary_origin=None):
             TRADEBOT_PP_HISTORY_CA_FILE='/run/secrets/pp_history_ca')
         if boundary_origin:
             service['environment']['TRADEBOT_PP_HISTORY_DSN_FILE']='/run/secrets/pp_boundary_history_writer_dsn'
+    if large:service['environment']['TRADEBOT_PP_WATCH_PAGE_100']='true'
     service['secrets']=[{'source':'probe_local_dsn','target':'/run/secrets/lifecycle_dsn'},
                        *({'source':name,'target':'/run/secrets/'+name} for name in files)]
     egress='raw_archive_probe_egress' if archive else 'structured_probe_egress'
@@ -58,7 +66,7 @@ def child_service(base,initial_a,*,archive=False,boundary_origin=None):
 
 
 def validate_profile(base,live,actual,source,image,initial_a,*,archive=False,trial_reader=False,boundary_origin=None,
-                     postgres_memory_bytes=512*1024**2):
+                     postgres_memory_bytes=512*1024**2,page_profile=None):
     validate_live_profile(base,live,source,image,initial_a=initial_a,
                           trial_origin=boundary_origin or TRIAL_ORIGIN,trial_reader=trial_reader,
                           postgres_memory_bytes=postgres_memory_bytes)
@@ -68,6 +76,6 @@ def validate_profile(base,live,actual,source,image,initial_a,*,archive=False,tri
         expected['secrets'][name]={'name':PROJECT+'_'+name,'file':path}
     egress='raw_archive_probe_egress' if archive else 'structured_probe_egress'
     expected['networks'][egress]={'name':PROJECT+'_'+egress,'driver':'bridge','ipam':{}}
-    expected['services'][service_name(archive)]=child_service(base,initial_a,archive=archive,boundary_origin=boundary_origin)
+    expected['services'][service_name(archive)]=child_service(base,initial_a,archive=archive,boundary_origin=boundary_origin,page_profile=page_profile)
     require(actual==expected,'unreviewed_trial_cloud_profile_difference')
     return actual

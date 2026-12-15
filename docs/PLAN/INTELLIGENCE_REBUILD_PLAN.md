@@ -66,9 +66,14 @@ The last recorded renewal failure does not identify the historical lock holder.
   480s-profile LEAVE, restoring generated OFF without recreating PostgreSQL.
 - [ ] Qualify the measured Benchmark900s recovery profile at a720s target.
   Two equivalent inventories alone project625.945s, beyond the old480s cap.
-  Work1200/transport2130/job38min leave150s outside SSH. Legacy600/180,
+  Work1800/transport2730/job48min leave150s outside SSH. Legacy600/180,
  19s SQL and collector lease guards stay unchanged. Actual paired recovery,
   resource/controller installation and successor deployment remain pending.
+- [x] Prepare the named100-row Benchmark watch archive ceiling, with default50
+  and256KiB/readback guards unchanged. Profile and native integrity tests pass.
+  Select the canary before collector ON; measure actual rows/bytes and ACK/backlog
+  under three feeds. Prior50-row throughput is historical context, not a causal
+  live comparison. No100-row activation or live throughput is yet proved.
 - [ ] Authenticate scoped hosted readback and compare preserved A/B fingerprints.
 - [ ] Measure arrival and verified ACK rates, pending count/oldest age and source
   freshness together across rollovers. Prove backlog catches up while collecting.

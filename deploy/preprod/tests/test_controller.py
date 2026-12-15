@@ -116,9 +116,9 @@ class ControllerTests(unittest.TestCase):
         binding = replace(self.binding, hostname=c.BENCHMARK_INSTANCE)
         def construct(host, seconds):
             return c.Controller(host, None, self.installed, self.stage, work_seconds=seconds)
-        self.assertEqual(self.controller(binding).work_seconds, 1200)
-        self.assertEqual(construct(binding, 1200).work_seconds, 1200)
-        for invalid in (0, 1, 600, 1199, 1200.0, 1201, True):
+        self.assertEqual(self.controller(binding).work_seconds, 1800)
+        self.assertEqual(construct(binding, 1800).work_seconds, 1800)
+        for invalid in (0, 1, 600, 1199, 1800.0, 1801, True):
             with self.subTest(seconds=invalid), self.assertRaisesRegex(c.DeploymentHold, 'invalid_work_budget'):
                 construct(binding, invalid)
         self.assertEqual(self.controller().work_seconds, 600)
@@ -137,7 +137,7 @@ class ControllerTests(unittest.TestCase):
         result = self.deploy(actions, request=request, binding=replace(self.binding, hostname=request.instance))
         self.assertEqual(result['gate'], 'PASS')
         self.assertEqual(clocks, [result['deployment_budget']['work_seconds']])
-        self.assertEqual(result['deployment_budget'], dict(work_seconds=1200, recovery_seconds=900, transport_seconds=2130))
+        self.assertEqual(result['deployment_budget'], dict(work_seconds=1800, recovery_seconds=900, transport_seconds=2730))
         self.assertNotIn('recover', actions.calls)
 
     def test_before_migration_recovery_can_preserve_prior_runtime(self):
@@ -292,7 +292,7 @@ class ControllerTests(unittest.TestCase):
                 clock.now += elapsed
                 return outcome
 
-        actions = DelayedRecovery(clock=clock, advance=1201 if instance == c.BENCHMARK_INSTANCE else 601)
+        actions = DelayedRecovery(clock=clock, advance=1801 if instance == c.BENCHMARK_INSTANCE else 601)
         result = self.deploy(actions, request=request, binding=replace(self.binding, hostname=instance))
         self.assertEqual(result['gate'], 'BLOCKED')
         self.assertEqual(result['reason'], 'deadline_exceeded')
@@ -301,7 +301,7 @@ class ControllerTests(unittest.TestCase):
         journal = json.loads(next(self.stage.glob('candidate-*/controller-journal.json')).read_text())
         self.assertEqual(result['recovery'], journal['recovery'])
         if instance == c.BENCHMARK_INSTANCE:
-            expected = {'work_seconds': 1200, 'recovery_seconds': 900, 'transport_seconds': 2130}
+            expected = {'work_seconds': 1800, 'recovery_seconds': 900, 'transport_seconds': 2730}
             self.assertEqual(result['deployment_budget'], expected)
             self.assertEqual(journal['deployment_budget'], expected)
             self.assertEqual(actions.recovery_seconds, 900)

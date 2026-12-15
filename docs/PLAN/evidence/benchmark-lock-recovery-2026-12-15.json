@@ -224,11 +224,11 @@
     "paired_recovery_proven": false
   },
   "candidate_recovery_budget": {
-    "work_seconds": 1200,
+    "work_seconds": 1800,
     "recovery_seconds": 900,
     "qualification_target_seconds": 720,
-    "transport_seconds": 2130,
-    "workflow_minutes": 38,
+    "transport_seconds": 2730,
+    "workflow_minutes": 48,
     "outside_transport_seconds": 150,
     "measured_two_inventory_projection_seconds": 625.9452944980003,
     "actual_paired_recovery_qualified": false,
@@ -236,7 +236,9 @@
       600,
       180
     ],
-    "sql_statement_seconds_unchanged": 19
+    "sql_statement_seconds_unchanged": 19,
+    "normal_work_component_projection_seconds": 1165.8943571241107,
+    "former_work_limit_seconds": 1200
   },
   "old_controller_leave": {
     "gate": "PP_GENERATED_RESTORED",
@@ -246,5 +248,22 @@
     "retirement_enabled": false,
     "active_sha256": "f24ffdeb64cf10ed16bcccc47176a83889f1f3b2c55ce07dc3e1a98da5a373aa",
     "old_recovery_seconds": 480
+  },
+  "named_watch_page_profile": {
+    "profile": "benchmark-watch-structured-100-v1",
+    "default_rows": 50,
+    "opt_in_ceiling_rows": 100,
+    "byte_limits_unchanged": true,
+    "profile_tests_passed": 5,
+    "backend_native_tests_passed": 6,
+    "foundation_expected_skips": 25,
+    "expanded_bytes": 299690,
+    "expanded_cap_bytes": 303104,
+    "activated": false,
+    "live_throughput_proven": false,
+    "foundation_tests_discovered": 465,
+    "foundation_tests_executed": 440,
+    "root_foundation_tests_executed": 432,
+    "root_foundation_expected_skips": 33
   }
 }

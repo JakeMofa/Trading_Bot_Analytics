@@ -27,18 +27,29 @@ The last recorded renewal failure does not identify the historical lock holder.
   producers before any write. Independent review and existing ownership tests pass.
 - [x] Add optional numeric-only archive phase timings, including failed readback;
   integrity failure still prevents ACK. This adds evidence, not throughput.
-- [ ] Capture complete preservation baseline for all 22 retained generations.
-  The first observer's global aggregate exceeded the existing 19s statement
-  bound; its replacement is being qualified before any host mutation.
-- [ ] Finish exact source/integration CI, merge, publish and deploy the normal
-  backend successor with the existing qualified controller. Restore three feeds.
+- [x] PR #310 passed all seven exact source checks (run49606975247,
+  attempt2), required merge verification, and merged at `ffbf98863f2b`.
+- [ ] Complete preservation baseline before deployment. The installed stock
+  fingerprint scan failed at FETCH over1,968,158 raw records after68.717s,
+  under the unchanged19s statement/480s total bounds. Optional per-generation
+  counts are excluded; the complete stock inventory remains mandatory.
+- [ ] Qualify the smallest identical-digest scan improvement at actual volume.
+  Then publish/deploy the normal successor and restore three feeds. A changed
+  controller requires its normal separate qualification; offline success alone
+  is insufficient. The four-binary-range candidate passed one real raw scan in
+  96.426s but failed both full-inventory and repeat resource runs. Do not mark it
+  qualified. The PG cgroup was near1GiB while the host had2.6GiB available;
+  the repeat read9.38GB, hit35,930 memory-max events, and had noOOM/swap.
+  AWS burst capacity remained99.5%. Qualify a reversible OFF-only memory/cache
+  experiment before adopting a new profile; this is a hypothesis, not proof that
+  memory caused the earlier collector stop.
 - [ ] Authenticate scoped hosted readback and compare preserved A/B fingerprints.
 - [ ] Measure arrival and verified ACK rates, pending count/oldest age and source
   freshness together across rollovers. Prove backlog catches up while collecting.
 - [ ] Only afterward qualify representative 72-hour archive/retirement capacity;
   keep automatic 72-hour swaps and deletion disabled in this recovery.
 
-[Connected recovery workstream](BENCHMARK_LOCK_RECOVERY_2026_12_15.md).
+[Connected recovery workstream](BENCHMARK_LOCK_RECOVERY_2026_12_15.md) · [Sanitized evidence](evidence/benchmark-lock-recovery-2026-12-15.json).
 
 ## December 2, 2026 — Archive backlog and source recovery
 

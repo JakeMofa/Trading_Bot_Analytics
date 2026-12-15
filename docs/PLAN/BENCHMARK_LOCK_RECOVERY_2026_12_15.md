@@ -48,3 +48,26 @@ or integrity hold and never becomes an ACK.
 The first preservation observer hit its existing 19s statement timeout in a
 global catalog aggregate. No host mutation occurred. A per-generation bounded
 replacement is under review. No deployment or live success is claimed yet.
+
+## Current deployment blocker
+
+PR310 merged atffbf988 after exact source CI and required merge verification.
+The installed stock raw metadata digest fails at FETCH over1,968,158 rows.
+A read-only diagnostic failed after68.717s; its19s per-statement and480s total
+limits were preserved. Optional per-generation outbox counts were removed from
+the private observer; they are not a stock LEAVE requirement. Full protected
+outbox payload/ACK inventory remains mandatory. No host mutation or deployment
+occurred. Qualify an identical-digest bounded scan at actual volume before
+adopting any changed controller. Keep72-hour swaps OFF.
+
+The four-binary-range candidate preserves the original count/digest and native
+collation witness, with30 native tests and4 bundle tests passing. Its one real
+raw pass took96.426s, but a complete-inventory attempt and a repeat raw probe
+still failed the19s statement bound. Thus it is not runtime-qualified.
+
+The repeat measured9.38GB physical reads in92.177s,35,930 PG cgroup memory-max
+events and noOOM/swap. PG was capped at1GiB while host available memory exceeded
+2.6GiB. Lightsail burst capacity was99.5%. Investigate a reversible OFF-only
+memory/cache comparison using reviewed identity, no-restart and rollback checks.
+These measurements concern preservation scans, not the historical collector stop.
+No quota/profile change or new deployment has occurred.

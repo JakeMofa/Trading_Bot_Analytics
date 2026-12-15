@@ -1,0 +1,96 @@
+{
+  "format": "benchmark-lock-recovery-v1",
+  "source_fix": {
+    "pr": 310,
+    "merged_sha": "ffbf98863f2beddd4cab83d4b0b484bb71705fdf",
+    "source_sha": "9794e243e73cb7f2c243af003be0f9355aa32c0d",
+    "source_ci": 49606975247,
+    "source_ci_attempt": 2,
+    "source_ci_result": "success",
+    "merge_gate": 49606990806,
+    "merge_gate_result": "success",
+    "merged_push_ci": 49610764489,
+    "merged_push_ci_result": "success"
+  },
+  "native_regression": {
+    "old_order": "two expected lock failures",
+    "new_order": "two passing tests",
+    "existing_ownership_tests": 6,
+    "archive_service_tests": 36,
+    "historical_lock_holder": "unknown"
+  },
+  "installed": {
+    "version": "v0.2.0-pp.benchmark.20",
+    "collector_enabled": false,
+    "epoch": 18,
+    "retained_generations": 22,
+    "deployment_performed": false
+  },
+  "preservation_diagnostic": {
+    "raw_events_count": 1968158,
+    "raw_stock_digest_result": "failed",
+    "raw_phase": "fetch_metadata_hashes",
+    "raw_elapsed_seconds": 68.71697855601087,
+    "statement_timeout_seconds": 19,
+    "total_budget_seconds": 480,
+    "plain_outbox_count_result": "statement_timeout",
+    "optional_generation_count_omitted": true,
+    "host_mutations": false
+  },
+  "remaining": [
+    "qualify exact preservation algorithm at current volume",
+    "normal controller/backend deployment",
+    "three-feed live saved and authenticated hosted progress",
+    "archive throughput while collecting",
+    "72-hour capacity and retirement qualification"
+  ],
+  "preservation_candidate": {
+    "module_sha256": "25e773b1c9a43e18d4a4edb478e4a1113761ce0e66ec905923c16a66a9be858a",
+    "uninstalled_controller_sha256": "a6769b49654b2b7620884dd5428f4faa55016a199d367c90c4c6a4cb2779b57e",
+    "controller_expanded_bytes": 294574,
+    "native_metadata_tests_passed": 30,
+    "native_metadata_skips": 0,
+    "bundle_tests_passed": 4,
+    "single_raw_pass_seconds": 96.42589574912563,
+    "single_raw_digest": "f8412cf944b770e2d2fba2d57800cec95fd040b865253bb5ea79fb6f82b5f07a",
+    "full_inventory_result": "failed raw statement timeout",
+    "full_raw_phase_seconds": 45.92574976803735,
+    "repeat_resource_probe_result": "failed fourth range statement timeout",
+    "range_first_fetch_seconds": [
+      17.540612878045067,
+      17.523764391895384,
+      17.436316690873355,
+      19.001089789904654
+    ],
+    "runtime_qualified": false
+  },
+  "resource_probe": {
+    "elapsed_seconds": 92.17679039388895,
+    "pg_memory_limit_bytes": 1073741824,
+    "pg_memory_before_bytes": 1049251840,
+    "pg_memory_after_bytes": 1048711168,
+    "host_available_before_kib": 2765724,
+    "host_available_after_kib": 2737540,
+    "pg_memory_max_event_delta": 35930,
+    "pg_oom_delta": 0,
+    "pg_swap_bytes": 0,
+    "pg_physical_read_bytes_delta": 9379930112,
+    "pg_cpu_usage_us_delta": 72157850,
+    "pg_cpu_throttled_us_delta": 3217181,
+    "pg_io_full_pressure_us_delta": 8457209,
+    "pg_memory_full_pressure_us_delta": 353498,
+    "interpretation": "container cache-pressure hypothesis; not a proved collector stall or successful capacity qualification"
+  },
+  "aws_metrics": {
+    "window_end": "2026-12-15T18:17:49.444102+00:00",
+    "instance_hardware": {
+      "vcpu": 2,
+      "ram_gb": 4,
+      "ssd_gb": 80
+    },
+    "latest_burst_capacity_percent": 99.47791590567128,
+    "latest_burst_seconds": 17189.7838685,
+    "burst_exhausted": false,
+    "mutation": false
+  }
+}

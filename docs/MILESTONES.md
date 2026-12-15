@@ -7,7 +7,17 @@
   review found no inverse lock cycle introduced.
 - [x] Optional archive timing regression suite passes, including unavailable and
   corrupt readback: original retry/hold survives and neither failure ACKs data.
-- [ ] Finish preservation baseline, exact CI/merge and Benchmark deployment.
+- [x] PR #310 exact source CI49606975247 attempt2 and required merge check
+  passed; merged atffbf98863f2b. All321 native application tests passed on the
+  first attempt, but its180.268s exceeded180s; one unchanged retry passed.
+- [ ] Complete preservation baseline and Benchmark deployment. Actual stock
+  raw digest failed at FETCH with1,968,158rows;19s/480s limits unchanged.
+  [Current diagnostic evidence](PLAN/evidence/benchmark-lock-recovery-2026-12-15.json).
+- [x] Bound large raw binary sorts with native collation witnesses.30 native
+  metadata tests (zero skips) and4 bundle tests pass; unchanged expanded cap.
+- [ ] Runtime qualification: one raw pass96.426s, but full-inventory/repeat scans
+  still hit19s. Near1GiB PG cgroup with2.6GiB host headroom and9.38GB physical
+  rereads suggests cache pressure. AWS burst99.5%; noOOM or swap. No adoption.
 - [ ] Restore and verify all three live sources plus authenticated hosted ACKs.
 - [ ] Prove archive throughput and backlog recovery while collecting; 72-hour
   swaps/retirement remain disabled. Preserve old A/B and all retained history.

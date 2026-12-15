@@ -57,8 +57,9 @@ def metadata_digest(exchange, table, identity, budget, directory):
     fingerprint = f"encode(sha256(convert_to(jsonb_build_array({identity})::text,'UTF8')),'hex')"
     # A 32-byte binary sort fits the qualified temporary-file budget here.
     # Accept it only when PostgreSQL verifies every native text-order neighbor.
-    if table == 'raw.events' and ROWS_PER_SORT < expected <= 1_250_000:
-        compact = _compact(exchange, table, identity, expected, budget)
+    if table == 'raw.events' and ROWS_PER_SORT < expected:
+        compact = (_compact if expected <= 1_250_000 else _compact_ranges)(
+            exchange, table, identity, expected, budget)
         if compact is not None:
             return compact
     outer = hashlib.sha256()
@@ -141,3 +142,58 @@ def _compact(exchange, table, identity, expected, budget):
     work_time(budget)
     require(exchange('CLOSE metadata_hashes; COMMIT;') == [], 'metadata_snapshot_invalid')
     return {'count': count, 'digest': outer.hexdigest()}
+
+
+def _compact_ranges(exchange, table, identity, expected, budget):
+    # Preserve the compact fast path's complete native-order witness, but
+    # bound each binary Sort/WindowAgg with disjoint 32-byte hash ranges.
+    # No assumption about uniform distribution weakens the server's own
+    # unchanged statement/temp-file guards. Skew and SQL errors still HOLD.
+    outer, page = hashlib.sha256(), hashlib.sha256()
+    count, previous = 0, None
+    for index in range(4):
+        work_time(budget)
+        lower = f'{index*64:02x}' + '00'*31
+        upper = f'{(index+1)*64:02x}' + '00'*31 if index < 3 else None
+        conditions = [f"k >= decode('{lower}','hex')"]
+        if upper is not None:
+            conditions.append(f"k < decode('{upper}','hex')")
+        # Carry the prior range's final key into lag: checking only within
+        # ranges would silently miss an incompatible native-order boundary.
+        default = f"decode('{previous}','hex')" if previous else 'NULL::bytea'
+        declare = f"""DECLARE metadata_hashes NO SCROLL CURSOR FOR
+            SELECT json_build_array(encode(k,'hex'),p IS NULL OR p=k OR encode(p,'hex')<encode(k,'hex'))
+            FROM (SELECT k,lag(k,1,{default}) OVER (ORDER BY k) AS p FROM (
+                SELECT k FROM (
+                    SELECT sha256(convert_to(jsonb_build_array({identity})::text,'UTF8')) AS k
+                    FROM {table} OFFSET 0
+                ) inputs WHERE {' AND '.join(conditions)} OFFSET 0
+            ) hashes) checked ORDER BY k;"""
+        require(exchange(declare) == [], 'metadata_snapshot_invalid')
+        while True:
+            work_time(budget)
+            batch = exchange(f'FETCH FORWARD {FETCH_ROWS} FROM metadata_hashes;')
+            require(isinstance(batch,list) and len(batch)<=FETCH_ROWS
+                    and count+len(batch)<=expected,'metadata_snapshot_invalid')
+            if not batch:
+                break
+            require(all(isinstance(row,list) and len(row)==2 and isinstance(row[0],str)
+                        and HEX.fullmatch(row[0]) and type(row[1]) is bool for row in batch),
+                    'metadata_snapshot_invalid')
+            if any(not row[1] for row in batch):
+                require(exchange('CLOSE metadata_hashes;') == [], 'metadata_snapshot_invalid')
+                return None
+            for fingerprint, _ in batch:
+                page.update(fingerprint.encode('ascii'))
+                count += 1
+                previous = fingerprint
+                if count % 1024 == 0:
+                    outer.update(page.hexdigest().encode('ascii'))
+                    page = hashlib.sha256()
+        require(exchange('CLOSE metadata_hashes;') == [], 'metadata_snapshot_invalid')
+    require(count == expected, 'metadata_snapshot_invalid')
+    if count % 1024:
+        outer.update(page.hexdigest().encode('ascii'))
+    work_time(budget)
+    require(exchange('COMMIT;') == [], 'metadata_snapshot_invalid')
+    return {'count':count,'digest':outer.hexdigest()}

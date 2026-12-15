@@ -1,0 +1,5 @@
+# Named Benchmark-only opt-in; normal profiles remain50 rows.
+services:
+  structured_probe:
+    environment:
+      TRADEBOT_PP_WATCH_PAGE_100: 'true'

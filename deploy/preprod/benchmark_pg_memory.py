@@ -19,6 +19,9 @@ DEFAULT_PROFILE = 'pg-512m-v1'
 BENCHMARK_PROFILE = 'benchmark-pg-1g-v1'
 DEFAULT_BYTES = 512 * 1024**2
 BENCHMARK_BYTES = 1024 * 1024**2
+LARGE_PROFILE = 'benchmark-pg-2p5g-v1'
+LARGE_BYTES = 5 * 1024**3 // 2
+NAMED_PROFILES = {BENCHMARK_PROFILE: BENCHMARK_BYTES, LARGE_PROFILE: LARGE_BYTES}
 POSTGRES_VOLUME = 'tradebot_pp_pgdata'
 
 
@@ -89,15 +92,15 @@ def _resolve(path):
             'version', 'profile_id', 'instance', 'postgres_id', 'postgres_volume',
             'memory_bytes', 'memory_swap_bytes'}, 'postgres_memory_receipt_invalid')
         require(type(doc['version']) is int and doc['version'] == 1
-                and doc['profile_id'] == BENCHMARK_PROFILE
+                and doc['profile_id'] in NAMED_PROFILES
                 and doc['instance'] == BENCHMARK_INSTANCE
                 and doc['postgres_volume'] == POSTGRES_VOLUME
-                and type(doc['memory_bytes']) is int and doc['memory_bytes'] == BENCHMARK_BYTES
-                and type(doc['memory_swap_bytes']) is int and doc['memory_swap_bytes'] == BENCHMARK_BYTES
+                and type(doc['memory_bytes']) is int and doc['memory_bytes'] == NAMED_PROFILES[doc['profile_id']]
+                and type(doc['memory_swap_bytes']) is int and doc['memory_swap_bytes'] == doc['memory_bytes']
                 and type(doc['postgres_id']) is str
                 and re.fullmatch('[0-9a-f]{64}', doc['postgres_id']) is not None,
                 'postgres_memory_receipt_invalid')
-        return MemoryProfile(BENCHMARK_PROFILE, BENCHMARK_BYTES, doc['postgres_id'],
+        return MemoryProfile(doc['profile_id'], doc['memory_bytes'], doc['postgres_id'],
                              POSTGRES_VOLUME, hashlib.sha256(raw).hexdigest(), path, identity)
     except DeploymentHold:
         raise
@@ -111,11 +114,7 @@ def resolve_profile():
 
 
 def validate_public_evidence(value, instance):
-    """Validate a bound receipt summary, not authority to install or change PG.
-
-    The caller supplies the independently authenticated instance. A summary
-    cannot authenticate its own host or replace actual container inspection.
-    """
+    """Validate evidence against the independently authenticated instance."""
     fields = {'profile_id', 'memory_bytes', 'memory_swap_bytes', 'postgres_id',
               'postgres_volume', 'receipt_sha256'}
     require(type(value) is dict and set(value) == fields,
@@ -131,9 +130,9 @@ def validate_public_evidence(value, instance):
                 and value['receipt_sha256'] is None,
                 'postgres_memory_evidence_invalid')
     else:
-        require(value['profile_id'] == BENCHMARK_PROFILE
+        require(type(value['profile_id']) is str and value['profile_id'] in NAMED_PROFILES
                 and instance == BENCHMARK_INSTANCE
-                and value['memory_bytes'] == value['memory_swap_bytes'] == BENCHMARK_BYTES
+                and value['memory_bytes'] == value['memory_swap_bytes'] == NAMED_PROFILES[value['profile_id']]
                 and type(value['receipt_sha256']) is str
                 and re.fullmatch('[0-9a-f]{64}', value['receipt_sha256']) is not None,
                 'postgres_memory_evidence_invalid')

@@ -191,7 +191,7 @@ class EnvironmentTests(unittest.TestCase):
 
     def test_benchmark_rejects_mixed_budgets_before_ssh_upload(self):
         benchmark = p.TARGETS[p.BENCHMARK]
-        limits = {'work_seconds': 1200, 'recovery_seconds': 480, 'transport_seconds': 1710}
+        limits = {'work_seconds': 1800, 'recovery_seconds': 900, 'transport_seconds': 2730}
         env = {'PP_BENCHMARK_HOST': '192.0.2.7', 'PP_BENCHMARK_CONTROLLER_SHA256': DIGEST,
                'PP_BENCHMARK_DEPLOY_KEY': 'fixture', 'PP_BENCHMARK_DEPLOY_KNOWN_HOSTS': 'fixture'}
         profile = p.target_profile(p.BENCHMARK, '.github/deploy/targets.json', env)
@@ -204,7 +204,7 @@ class EnvironmentTests(unittest.TestCase):
             with patch.object(p, 'bounded_process', return_value=subprocess.CompletedProcess(
                     [], 0, json.dumps(result).encode(), b'')) as send:
                 for value in [None, {**limits, 'recovery_seconds': 180}, {**limits, 'transport_seconds': 810},
-                              {**limits, 'extra': 1}, {**limits, 'work_seconds': 1200.0},
+                              {**limits, 'extra': 1}, {**limits, 'work_seconds': 1800.0},
                               {'work_seconds': 600, 'recovery_seconds': 300, 'transport_seconds': 930}]:
                     response = identity if value is None else {**identity, 'deployment_budget': value}
                     with self.subTest(value=value), patch.object(p.subprocess, 'run', return_value=
@@ -218,17 +218,17 @@ class EnvironmentTests(unittest.TestCase):
                         [], 0, json.dumps({**identity, 'deployment_budget': limits}).encode(), b'')):
                     actual = p.transport(profile, p.BENCHMARK, SHA, DIGEST, bundle, env)
                 self.assertEqual(actual['deployment_budget'], limits)
-                self.assertEqual(send.call_args.args[-1], 1710)
-                for timeout in (810, 930, 1710.0):
+                self.assertEqual(send.call_args.args[-1], 2730)
+                for timeout in (810, 930, 1710, 2130, 2730.0):
                     with self.subTest(timeout=timeout), self.assertRaisesRegex(p.PipelineHold, 'transport budget mismatch'):
                         p.transport({**profile, 'timeout_seconds': timeout}, p.BENCHMARK, SHA, DIGEST, bundle, env)
         with self.assertRaises(p.PipelineHold):
             p.validate_result({**accepted(), 'deployment_budget': limits}, 'preprod', SHA, DIGEST)
         workflow = Path('.github/workflows/cd-pp-benchmark.yml').read_text().split('  deploy:', 1)[1]
-        self.assertIn('    timeout-minutes: 31\n', workflow)
+        self.assertIn('    timeout-minutes: 48\n', workflow)
 
     def test_benchmark_blocked_recovery_receipt_requires_matching_budget(self):
-        limits = {'work_seconds': 1200, 'recovery_seconds': 480, 'transport_seconds': 1710}
+        limits = {'work_seconds': 1800, 'recovery_seconds': 900, 'transport_seconds': 2730}
         report = {**accepted(), 'gate': 'BLOCKED', 'instance': p.TARGETS[p.BENCHMARK],
                   'reason': 'deadline_exceeded', 'failed_stage': 'migrate',
                   'recovery': {'strategy': 'stop_candidate_keep_database'}}
@@ -275,7 +275,7 @@ class EnvironmentTests(unittest.TestCase):
             base = json.loads(Path('.github/deploy/targets.json').read_text())['preprod']
             for changes in [{'instance': p.TARGETS['production']}, {'region': 'us-west-2'},
                             {'user': 'ubuntu'}, {'controller_sha256': ''}, {'qualification_commit': ''},
-                            {'timeout_seconds': 1200}, {'host': 'host;bad'}, {'runtime_qualified': 'true'}]:
+                            {'timeout_seconds': 1800}, {'host': 'host;bad'}, {'runtime_qualified': 'true'}]:
                 path.write_text(json.dumps({'preprod': {**base, **changes}}))
                 with self.subTest(changes=changes), self.assertRaises(p.PipelineHold):
                     p.target_profile('preprod', path)

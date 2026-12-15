@@ -7,8 +7,47 @@
   review found no inverse lock cycle introduced.
 - [x] Optional archive timing regression suite passes, including unavailable and
   corrupt readback: original retry/hold survives and neither failure ACKs data.
-- [ ] Finish preservation baseline, exact CI/merge and Benchmark deployment.
+- [x] PR #310 exact source CI49606975247 attempt2 and required merge check
+  passed; merged atffbf98863f2b. All321 native application tests passed on the
+  first attempt, but its180.268s exceeded180s; one unchanged retry passed.
+- [ ] Complete preservation baseline and Benchmark deployment. Actual stock
+  raw digest failed at FETCH with1,968,158rows;19s/480s limits unchanged.
+  [Current diagnostic evidence](PLAN/evidence/benchmark-lock-recovery-2026-12-15.json).
+- [x] Bound large raw binary sorts with native collation witnesses.30 native
+  metadata tests (zero skips) and4 bundle tests pass; unchanged expanded cap.
+- [ ] Runtime qualification: one raw pass96.426s, but full-inventory/repeat scans
+  still hit19s. Near1GiB PG cgroup with2.6GiB host headroom and9.38GB physical
+  rereads suggests cache pressure. AWS burst99.5%; noOOM or swap. No adoption.
+- [x] Reversible2.5GiB raw diagnostic passed in81.910s with identical digest
+  and1,968,158rows; disk reads3.81GB, zero new memory-max events/OOM/swap.
+  Same PG process and original1GiB restored safely. Exact-scope no-swap policy
+  repaired beforehand. Complete inventory/profile/recovery remain unqualified.
+- [x] Implement exact Benchmark-only2.5GiB receipt/derived-overlay support;
+ 33 memory/profile/Compose tests pass.512MiB/1GiB paths and other services
+ remain unchanged. Expanded package294,727≤294,912bytes. Not installed/adopted.
 - [ ] Restore and verify all three live sources plus authenticated hosted ACKs.
+- [x] Implement bounded outbox manifests: two narrow4096-row primary-key
+ passes share the original read snapshot, validate all origins before hashing,
+ and retain the exact native payload/ACK page digests. No global descriptor
+ list. Six protocol and five owned PG17 cases pass; independent26,456-row
+ parity in three time zones, late-origin refusal and concurrent snapshot pass.
+ Real retained-volume qualification remains pending. Expanded package298,615
+ bytes fits the reviewed292KiB finite cap; compressed256KiB bound unchanged.
+- [x] Actual combined11-table inventory passed312.973s; outbox226.976s over
+ 2,166,680rows, watch1,840,513/zero pending, exact raw digest. Both narrow
+ passes saw the same rows; max manifest header0.460s and hash request1.361s.
+ Safe1GiB restoration, zeroOOM; no collector authority or paired recovery proof.
+- [x] Old207 normal LEAVE returned PP_GENERATED_RESTORED, collector/cloud/
+ retirementOFF and PostgreSQL not recreated. Exact old journal hash captured.
+- [ ] Qualify Benchmark-only900s recovery at720s target, then install/deploy.
+ Measured two-scan projection625.945s excludes fence/anchor/restoration.
+ Coordinated1800work/2730transport/48min job retains150s overhead; legacy
+ 600/180 and SQL/lease guards unchanged. Actual paired rehearsal still pending.
+- [x] Prepare named100-row Benchmark-watch opt-in with root-owned profile and
+ exact environment checks. Default50 and256KiB/readback/ACK guards unchanged.
+ Five profile and six backend/native integrity cases pass;465 foundation cases
+ discovered,25 agent/33 root native-environment skips, no failures. Final
+ package299,690bytes fits296KiB. No activation or live throughput claim yet.
 - [ ] Prove archive throughput and backlog recovery while collecting; 72-hour
   swaps/retirement remain disabled. Preserve old A/B and all retained history.
 

@@ -191,7 +191,17 @@ CI additionally raises a disposable generated PostgreSQL container to 1 GiB
 in place and checks unchanged process, full fingerprints and real recovery.
 No test connects to PP/prod or hosted history. SQL, role, temp-file and timeout
 limits remain unchanged. The controller package now has 19 exact modules with
-a 288 KiB expanded bound; the compressed bound remains 256 KiB.
+a 296 KiB expanded bound for bounded inventory and fixed memory profiles;
+the compressed bound remains 256 KiB. The exact member set and digest remain
+mandatory; this size contract grants no installation or collection authority.
+
+The December15 Benchmark successor uses1800s work and900s recovery after a
+complete retained-volume inventory measured312.973s. Two equivalent scans
+alone project625.945s; actual paired recovery must qualify at720s before
+installation. Transport is2730s (1800+900+30), with a48-minute private job
+leaving150s outside SSH. Legacy600/180, SQL19s and collector lease bounds are
+unchanged. Old active480s transitions must finish under their exact old
+controller before adopting this profile; mixed budgets are rejected.
 
 ## Verified PP operator route
 
@@ -202,3 +212,10 @@ that mapping, so use the [verified README procedure](../../README.md) and retain
 the deployment key's no-forwarding restriction. Production-preview networking
 is a separate gate. Do not add public exposure or loosen the internal database
 network to make a dashboard link work.
+
+The full normal work path has three inventories plus one ACK snapshot; their
+measured component projection is1,165.894s, so the former1200s work allowance
+is insufficient for startup/smoke headroom. The named100-row Benchmark watch
+worker is opt-in only; default50 and256KiB limits remain. Its root-owned owner
+record and exact child environment must agree. No live throughput is inferred
+from a configured row ceiling.

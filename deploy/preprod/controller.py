@@ -55,12 +55,12 @@ def require(condition, code):
 
 
 def deployment_work_seconds(instance):
-    return 1200 if instance == BENCHMARK_INSTANCE else 600
+    return 1800 if instance == BENCHMARK_INSTANCE else 600
 
 
 def recovery_seconds(instance):
     require(instance in PP_INSTANCES, 'wrong_target')
-    return 480 if instance == BENCHMARK_INSTANCE else 180
+    return 900 if instance == BENCHMARK_INSTANCE else 180
 
 
 def deployment_budget_fields(instance):

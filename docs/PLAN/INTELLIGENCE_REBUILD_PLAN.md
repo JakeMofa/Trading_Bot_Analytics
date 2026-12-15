@@ -27,18 +27,60 @@ The last recorded renewal failure does not identify the historical lock holder.
   producers before any write. Independent review and existing ownership tests pass.
 - [x] Add optional numeric-only archive phase timings, including failed readback;
   integrity failure still prevents ACK. This adds evidence, not throughput.
-- [ ] Capture complete preservation baseline for all 22 retained generations.
-  The first observer's global aggregate exceeded the existing 19s statement
-  bound; its replacement is being qualified before any host mutation.
-- [ ] Finish exact source/integration CI, merge, publish and deploy the normal
-  backend successor with the existing qualified controller. Restore three feeds.
+- [x] PR #310 passed all seven exact source checks (run49606975247,
+  attempt2), required merge verification, and merged at `ffbf98863f2b`.
+- [ ] Complete preservation baseline before deployment. The installed stock
+  fingerprint scan failed at FETCH over1,968,158 raw records after68.717s,
+  under the unchanged19s statement/480s total bounds. Optional per-generation
+  counts are excluded; the complete stock inventory remains mandatory.
+- [ ] Qualify the smallest identical-digest scan improvement at actual volume.
+  Then publish/deploy the normal successor and restore three feeds. A changed
+  controller requires its normal separate qualification; offline success alone
+  is insufficient. The four-binary-range candidate passed one real raw scan in
+  96.426s but failed both full-inventory and repeat resource runs. Do not mark it
+  qualified. The PG cgroup was near1GiB while the host had2.6GiB available;
+  the repeat read9.38GB, hit35,930 memory-max events, and had noOOM/swap.
+  AWS burst capacity remained99.5%. Qualify a reversible OFF-only memory/cache
+  experiment before adopting a new profile; this is a hypothesis, not proof that
+  memory caused the earlier collector stop.
+- [x] Qualify and run the reversible OFF-only memory comparison. At2.5GiB,
+  the same1,968,158-row raw digest completed in81.910s with no new memory-max
+  event orOOM. PostgreSQL kept its PID and safely returned to1GiB. This is
+  raw-scan evidence only; the slowest first FETCH was18.044s against19s.
+  A complete inventory, recovery and supported profile adoption remain pending.
+  The scope's manager/kernel no-swap policy was also repaired and verified;
+  no swapping was observed and its historical reset cause is unproven.
+- [ ] Fix the next measured blocker: the complete2.5GiB diagnostic passed
+  all nine ordinary metadata tables (raw78.481s, identical digest) but failed
+  the outbox's first manifest FETCH after19.584s. The original1GiB quota was
+  restored with noOOM. Qualify bounded manifest construction before another
+  full run; do not attribute this failure to payload hashing or raise SQL limits.
+- [x] Implement and independently test bounded two-pass outbox manifests with
+  unchanged native payload/ACK digests and shared snapshot. No global descriptor
+  list or SQL-limit increase. Native parity and concurrent/unknown-origin cases
+  pass; next run the exact candidate against retained volume before adoption.
+- [x] Combined retained-volume inventory passed: all11 tables/15 allowed
+  outbox origins in312.973s, exact raw digest, watch1,840,513rows/zero pending.
+  New manifest headers max0.460s; full payload hashing max1.361s per request.
+  PostgreSQL returned safely to1GiB with noOOM. Old207 completed its normal
+  480s-profile LEAVE, restoring generated OFF without recreating PostgreSQL.
+- [ ] Qualify the measured Benchmark900s recovery profile at a720s target.
+  Two equivalent inventories alone project625.945s, beyond the old480s cap.
+  Work1800/transport2730/job48min leave150s outside SSH. Legacy600/180,
+ 19s SQL and collector lease guards stay unchanged. Actual paired recovery,
+  resource/controller installation and successor deployment remain pending.
+- [x] Prepare the named100-row Benchmark watch archive ceiling, with default50
+  and256KiB/readback guards unchanged. Profile and native integrity tests pass.
+  Select the canary before collector ON; measure actual rows/bytes and ACK/backlog
+  under three feeds. Prior50-row throughput is historical context, not a causal
+  live comparison. No100-row activation or live throughput is yet proved.
 - [ ] Authenticate scoped hosted readback and compare preserved A/B fingerprints.
 - [ ] Measure arrival and verified ACK rates, pending count/oldest age and source
   freshness together across rollovers. Prove backlog catches up while collecting.
 - [ ] Only afterward qualify representative 72-hour archive/retirement capacity;
   keep automatic 72-hour swaps and deletion disabled in this recovery.
 
-[Connected recovery workstream](BENCHMARK_LOCK_RECOVERY_2026_12_15.md).
+[Connected recovery workstream](BENCHMARK_LOCK_RECOVERY_2026_12_15.md) · [Sanitized evidence](evidence/benchmark-lock-recovery-2026-12-15.json).
 
 ## December 2, 2026 — Archive backlog and source recovery
 

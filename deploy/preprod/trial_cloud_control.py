@@ -100,7 +100,9 @@ def _reader(context,anchor):
     return True
 
 
-def _compose(actions,context,budget,anchor,args,*,archive=False,reader=True,boundary_origin=None):
+def _compose(actions,context,budget,anchor,args,*,archive=False,reader=True,boundary_origin=None,page_profile=None):
+    from trial_cloud_profile import page_selection
+    large=page_selection(page_profile,boundary_origin,archive)
     folder=context.source/'deploy/preprod'
     memory=actions._memory_profile()
     files=['runtime.live.compose.yaml']
@@ -117,6 +119,7 @@ def _compose(actions,context,budget,anchor,args,*,archive=False,reader=True,boun
         files.append(TRIAL_HISTORY_READER_OVERLAY)
     if not boundary_origin:
         files.append(overlay(archive))
+    if large:files.append('runtime.watch-structured-100.compose.yaml')
     command=['docker','compose','--env-file','/dev/null','--project-name',PROJECT,'--project-directory',str(folder)]
     paths=[folder/'compose.yaml', folder/'runtime.compose.yaml',
            *actions._memory_files(context,profile=memory), *(folder/name for name in files)]
@@ -129,7 +132,7 @@ def _compose(actions,context,budget,anchor,args,*,archive=False,reader=True,boun
     return result
 
 
-def preflight(installed,budget,*,archive=False):
+def preflight(installed,budget,*,archive=False,page_profile=None):
     from transition_control import _read_active,_candidate,_image_binding,_owned_runtime,TransitionRequest
     from live_transition import LiveTransition
     host=HostBinding.from_marker()
@@ -139,6 +142,8 @@ def preflight(installed,budget,*,archive=False):
     origin=active.get('trial_origin')
     require(active['state']=='ready_off' and origin in (TRIAL_ORIGIN,BOUNDARY_ORIGIN,DISPLAY_ORIGIN),'exact_trial_ready_profile_required')
     boundary_origin=origin if origin in (BOUNDARY_ORIGIN,DISPLAY_ORIGIN) else None
+    from trial_cloud_profile import page_selection
+    page_selection(page_profile,boundary_origin,archive)
     require(not (boundary_origin and archive),'boundary_raw_archive_disabled')
     anchor=active.get('initial_a');cycle_environment(anchor,origin)
     request=TransitionRequest('enter',*[active[key] for key in ('source_sha','artifact_sha256','controller_sha256','image_id')],
@@ -155,10 +160,10 @@ def preflight(installed,budget,*,archive=False):
     base=actions._json(actions._compose(context,budget,['config','--format','json']))
     cfg=actions._json(live._compose_live(['config','--format','json']))
     child=actions._json(_compose(actions,context,budget,anchor,['config','--format','json'],
-                                 archive=archive,boundary_origin=boundary_origin))
+                                 archive=archive,boundary_origin=boundary_origin,page_profile=page_profile))
     validate_profile(base,cfg,child,context.source,context.image,anchor,archive=archive,
                      trial_reader=not boundary_origin,boundary_origin=boundary_origin,
-                     postgres_memory_bytes=actions._memory_profile().memory_bytes)
+                     postgres_memory_bytes=actions._memory_profile().memory_bytes,page_profile=page_profile)
     return context,actions,anchor,proof,base,origin
 
 
@@ -171,7 +176,7 @@ def _inspect_worker(owner,budget,base,*,archive=False):
     origin=owner.get('origin_id')
     require(origin in (BOUNDARY_ORIGIN,DISPLAY_ORIGIN,TRIAL_ORIGIN),'unreviewed_worker_origin')
     boundary_origin=origin if origin!=TRIAL_ORIGIN else None
-    expected=child_service(base,owner['initial_a'],archive=archive,boundary_origin=boundary_origin)
+    expected=child_service(base,owner['initial_a'],archive=archive,boundary_origin=boundary_origin,page_profile=owner.get('page_profile'))
     env=dict(value.split('=',1) for value in row['Config'].get('Env',[]) if '=' in value)
     require(all(env.get(k)==v for k,v in expected['environment'].items())
             and set(k for k in env if k.startswith(('TRADEBOT_','ENABLE_')))==
@@ -195,21 +200,22 @@ def _inspect_worker(owner,budget,base,*,archive=False):
     return row
 
 
-def start(installed,*,archive=False):
+def start(installed,*,archive=False,page_profile=None):
     from structured_probe_control import (ARCHIVE_STATE,SYNC_STATE,_require_stopped,_write_sync_owner,
                                           _stage_local_secret,recurring_control)
     path=ARCHIVE_STATE if archive else SYNC_STATE;_require_stopped(path)
     budget=Budget(120)
-    context,actions,anchor,proof,base,origin=preflight(installed,budget,archive=archive)
+    context,actions,anchor,proof,base,origin=preflight(installed,budget,archive=archive,page_profile=page_profile)
     owner=dict(attempt_id=actions.attempt_id,image=context.image,source_sha=context.request.source_sha,
                origin_id=origin,initial_a=anchor,writer_proof_sha256=proof)
+    if page_profile is not None:owner['page_profile']=page_profile
     _write_sync_owner(owner,path)
     name=('tradebot-pp-sealed-' if archive else 'tradebot-pp-sync-')+actions.attempt_id
     args=['run','--detach','--no-deps','--name',name,'--label','tradebot.deployment_attempt='+actions.attempt_id,
           '--label','tradebot.deployment_source='+context.request.source_sha,service_name(archive)]
     try:
         with _stage_local_secret():
-            _compose(actions,context,budget,anchor,args,archive=archive,boundary_origin=origin if origin in (BOUNDARY_ORIGIN,DISPLAY_ORIGIN) else None)
+            _compose(actions,context,budget,anchor,args,archive=archive,boundary_origin=origin if origin in (BOUNDARY_ORIGIN,DISPLAY_ORIGIN) else None,page_profile=page_profile)
             for _ in range(20):
                 row=_inspect_worker(owner,budget,base,archive=archive)
                 raw=budget.run(['docker','logs','--tail','8',row['Id']],env=actions._environment(context.image),timeout=5)
@@ -220,7 +226,7 @@ def start(installed,*,archive=False):
     except BaseException:
         recurring_control('stop',Budget(65),archive=archive)
         raise
-    return dict(status='started',origin_id=origin,initial_a=anchor,retirement='off',collector_enabled=False)
+    return dict(status='started',origin_id=origin,initial_a=anchor,retirement='off',collector_enabled=False) | ({'page_profile':page_profile} if page_profile is not None else {})
 
 
 def require_ready(context,anchor,budget,*,boundary_origin=None):

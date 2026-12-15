@@ -54,6 +54,17 @@ class MemoryProfileTests(unittest.TestCase):
         self.path.unlink()
         with self.assertRaises(DeploymentHold): p.assert_unchanged()
 
+    def test_exact_large_profile_and_cross_sized_receipts_refuse(self):
+        self.write(self.doc | dict(profile_id=m.LARGE_PROFILE,memory_bytes=m.LARGE_BYTES,memory_swap_bytes=m.LARGE_BYTES))
+        profile=m.resolve_profile()
+        self.assertEqual((profile.profile_id,profile.memory_bytes),(m.LARGE_PROFILE,2684354560))
+        profile.assert_unchanged()
+        for update in ({'memory_bytes':m.BENCHMARK_BYTES}, {'memory_swap_bytes':m.BENCHMARK_BYTES},
+                       {'profile_id':m.BENCHMARK_PROFILE}, {'memory_bytes':True}):
+            with self.subTest(update=update):
+                self.write(self.doc | dict(profile_id=m.LARGE_PROFILE,memory_bytes=m.LARGE_BYTES,memory_swap_bytes=m.LARGE_BYTES) | update)
+                with self.assertRaises(DeploymentHold):m.resolve_profile()
+
     def test_unknown_fields_values_and_bool_numeric_are_refused(self):
         changes = [{'version':True}, {'version':2}, {'memory_bytes':True},
                    {'memory_swap_bytes':True}, {'memory_bytes':m.DEFAULT_BYTES},
@@ -131,6 +142,15 @@ class PublicEvidenceTests(unittest.TestCase):
             value=self.value(named);result=m.validate_public_evidence(value,host)
             self.assertEqual(result,value);self.assertIsNot(result,value)
             self.assertFalse(any('path' in key for key in result))
+
+    def test_large_evidence_keeps_exact_host_profile_and_byte_pair(self):
+        value=self.value(True)|dict(profile_id=m.LARGE_PROFILE,memory_bytes=m.LARGE_BYTES,memory_swap_bytes=m.LARGE_BYTES)
+        self.assertEqual(m.validate_public_evidence(value,BENCHMARK_INSTANCE),value)
+        for update in ({'memory_bytes':m.BENCHMARK_BYTES},{'profile_id':m.BENCHMARK_PROFILE},
+                       {'memory_swap_bytes':m.BENCHMARK_BYTES},{'profile_id':[]}):
+            with self.subTest(update=update),self.assertRaises(DeploymentHold):
+                m.validate_public_evidence(value|update,BENCHMARK_INSTANCE)
+        with self.assertRaises(DeploymentHold):m.validate_public_evidence(value,INSTANCE)
 
     def test_wrong_host_size_swap_identity_and_unknown_fields_refuse(self):
         for named in (False,True):

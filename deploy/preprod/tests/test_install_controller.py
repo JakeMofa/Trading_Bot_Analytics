@@ -24,7 +24,7 @@ class InstallationControls(unittest.TestCase):
             original=Path(folder)/'original.pyz';builder.build(original)
             with zipfile.ZipFile(original) as source:
                 files={name:source.read(name) for name in source.namelist()}
-            files['controller.py']=b'x'*(288*1024+1)
+            files['controller.py']=b'x'*(296*1024+1)
             oversized=Path(folder)/'oversized.pyz'
             with zipfile.ZipFile(oversized,'w',compression=zipfile.ZIP_DEFLATED) as target:
                 for name,raw in files.items():target.writestr(name,raw)
@@ -32,6 +32,15 @@ class InstallationControls(unittest.TestCase):
             digest=hashlib.sha256(oversized.read_bytes()).hexdigest()
             with self.assertRaisesRegex(DeploymentHold,'bundle_expanded_bound'):
                 installer.checked_bundle(oversized,digest)
+
+    def test_actual_named_inventory_bundle_fits_finite_contract(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'controller.pyz';result=builder.build(path)
+            self.assertEqual(installer.checked_bundle(path,result['sha256']),path.read_bytes())
+            with zipfile.ZipFile(path) as archive:
+                self.assertEqual(len(archive.infolist()),19)
+                self.assertIsNone(archive.testzip())
+                self.assertLessEqual(sum(i.file_size for i in archive.infolist()),296*1024)
 
     def test_raw_archive_authority_binds_exact_sealed_generation_without_dispatch(self):
         active={'state':'ready_off','environment':'preprod','instance':'tradebot-preprod-01',

@@ -214,6 +214,52 @@ class MetadataOrderTests(unittest.TestCase):
             self.assertEqual(list(self.directory.iterdir()), [])
 
 
+    def test_binary_ranges_duplicates_and_page_carry_match_original_sql(self):
+        self.db.execute(f"""INSERT INTO {self.relation} SELECT 'g','o','s',
+            (n%173)::text,'digest' FROM generate_series(1,3000) n""")
+        expected=self.db.execute(ORIGINAL_SQL.format(relation=self.relation)).fetchone()[0]
+        native=fixture_exchange(self.db,self.relation,[])
+        native('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;')
+        self.assertEqual(inventory._compact_ranges(native,'raw.events',IDENTITY,3000,Budget(30)),expected)
+        self.assertEqual(list(self.directory.iterdir()),[])
+
+    def test_binary_ranges_native_numeric_fallback_and_cross_range_boundary(self):
+        import psycopg
+        from psycopg.conninfo import make_conninfo
+        from psycopg.sql import Identifier, SQL
+        name='fingerprint_range_icu_'+uuid.uuid4().hex
+        self.db.execute(SQL("CREATE DATABASE {} TEMPLATE template0 ENCODING 'UTF8' "
+            "LOCALE_PROVIDER icu ICU_LOCALE 'en-u-kn-true'").format(Identifier(name)))
+        self.addCleanup(self.db.execute,SQL('DROP DATABASE {}').format(Identifier(name)))
+        with psycopg.connect(make_conninfo(ADMIN_DSN,dbname=name),autocommit=True) as numeric:
+            numeric.execute(f'CREATE TEMP TABLE fingerprint_rows ({FIELDS})')
+            fill_fixture(numeric,self.relation,3000,173)
+            expected=numeric.execute(ORIGINAL_SQL.format(relation=self.relation)).fetchone()[0]
+            statements=[]
+            native=fixture_exchange(numeric,self.relation,[])
+            def exchange(sql):
+                statements.append(sql)
+                return native(sql)
+            with patch.object(inventory,'ROWS_PER_SORT',400),patch.object(inventory,'_compact',inventory._compact_ranges):
+                self.assertEqual(metadata_digest(exchange,'raw.events',IDENTITY,Budget(30),self.directory),expected)
+            self.assertTrue(any('lag(k,1,' in sql for sql in statements))
+            self.assertTrue(any('WHERE fingerprint' in sql for sql in statements))
+            self.assertEqual(sum(sql.startswith('BEGIN ') for sql in statements),1)
+            self.assertEqual(sum('COMMIT' in sql for sql in statements),1)
+            numeric.execute('TRUNCATE fingerprint_rows')
+            keys=('39'+'a'*62,'4'+'b'*63)
+            numeric.execute(f"INSERT INTO {self.relation} VALUES ('g','o','s',%s,'digest'),('g','o','s',%s,'digest')",keys)
+            self.assertFalse(numeric.execute('SELECT %s::text<%s::text',keys).fetchone()[0])
+            def crafted(sql):
+                return native(sql.replace(f"sha256(convert_to(jsonb_build_array({IDENTITY})::text,'UTF8'))","decode(event_id,'hex')"))
+            native('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;')
+            try:
+                self.assertIsNone(inventory._compact_ranges(crafted,'raw.events',IDENTITY,2,Budget(30)))
+            finally:
+                native('ROLLBACK;')
+            self.assertEqual(list(self.directory.iterdir()),[])
+
+
 class CompactFaultTests(unittest.TestCase):
     def test_false_order_check_discards_partial_fold_and_reuses_snapshot(self):
         hashes = [letter * 64 for letter in 'abc']
@@ -273,7 +319,7 @@ class CompactFaultTests(unittest.TestCase):
             inventory._compact(fail, 'raw.events', 'identity', 2, Budget(30))
 
     def test_other_tables_and_unqualified_cardinalities_use_existing_sort(self):
-        for table, count in [('raw.events', 1250001), ('raw.events', 400000), ('core.markets', 500000)]:
+        for table, count in [('raw.events', 400000), ('core.markets', 500000)]:
             with self.subTest(table=table, count=count):
                 def exchange(sql):
                     return [count] if sql.startswith('SELECT to_json(count') else []

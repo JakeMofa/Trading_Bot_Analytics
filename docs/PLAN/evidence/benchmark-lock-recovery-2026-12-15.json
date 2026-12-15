@@ -189,5 +189,62 @@
     "expanded_cap_bytes": 299008,
     "compressed_cap_bytes": 262144,
     "actual_retained_volume_qualified": false
+  },
+  "combined_inventory": {
+    "status": "RESTORED",
+    "restored": true,
+    "inventory_seconds": 312.97264724900015,
+    "table_count": 11,
+    "allowed_origin_count": 15,
+    "raw_metadata": {
+      "count": 1968158,
+      "digest": "f8412cf944b770e2d2fba2d57800cec95fd040b865253bb5ea79fb6f82b5f07a"
+    },
+    "raw_seconds": 81.00170654989779,
+    "outbox_seconds": 226.97641537711024,
+    "outbox_inventory_rows": 2166680,
+    "manifest_passes": 2,
+    "manifest_rows_by_pass": {
+      "1": 2166680,
+      "2": 2166680
+    },
+    "manifest_header_max_seconds": 0.4597248809877783,
+    "manifest_header_total_seconds": 71.64728545979597,
+    "payload_hash_total_seconds": 145.75845214445144,
+    "payload_hash_max_seconds": 1.3610481459181756,
+    "inventory_sha256": "1a3d0d7efbe11812152c2ab9d15c74864672daa0437f23345958e2d76176ff43",
+    "oom_delta": {
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "watch_count": 1840513,
+    "watch_pending": 0,
+    "profile_adopted": false,
+    "collector_authorized": false,
+    "paired_recovery_proven": false
+  },
+  "candidate_recovery_budget": {
+    "work_seconds": 1200,
+    "recovery_seconds": 900,
+    "qualification_target_seconds": 720,
+    "transport_seconds": 2130,
+    "workflow_minutes": 38,
+    "outside_transport_seconds": 150,
+    "measured_two_inventory_projection_seconds": 625.9452944980003,
+    "actual_paired_recovery_qualified": false,
+    "legacy_work_recovery_seconds": [
+      600,
+      180
+    ],
+    "sql_statement_seconds_unchanged": 19
+  },
+  "old_controller_leave": {
+    "gate": "PP_GENERATED_RESTORED",
+    "postgres_recreated": false,
+    "collector_enabled": false,
+    "cloud_enabled": false,
+    "retirement_enabled": false,
+    "active_sha256": "f24ffdeb64cf10ed16bcccc47176a83889f1f3b2c55ce07dc3e1a98da5a373aa",
+    "old_recovery_seconds": 480
   }
 }

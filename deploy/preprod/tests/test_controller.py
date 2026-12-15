@@ -137,7 +137,7 @@ class ControllerTests(unittest.TestCase):
         result = self.deploy(actions, request=request, binding=replace(self.binding, hostname=request.instance))
         self.assertEqual(result['gate'], 'PASS')
         self.assertEqual(clocks, [result['deployment_budget']['work_seconds']])
-        self.assertEqual(result['deployment_budget'], dict(work_seconds=1200, recovery_seconds=480, transport_seconds=1710))
+        self.assertEqual(result['deployment_budget'], dict(work_seconds=1200, recovery_seconds=900, transport_seconds=2130))
         self.assertNotIn('recover', actions.calls)
 
     def test_before_migration_recovery_can_preserve_prior_runtime(self):
@@ -301,20 +301,20 @@ class ControllerTests(unittest.TestCase):
         journal = json.loads(next(self.stage.glob('candidate-*/controller-journal.json')).read_text())
         self.assertEqual(result['recovery'], journal['recovery'])
         if instance == c.BENCHMARK_INSTANCE:
-            expected = {'work_seconds': 1200, 'recovery_seconds': 480, 'transport_seconds': 1710}
+            expected = {'work_seconds': 1200, 'recovery_seconds': 900, 'transport_seconds': 2130}
             self.assertEqual(result['deployment_budget'], expected)
             self.assertEqual(journal['deployment_budget'], expected)
-            self.assertEqual(actions.recovery_seconds, 480)
+            self.assertEqual(actions.recovery_seconds, 900)
         else:
             self.assertNotIn('deployment_budget', result)
             self.assertNotIn('deployment_budget', journal)
             self.assertEqual(actions.recovery_seconds, 180)
 
-    def test_benchmark_completes_479_second_recovery(self):
-        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 479, True)
+    def test_benchmark_completes_899_second_recovery(self):
+        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 899, True)
 
-    def test_benchmark_refuses_exhausted_480_second_recovery(self):
-        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 480, False)
+    def test_benchmark_refuses_exhausted_900_second_recovery(self):
+        self.check_recovery_boundary(c.BENCHMARK_INSTANCE, 900, False)
 
     def test_legacy_refuses_181_second_recovery(self):
         self.check_recovery_boundary(c.INSTANCE, 181, False)

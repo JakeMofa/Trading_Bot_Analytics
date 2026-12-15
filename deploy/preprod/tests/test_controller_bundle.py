@@ -55,7 +55,7 @@ runpy.run_path(bundle,run_name='__main__')
                         self.assertNotIn('deployment_budget', identity)
                     else:
                         self.assertEqual(identity['deployment_budget'],
-                            {'work_seconds': 1200, 'recovery_seconds': 480, 'transport_seconds': 1710})
+                            {'work_seconds': 1200, 'recovery_seconds': 900, 'transport_seconds': 2130})
 
     def test_packaged_entrypoint_preserves_only_public_disk_failure(self):
         harness = """import os,runpy,sys

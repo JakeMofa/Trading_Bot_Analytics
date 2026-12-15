@@ -195,6 +195,14 @@ a 292 KiB expanded bound for bounded inventory and fixed memory profiles;
 the compressed bound remains 256 KiB. The exact member set and digest remain
 mandatory; this size contract grants no installation or collection authority.
 
+The December15 Benchmark successor uses1200s work and900s recovery after a
+complete retained-volume inventory measured312.973s. Two equivalent scans
+alone project625.945s; actual paired recovery must qualify at720s before
+installation. Transport is2130s (1200+900+30), with a38-minute private job
+leaving150s outside SSH. Legacy600/180, SQL19s and collector lease bounds are
+unchanged. Old active480s transitions must finish under their exact old
+controller before adopting this profile; mixed budgets are rejected.
+
 ## Verified PP operator route
 
 The generated API/dashboard/SSE passed through pinned operator SSH to its

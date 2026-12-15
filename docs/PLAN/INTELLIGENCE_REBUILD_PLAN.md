@@ -59,6 +59,16 @@ The last recorded renewal failure does not identify the historical lock holder.
   unchanged native payload/ACK digests and shared snapshot. No global descriptor
   list or SQL-limit increase. Native parity and concurrent/unknown-origin cases
   pass; next run the exact candidate against retained volume before adoption.
+- [x] Combined retained-volume inventory passed: all11 tables/15 allowed
+  outbox origins in312.973s, exact raw digest, watch1,840,513rows/zero pending.
+  New manifest headers max0.460s; full payload hashing max1.361s per request.
+  PostgreSQL returned safely to1GiB with noOOM. Old207 completed its normal
+  480s-profile LEAVE, restoring generated OFF without recreating PostgreSQL.
+- [ ] Qualify the measured Benchmark900s recovery profile at a720s target.
+  Two equivalent inventories alone project625.945s, beyond the old480s cap.
+  Work1200/transport2130/job38min leave150s outside SSH. Legacy600/180,
+ 19s SQL and collector lease guards stay unchanged. Actual paired recovery,
+  resource/controller installation and successor deployment remain pending.
 - [ ] Authenticate scoped hosted readback and compare preserved A/B fingerprints.
 - [ ] Measure arrival and verified ACK rates, pending count/oldest age and source
   freshness together across rollovers. Prove backlog catches up while collecting.

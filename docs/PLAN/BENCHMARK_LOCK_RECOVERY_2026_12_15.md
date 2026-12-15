@@ -113,3 +113,29 @@ unknown-origin refusal and concurrent-snapshot behavior. Actual retained-volume
 qualification is still required. The measured298,615-byte controller requires
 a finite292KiB expanded contract; compressed256KiB,19 exact members and digest
 checks remain. This package-size update changes no runtime clock or data limit.
+
+## Complete retained-volume result and recovery budget
+
+The combined candidate completed all11 table inventories and15 allowed outbox
+origins in312.973s. Raw remained the exact1,968,158-row digest (81.002s).
+Outbox took226.976s for2,166,680rows. Its two narrow passes observed identical
+row counts; manifest header maximum0.460s, full-row hash request maximum1.361s.
+Watch history had1,840,513rows and zero pending. The same PG process safely
+returned to1GiB with noOOM. This is one complete inventory, not recovery proof.
+
+Two equivalent scans alone project625.945s, so the existing480s recovery cannot
+fit current data. The reviewed Benchmark-only candidate selects900s recovery,
+qualified at720s, with unchanged1200s work. SSH2130s=1200+900+30;38min job
+leaves150s outside transport. Legacy600/180, SQL19s, memory/temp and ownership
+guards remain unchanged. The real paired core and independent prior-runtime
+restoration must each pass their qualification target before installation.
+The private OFF-only adoption preparation budget is300s (the full ACK capture
+alone measured226.976s); its outer lease must include every actual stage and
+rollback reserve. No time is borrowed from a different recovery case.
+
+Old207 has completed its normal LEAVE using its original480s profile:
+PP_GENERATED_RESTORED, no PG recreation and collector/cloud/retirementOFF.
+Its exact root journal bytes/hash are captured. Acquire a fresh generated-state
+PRE under the qualified staged2.5GiB lease; do not relabel the pre-LEAVE scan.
+Successor publication, actual recovery/resource adoption, CD and live ACK
+headroom are still outstanding.

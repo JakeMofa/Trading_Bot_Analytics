@@ -33,6 +33,16 @@
  parity in three time zones, late-origin refusal and concurrent snapshot pass.
  Real retained-volume qualification remains pending. Expanded package298,615
  bytes fits the reviewed292KiB finite cap; compressed256KiB bound unchanged.
+- [x] Actual combined11-table inventory passed312.973s; outbox226.976s over
+ 2,166,680rows, watch1,840,513/zero pending, exact raw digest. Both narrow
+ passes saw the same rows; max manifest header0.460s and hash request1.361s.
+ Safe1GiB restoration, zeroOOM; no collector authority or paired recovery proof.
+- [x] Old207 normal LEAVE returned PP_GENERATED_RESTORED, collector/cloud/
+ retirementOFF and PostgreSQL not recreated. Exact old journal hash captured.
+- [ ] Qualify Benchmark-only900s recovery at720s target, then install/deploy.
+ Measured two-scan projection625.945s excludes fence/anchor/restoration.
+ Coordinated1200work/2130transport/38min job retains150s overhead; legacy
+600/180 and SQL/lease guards unchanged. Actual paired rehearsal still pending.
 - [ ] Prove archive throughput and backlog recovery while collecting; 72-hour
   swaps/retirement remain disabled. Preserve old A/B and all retained history.
 

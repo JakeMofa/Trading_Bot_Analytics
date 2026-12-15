@@ -62,11 +62,11 @@ class EnvironmentTests(unittest.TestCase):
         preflight, deploy = workflow.split('  deploy:', 1)
         self.assertIn("if: github.ref == 'refs/heads/preprod'", preflight)
         self.assertIn('    needs: preflight', deploy)
-        self.assertIn('    timeout-minutes: 38\n', deploy)
-        # Exact preprod controls own the 1200+900+30s transport; retain 150s
+        self.assertIn('    timeout-minutes: 48\n', deploy)
+        # Exact preprod controls own the 1800+900+30s transport; retain 150s
         # outside SSH for checkout, operator validation and artifact handling.
         job_minutes = int(deploy.split('timeout-minutes: ', 1)[1].splitlines()[0])
-        self.assertEqual(job_minutes*60-(1200+900+30),150)
+        self.assertEqual(job_minutes*60-(1800+900+30),150)
         for job in (preflight, deploy):
             self.assertIn('ref: ${{ github.sha }}', job)
 

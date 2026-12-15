@@ -92,10 +92,11 @@ Work 1200s plus recovery 480s plus 30s transport margin gives 1710s, leaving
 
 ### December 15 — Benchmark control budget follow-up
 
-The trusted default-branch Benchmark dispatch now allows a 38-minute private
-job. The coordinated preprod policy is 1200s work, 900s recovery and 30s transport,
-for 2130s SSH plus 150s outside SSH. A full inventory took about 313s at retained
-volume; two scans exceed the previous 480s recovery budget. This workflow-only
+The trusted default-branch Benchmark dispatch now allows a 48-minute private
+job. The coordinated preprod policy is 1800s work, 900s recovery and 30s transport,
+for 2730s SSH plus 150s outside SSH. Three inventories at the observed 312.973s
+size plus the 226.976s ACK snapshot require about 1166s before build/start/smoke;
+this supersedes the earlier 38-minute/1200s-work proposal. This workflow-only
 change keeps the exact preprod ref, private runner and acceptance gates. It
-does not qualify the new recovery budget or start a deployment. Runtime
-qualification remains in the [current preprod master plan](https://github.com/JakeMofa/Trading_Bot_Analytics/blob/preprod/docs/PLAN/INTELLIGENCE_REBUILD_PLAN.md).
+does not qualify the new budgets or start a deployment. Runtime qualification
+remains in the [current preprod master plan](https://github.com/JakeMofa/Trading_Bot_Analytics/blob/preprod/docs/PLAN/INTELLIGENCE_REBUILD_PLAN.md).

@@ -270,7 +270,7 @@ def reviewed_secret_mapping(mapping,source,target):
 
 def validate_config(config,source,image,*,postgres_memory_bytes=512*1024**2):
     """Validate normalized Compose, including hostile overrides in approved source."""
-    require(type(postgres_memory_bytes) is int and postgres_memory_bytes in (512*1024**2,1024*1024**2),
+    require(type(postgres_memory_bytes) is int and postgres_memory_bytes in (512*1024**2,1024*1024**2,5*1024**3//2),
             'invalid_postgres_memory_profile')
     require(config.get('name')==PROJECT and set(config.get('services',{}))==set(MEMORY),'unexpected_compose_project_or_services')
     require(set(config.get('networks',{}))=={'database','api_loopback'} and config['networks']['database'].get('internal') is True
@@ -514,31 +514,31 @@ class LinuxActions:
 
     def _memory_files(self,context,*,profile=None):
         memory=profile or self._memory_profile()
-        if memory.memory_bytes!=1024*1024**2:
+        if memory.memory_bytes==512*1024**2:
             return []
-        # This is derived configuration outside the immutable source archive.
-        # It lets the qualified controller inspect a prior source context too;
-        # no arbitrary source-provided or externally supplied overlay is used.
+        require(memory.memory_bytes in (1024**3,5*1024**3//2),'postgres_memory_receipt_invalid')
+        large=memory.memory_bytes==5*1024**3//2
+        content=PG_MEMORY_OVERLAY if not large else b'services:\n  postgres:\n    mem_limit: 2684354560\n    memswap_limit: 2684354560\n'
         parent=context.staging
         info=parent.lstat()
         require(stat.S_ISDIR(info.st_mode) and not parent.is_symlink()
                 and info.st_uid==os.geteuid() and not info.st_mode&0o022,
                 'postgres_memory_overlay_missing')
-        overlay=parent/'benchmark-pg-1g.compose.yaml'
+        overlay=parent/('benchmark-pg-2p5g.compose.yaml' if large else 'benchmark-pg-1g.compose.yaml')
         try:
             fd=os.open(overlay,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
         except FileExistsError:
             pass
         else:
             with os.fdopen(fd,'wb') as stream:
-                stream.write(PG_MEMORY_OVERLAY);stream.flush();os.fsync(stream.fileno())
+                stream.write(content);stream.flush();os.fsync(stream.fileno())
             directory=os.open(parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
             try:os.fsync(directory)
             finally:os.close(directory)
         # Reject FIFOs/devices before the trusted-file reader can open them.
         require(stat.S_ISREG(overlay.lstat().st_mode),'postgres_memory_overlay_missing')
         raw,meta=_secure_file(overlay,expected_uid=os.geteuid())
-        require(raw==PG_MEMORY_OVERLAY and stat.S_IMODE(meta.st_mode)==0o600,
+        require(raw==content and stat.S_IMODE(meta.st_mode)==0o600,
                 'postgres_memory_overlay_missing')
         return [overlay]
 

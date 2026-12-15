@@ -92,5 +92,50 @@
     "latest_burst_seconds": 17189.7838685,
     "burst_exhausted": false,
     "mutation": false
+  },
+  "temporary_memory_comparison": {
+    "status": "raw_pass_restored",
+    "profile_adopted": false,
+    "old_bytes": 1073741824,
+    "temporary_bytes": 2684354560,
+    "raw_count": 1968158,
+    "digest": "f8412cf944b770e2d2fba2d57800cec95fd040b865253bb5ea79fb6f82b5f07a",
+    "raw_seconds": 81.90989674208686,
+    "first_fetch_seconds": [
+      18.044383530970663,
+      13.855031515005976,
+      13.358744119061157,
+      15.100886857137084
+    ],
+    "statement_limit_seconds": 19,
+    "memory_max_event_delta": 0,
+    "oom_delta": 0,
+    "oom_kill_delta": 0,
+    "restored_bytes": 1073741824,
+    "pid_unchanged": true,
+    "full_inventory_qualified": false,
+    "collector_authorized": false,
+    "physical_read_bytes": 3811913728,
+    "comparison_caveat": "single sequential runs; unequal cache history; first1GiB run incomplete; no causal attribution to live incident"
+  },
+  "scoped_swap_policy_repair": {
+    "manager_before": "infinity",
+    "kernel_before": "max",
+    "manager_after": "0",
+    "kernel_after": "0",
+    "swap_used": 0,
+    "memory_raised": false,
+    "profile_changed": false,
+    "historical_reset_cause_proven": false
+  },
+  "named_memory_profile": {
+    "implemented": true,
+    "profile_id": "benchmark-pg-2p5g-v1",
+    "bytes": 2684354560,
+    "memory_profile_tests_passed": 33,
+    "expanded_controller_bytes": 294727,
+    "expanded_cap_bytes": 294912,
+    "adopted": false,
+    "installed": false
   }
 }

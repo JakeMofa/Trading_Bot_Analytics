@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from benchmark_pg_memory import BENCHMARK_BYTES, DEFAULT_BYTES
+from benchmark_pg_memory import BENCHMARK_BYTES, DEFAULT_BYTES, LARGE_BYTES
 from controller import DeploymentHold
 from linux_actions import LinuxActions
 from live_transition import LiveTransition
@@ -41,7 +41,7 @@ class LiveMemoryTests(unittest.TestCase):
             lambda: raw._compose(actions, context, budget, live_files, config, 5),
             lambda: trial._compose(actions, context, budget, ANCHOR, config, reader=False),
         )
-        for memory in (BENCHMARK_BYTES, DEFAULT_BYTES):
+        for memory in (BENCHMARK_BYTES, DEFAULT_BYTES, LARGE_BYTES):
             for command in commands:
                 with self.subTest(memory=memory, command=command.__code__.co_firstlineno):
                     profile = SimpleNamespace(memory_bytes=memory, assert_unchanged=Mock())
@@ -50,14 +50,50 @@ class LiveMemoryTests(unittest.TestCase):
                     self.assertEqual(command(), b'ok')
                     args = budget.run.call_args.args[0]
                     files = [Path(args[i+1]).name for i, arg in enumerate(args) if arg == '-f']
-                    derived = 'benchmark-pg-1g.compose.yaml'
-                    expected = base_files + ([derived] if memory == BENCHMARK_BYTES else []) + live_files
+                    derived = 'benchmark-pg-2p5g.compose.yaml' if memory==LARGE_BYTES else 'benchmark-pg-1g.compose.yaml'
+                    expected = base_files + ([derived] if memory != DEFAULT_BYTES else []) + live_files
                     self.assertEqual(files[:len(expected)], expected)
-                    self.assertEqual(files.count(derived), int(memory == BENCHMARK_BYTES))
+                    self.assertEqual(files.count(derived), int(memory != DEFAULT_BYTES))
                     self.assertEqual(profile.assert_unchanged.call_count, 2)
                     profile.assert_unchanged.side_effect = [None, DeploymentHold('profile_changed')]
                     with self.assertRaisesRegex(DeploymentHold, 'profile_changed'):
                         command()
+
+    def test_large_overlay_config_and_cross_profile_file_drift(self):
+        from linux_actions import validate_config
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            context=SimpleNamespace(staging=Path(directory))
+            actions=LinuxActions();profile=SimpleNamespace(memory_bytes=LARGE_BYTES)
+            with patch('linux_actions.os.geteuid',return_value=Path(directory).stat().st_uid):
+                overlay,=actions._memory_files(context,profile=profile)
+                self.assertEqual(overlay.name,'benchmark-pg-2p5g.compose.yaml')
+                self.assertEqual(overlay.read_bytes(),b'services:\n  postgres:\n    mem_limit: 2684354560\n    memswap_limit: 2684354560\n')
+                overlay.write_bytes(b'services: {}')
+                with self.assertRaises(DeploymentHold):actions._memory_files(context,profile=profile)
+        base=configuration(ROOT)
+        base['services']['postgres'].update(mem_limit=str(LARGE_BYTES),memswap_limit=LARGE_BYTES)
+        validate_config(base,ROOT,IMAGE,postgres_memory_bytes=LARGE_BYTES)
+        with self.assertRaises(DeploymentHold):validate_config(base,ROOT,IMAGE,postgres_memory_bytes=BENCHMARK_BYTES)
+        for archive in (True,False):
+            live=live_config(base);child=child_config(base,live,archive)
+            trial.validate_profile(base,live,child,ROOT,IMAGE,ANCHOR,archive=archive,postgres_memory_bytes=LARGE_BYTES)
+
+    def test_large_derived_overlay_renders_for_both_probe_profiles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            actions=LinuxActions();context=SimpleNamespace(staging=Path(directory))
+            overlay,=actions._memory_files(context,profile=SimpleNamespace(memory_bytes=LARGE_BYTES))
+            for render,validate,child in (
+                (render_structured,structured.validate_probe_profile,'runtime.structured-probe.compose.yaml'),
+                (render_raw,raw.validate_raw_archive_profile,'runtime.raw-archive-probe.compose.yaml')):
+                with self.subTest(child=child):
+                    base=render(str(overlay));live=render(str(overlay),'runtime.live.compose.yaml')
+                    probe=render(str(overlay),'runtime.live.compose.yaml',child)
+                    validate(base,live,probe,ROOT,IMAGE,postgres_memory_bytes=LARGE_BYTES)
+                    self.assertEqual(base['services']['postgres']['mem_limit'],str(LARGE_BYTES))
+                    changed=deepcopy(probe);changed['services']['operator']['cpus']=0.5
+                    with self.assertRaises(DeploymentHold):
+                        validate(base,live,changed,ROOT,IMAGE,postgres_memory_bytes=LARGE_BYTES)
 
     def test_trial_children_preserve_exact_live_postgres_limits(self):
         base = configuration(ROOT)

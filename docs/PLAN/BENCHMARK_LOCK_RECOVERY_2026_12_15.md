@@ -70,4 +70,21 @@ events and noOOM/swap. PG was capped at1GiB while host available memory exceeded
 2.6GiB. Lightsail burst capacity was99.5%. Investigate a reversible OFF-only
 memory/cache comparison using reviewed identity, no-restart and rollback checks.
 These measurements concern preservation scans, not the historical collector stop.
-No quota/profile change or new deployment has occurred.
+At that checkpoint no quota/profile change or new deployment had occurred.
+
+## Reversible memory comparison
+
+The authorized OFF-only comparison is complete. With PostgreSQL temporarily
+allowed2.5GiB, the identical1,968,158-row raw digest completed in81.910s.
+The four first FETCH times were18.044,13.855,13.359 and15.101s against the
+unchanged19s bound. No new memory-max event orOOM occurred. The same process
+was retained and the original1GiB quota was safely restored after targeted
+reclaim. This does not qualify the complete inventory or permanent profile.
+
+Before the experiment, Docker declared no swap but the scope manager/kernel
+allowed it. Swap usage was zero. A reviewed exact-scope repair set both policies
+to zero without changing RAM, CPU, PID, application or database records. The
+historical reset mechanism is unproven. Next: measure the full inventory with
+the same reversible engine, then qualify recovery and supported resource
+adoption before deployment. Collection and archive worker remain OFF; old A/B
+and all22 retained catalog descriptors remain protected.

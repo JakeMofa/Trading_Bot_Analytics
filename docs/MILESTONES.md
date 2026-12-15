@@ -18,6 +18,13 @@
 - [ ] Runtime qualification: one raw pass96.426s, but full-inventory/repeat scans
   still hit19s. Near1GiB PG cgroup with2.6GiB host headroom and9.38GB physical
   rereads suggests cache pressure. AWS burst99.5%; noOOM or swap. No adoption.
+- [x] Reversible2.5GiB raw diagnostic passed in81.910s with identical digest
+  and1,968,158rows; disk reads3.81GB, zero new memory-max events/OOM/swap.
+  Same PG process and original1GiB restored safely. Exact-scope no-swap policy
+  repaired beforehand. Complete inventory/profile/recovery remain unqualified.
+- [x] Implement exact Benchmark-only2.5GiB receipt/derived-overlay support;
+ 33 memory/profile/Compose tests pass.512MiB/1GiB paths and other services
+ remain unchanged. Expanded package294,727≤294,912bytes. Not installed/adopted.
 - [ ] Restore and verify all three live sources plus authenticated hosted ACKs.
 - [ ] Prove archive throughput and backlog recovery while collecting; 72-hour
   swaps/retirement remain disabled. Preserve old A/B and all retained history.

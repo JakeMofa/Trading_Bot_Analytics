@@ -43,6 +43,13 @@ The last recorded renewal failure does not identify the historical lock holder.
   AWS burst capacity remained99.5%. Qualify a reversible OFF-only memory/cache
   experiment before adopting a new profile; this is a hypothesis, not proof that
   memory caused the earlier collector stop.
+- [x] Qualify and run the reversible OFF-only memory comparison. At2.5GiB,
+  the same1,968,158-row raw digest completed in81.910s with no new memory-max
+  event orOOM. PostgreSQL kept its PID and safely returned to1GiB. This is
+  raw-scan evidence only; the slowest first FETCH was18.044s against19s.
+  A complete inventory, recovery and supported profile adoption remain pending.
+  The scope's manager/kernel no-swap policy was also repaired and verified;
+  no swapping was observed and its historical reset cause is unproven.
 - [ ] Authenticate scoped hosted readback and compare preserved A/B fingerprints.
 - [ ] Measure arrival and verified ACK rates, pending count/oldest age and source
   freshness together across rollovers. Prove backlog catches up while collecting.

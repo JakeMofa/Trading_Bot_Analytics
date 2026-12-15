@@ -89,3 +89,13 @@ Its preflight admits the preprod ref only; both jobs check out the dispatched
 revision. The Benchmark transport validators run from that preprod revision.
 Work 1200s plus recovery 480s plus 30s transport margin gives 1710s, leaving
 150s of job overhead. This change does not qualify a controller or a live run.
+
+### December 15 — Benchmark control budget follow-up
+
+The trusted default-branch Benchmark dispatch now allows a 38-minute private
+job. The coordinated preprod policy is 1200s work, 900s recovery and 30s transport,
+for 2130s SSH plus 150s outside SSH. A full inventory took about 313s at retained
+volume; two scans exceed the previous 480s recovery budget. This workflow-only
+change keeps the exact preprod ref, private runner and acceptance gates. It
+does not qualify the new recovery budget or start a deployment. Runtime
+qualification remains in the [current preprod master plan](https://github.com/JakeMofa/Trading_Bot_Analytics/blob/preprod/docs/PLAN/INTELLIGENCE_REBUILD_PLAN.md).
